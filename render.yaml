@@ -1,0 +1,60 @@
+services:
+  - type: web
+    name: discord-v1-jrip
+    runtime: node
+    plan: free
+    # Deployment is manual so a verified GitHub Actions run is required first.
+    autoDeploy: false
+    # Root postinstall installs and builds the Dashboard exactly once.
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 22.12.0
+      - key: NODE_ENV
+        value: production
+      - key: DASHBOARD_AUTH
+        value: "true"
+      - key: DASHBOARD_SECURE
+        value: "true"
+      - key: DASHBOARD_URL
+        value: https://discord-v1-1-zk9g.onrender.com
+      - key: DISCORD_REDIRECT_URI
+        value: https://discord-v1-1-zk9g.onrender.com/api/auth/discord/callback
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_SSL
+        value: "true"
+      - key: DATABASE_SSL_REJECT_UNAUTHORIZED
+        value: "false"
+      - key: DISCORD_TOKEN
+        sync: false
+      - key: CLIENT_ID
+        sync: false
+      - key: DISCORD_CLIENT_SECRET
+        sync: false
+      - key: OWNER_ID
+        sync: false
+      - key: DEVELOPER_IDS
+        sync: false
+      - key: SUPPORT_IDS
+        sync: false
+      - key: DEV_TOKEN
+        sync: false
+      - key: EMAIL_PROVIDER
+        value: resend
+      - key: EMAIL_FROM
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: SUPABASE_AVATAR_BUCKET
+        value: avatars
+      - key: ACCOUNT_ENCRYPTION_KEY
+        sync: false

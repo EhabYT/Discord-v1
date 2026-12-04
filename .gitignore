@@ -1,0 +1,54 @@
+# Secrets — never commit
+.env
+.env.*
+!.env.example
+
+# Runtime database (archived)
+_legacy_or_review/ephemeral-fallback.json
+
+# Runtime artefacts recreated by the app — never commit
+backups/
+logs/
+.dashboard-url
+fullstack.log
+PUBLIC_DASHBOARD.txt
+*.sqlite
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+
+# Dependencies (covers all workspace packages)
+node_modules/
+
+# Build output (Vite outDir + generic)
+apps/web/public/
+dist/
+build/
+coverage/
+
+# Test-run output (regenerated locally/CI)
+test-results/
+
+# Monorepo cache
+.turbo/
+.turbo/*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# Runtime logs, local backups, scratch/probe files
+*.log
+_*.js
+*.bak
+*.orig
+
+# Python bytecode/cache
+__pycache__/
+*.py[cod]
+
+# Legacy directories (archived)
+_legacy_or_review/
