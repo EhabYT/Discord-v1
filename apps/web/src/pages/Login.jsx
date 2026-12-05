@@ -10,7 +10,11 @@ export default function Login() {
   const { t } = useI18n();
   const { auth, account, login, verifyMfa } = useAuth();
   const [form, setForm] = useState({ identifier: '', password: '' });
-  const [mfaRequired, setMfaRequired] = useState(() => new window.URLSearchParams(window.location.search).get('mfa') === '1');
+  const [mfaRequired, setMfaRequired] = useState(() => (
+    typeof window !== 'undefined'
+      ? new window.URLSearchParams(window.location.search).get('mfa') === '1'
+      : false
+  ));
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -36,10 +40,10 @@ export default function Login() {
     finally { setBusy(false); }
   };
   return (
-    <AuthLayout eyebrow={t('auth.loginEyebrow', 'Account access')} title={t('auth.loginTitle', 'Welcome back')} description={t('auth.loginDesc', 'Sign in to your EB account. Discord linking remains required for server administration.')} footer={<>{t('auth.loginFooterPre', 'New to EB?')} <a href="/register" className="text-cyan-300 hover:text-cyan-200">{t('auth.loginFooterLink', 'Create an account')}</a></>}>
+    <AuthLayout eyebrow={t('auth.loginEyebrow', 'Account access')} title={t('auth.loginTitle', 'Welcome back')} description={t('auth.loginDesc', 'Sign in to your EB account. Discord linking remains required for server administration.')} footer={<>{t('auth.loginFooterPre', 'New to EB?')} <a href="/register" className="text-cyan-700 dark:text-cyan-300 hover:text-cyan-800 dark:hover:text-cyan-200 font-medium">{t('auth.loginFooterLink', 'Create an account')}</a></>}>
       {mfaRequired ? (
         <form onSubmit={submitMfa} className="space-y-4">
-          {error && <div className="cyber-warning text-sm text-amber-200" role="alert">{error}</div>}
+          {error && <div className="cyber-warning text-sm text-amber-800 dark:text-amber-200" role="alert">{error}</div>}
           <div className="cyber-info text-sm">{t('auth.mfaInfo', 'Enter the 6-digit authenticator code or one unused recovery code. The challenge expires in five minutes.')}</div>
           <label className="block"><span className="cyber-label">{t('auth.mfaCode', 'Authentication code')}</span><input autoFocus required autoComplete="one-time-code" value={code} onChange={event => setCode(event.target.value)} className="cyber-input mt-1.5 font-mono tracking-widest" /></label>
           <button disabled={busy} className="cyber-button-solid w-full">{busy ? t('auth.verifying', 'Verifying…') : t('auth.verifySignin', 'Verify and sign in')}</button>
@@ -47,11 +51,11 @@ export default function Login() {
         </form>
       ) : (
         <form onSubmit={submit} className="space-y-4">
-          {error && <div className="cyber-warning text-sm text-amber-200" role="alert">{error}</div>}
+          {error && <div className="cyber-warning text-sm text-amber-800 dark:text-amber-200" role="alert">{error}</div>}
           <OAuthButtons auth={auth} returnParam={rawReturn} />
           <label className="block"><span className="cyber-label">{t('auth.identifier', 'Email or username')}</span><input autoComplete="username" required value={form.identifier} onChange={e => setForm({ ...form, identifier: e.target.value })} className="cyber-input mt-1.5" /></label>
           <PasswordField label={t('auth.password', 'Password')} autoComplete="current-password" required value={form.password} onChange={e => setForm({ ...form, password: e.target.value })} />
-          <div className="flex justify-end"><a href="/forgot-password" className="text-xs text-cyan-300 hover:text-cyan-200">{t('auth.forgot', 'Forgot password?')}</a></div>
+          <div className="flex justify-end"><a href="/forgot-password" className="text-xs text-cyan-700 dark:text-cyan-300 hover:text-cyan-800 dark:hover:text-cyan-200">{t('auth.forgot', 'Forgot password?')}</a></div>
           <button disabled={busy} className="cyber-button-solid w-full">{busy ? t('auth.signingIn', 'Signing in…') : t('auth.signIn', 'Sign in')}</button>
         </form>
       )}

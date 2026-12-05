@@ -27,23 +27,23 @@ function formatBytes(b) {
 }
 
 const CAT = {
-  ban:            { icon: Shield,       color: 'text-red-400',     bg: 'bg-red-500/10',     border: 'border-red-500/20' },
-  unban:          { icon: ShieldOff,    color: 'text-cyan-400',    bg: 'bg-cyan-500/10',    border: 'border-cyan-500/20' },
-  kick:           { icon: UserX,        color: 'text-orange-400',  bg: 'bg-orange-500/10',  border: 'border-orange-500/20' },
-  member_update:  { icon: UserPlus,     color: 'text-blue-400',    bg: 'bg-blue-500/10',    border: 'border-blue-500/20' },
-  role_update:    { icon: Star,         color: 'text-purple-400',  bg: 'bg-purple-500/10',  border: 'border-purple-500/20' },
-  role_create:    { icon: Star,         color: 'text-purple-400',  bg: 'bg-purple-500/10',  border: 'border-purple-500/20' },
-  role_delete:    { icon: Star,         color: 'text-purple-400',  bg: 'bg-purple-500/10',  border: 'border-purple-500/20' },
-  channel_create: { icon: Hash,         color: 'text-green-400',   bg: 'bg-green-500/10',   border: 'border-green-500/20' },
-  channel_update: { icon: Hash,         color: 'text-green-400',   bg: 'bg-green-500/10',   border: 'border-green-500/20' },
-  channel_delete: { icon: Hash,         color: 'text-green-400',   bg: 'bg-green-500/10',   border: 'border-green-500/20' },
-  server_update:  { icon: Settings,     color: 'text-yellow-400',  bg: 'bg-yellow-500/10',  border: 'border-yellow-500/20' },
-  msg_delete:     { icon: Trash2,       color: 'text-rose-400',    bg: 'bg-rose-500/10',    border: 'border-rose-500/20' },
-  invite:         { icon: Link,         color: 'text-teal-400',    bg: 'bg-teal-500/10',    border: 'border-teal-500/20' },
-  webhook:        { icon: Webhook,      color: 'text-indigo-400',  bg: 'bg-indigo-500/10',  border: 'border-indigo-500/20' },
-  automod:        { icon: Bot,          color: 'text-fuchsia-400', bg: 'bg-fuchsia-500/10', border: 'border-fuchsia-500/20' },
-  warning:        { icon: AlertTriangle,color: 'text-amber-400',   bg: 'bg-amber-500/10',   border: 'border-amber-500/20' },
-  other:          { icon: Activity,     color: 'text-gray-400',    bg: 'bg-white/5',        border: 'border-white/10' },
+  ban:            { icon: Shield,       color: 'text-red-600 dark:text-red-400',         bg: 'bg-red-500/10',     border: 'border-red-500/20' },
+  unban:          { icon: ShieldOff,    color: 'text-cyan-700 dark:text-cyan-400',       bg: 'bg-cyan-500/10',    border: 'border-cyan-500/20' },
+  kick:           { icon: UserX,        color: 'text-orange-600 dark:text-orange-400',   bg: 'bg-orange-500/10',  border: 'border-orange-500/20' },
+  member_update:  { icon: UserPlus,     color: 'text-blue-600 dark:text-blue-400',       bg: 'bg-blue-500/10',    border: 'border-blue-500/20' },
+  role_update:    { icon: Star,         color: 'text-purple-600 dark:text-purple-400',   bg: 'bg-purple-500/10',  border: 'border-purple-500/20' },
+  role_create:    { icon: Star,         color: 'text-purple-600 dark:text-purple-400',   bg: 'bg-purple-500/10',  border: 'border-purple-500/20' },
+  role_delete:    { icon: Star,         color: 'text-purple-600 dark:text-purple-400',   bg: 'bg-purple-500/10',  border: 'border-purple-500/20' },
+  channel_create: { icon: Hash,         color: 'text-emerald-600 dark:text-green-400',   bg: 'bg-green-500/10',   border: 'border-green-500/20' },
+  channel_update: { icon: Hash,         color: 'text-emerald-600 dark:text-green-400',   bg: 'bg-green-500/10',   border: 'border-green-500/20' },
+  channel_delete: { icon: Hash,         color: 'text-emerald-600 dark:text-green-400',   bg: 'bg-green-500/10',   border: 'border-green-500/20' },
+  server_update:  { icon: Settings,     color: 'text-amber-600 dark:text-yellow-400',    bg: 'bg-yellow-500/10',  border: 'border-yellow-500/20' },
+  msg_delete:     { icon: Trash2,       color: 'text-rose-600 dark:text-rose-400',       bg: 'bg-rose-500/10',    border: 'border-rose-500/20' },
+  invite:         { icon: Link,         color: 'text-teal-700 dark:text-teal-400',       bg: 'bg-teal-500/10',    border: 'border-teal-500/20' },
+  webhook:        { icon: Webhook,      color: 'text-indigo-600 dark:text-indigo-400',   bg: 'bg-indigo-500/10',  border: 'border-indigo-500/20' },
+  automod:        { icon: Bot,          color: 'text-fuchsia-600 dark:text-fuchsia-400', bg: 'bg-fuchsia-500/10', border: 'border-fuchsia-500/20' },
+  warning:        { icon: AlertTriangle,color: 'text-amber-600 dark:text-amber-400',     bg: 'bg-amber-500/10',   border: 'border-amber-500/20' },
+  other:          { icon: Activity,     color: 'text-slate-600 dark:text-gray-400',      bg: 'bg-slate-900/[0.04] dark:bg-white/5', border: 'border-slate-200 dark:border-white/10' },
 };
 
 function getCat(item) {
@@ -59,7 +59,7 @@ function AuditEntry({ item, isLast }) {
   // Locale-aware "by <name>" (e.g. Turkish "<name> tarafından").
   const byline = (name) => {
     const [before, after = ''] = t('ov.byline', 'by {name}').split('{name}');
-    return (<>{before}<span className="text-zinc-300">{name}</span>{after}</>);
+    return (<>{before}<span className="text-slate-700 dark:text-zinc-300">{name}</span>{after}</>);
   };
 
   return (
@@ -68,41 +68,41 @@ function AuditEntry({ item, isLast }) {
         <div className={`w-7 h-7 rounded-lg ${meta.bg} border ${meta.border} flex items-center justify-center z-10 flex-shrink-0`}>
           <Icon size={13} className={meta.color} />
         </div>
-        {!isLast && <div className="w-px flex-1 bg-white/[0.05] mt-1 mb-0" />}
+        {!isLast && <div className="w-px flex-1 bg-slate-200 dark:bg-white/[0.05] mt-1 mb-0" />}
       </div>
 
       <div className="flex-1 min-w-0 pb-4">
         <div className="flex items-start justify-between gap-2">
           <div className="flex-1 min-w-0">
-            <p className="text-sm text-white font-medium leading-snug">
+            <p className="text-sm text-slate-900 dark:text-white font-medium leading-snug">
               {item.label || item.description}
             </p>
             <div className="flex items-center gap-2 mt-0.5 flex-wrap">
               {item.executor?.name && (
-                <span className="text-[11px] text-zinc-500">
+                <span className="text-[11px] text-slate-500 dark:text-zinc-500">
                   {byline(item.executor.name)}
                 </span>
               )}
               {item.target?.name && (
-                <span className="text-[11px] text-zinc-500">
-                  → <span className="text-zinc-400">{item.target.name}</span>
+                <span className="text-[11px] text-slate-500 dark:text-zinc-500">
+                  → <span className="text-slate-700 dark:text-zinc-400">{item.target.name}</span>
                 </span>
               )}
               {item.type === 'warning' && (
-                <span className="text-[11px] text-zinc-500">
+                <span className="text-[11px] text-slate-500 dark:text-zinc-500">
                   {byline(item.moderator || 'Unknown')}
                 </span>
               )}
             </div>
           </div>
           <div className="flex items-center gap-2 flex-shrink-0">
-            <span className="text-[10px] text-zinc-500 tabular-nums" title={item.timestamp ? new Date(item.timestamp).toLocaleString() : undefined}>{timeAgo(item.timestamp, t)}</span>
+            <span className="text-[10px] text-slate-500 dark:text-zinc-500 tabular-nums" title={item.timestamp ? new Date(item.timestamp).toLocaleString() : undefined}>{timeAgo(item.timestamp, t)}</span>
             {hasReason && (
               <button
                 onClick={() => setExpanded(e => !e)}
                 aria-expanded={expanded}
                 aria-label={expanded ? t('ov.hideReason', 'Hide reason') : t('ov.showReason', 'Show reason')}
-                className="touch-32 w-8 h-8 flex items-center justify-center rounded-lg text-zinc-400 hover:text-cyan-200 hover:bg-white/[0.06] transition-colors"
+                className="touch-32 w-8 h-8 flex items-center justify-center rounded-lg text-slate-500 dark:text-zinc-400 hover:text-cyan-700 dark:hover:text-cyan-200 hover:bg-slate-900/[0.06] dark:hover:bg-white/[0.06] transition-colors"
               >
                 {expanded ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
               </button>
@@ -111,7 +111,7 @@ function AuditEntry({ item, isLast }) {
         </div>
 
         {expanded && item.reason && (
-          <div className="mt-2 px-3 py-2 rounded-lg bg-white/[0.03] border border-white/5 text-xs text-zinc-400 italic animate-fade-in">
+          <div className="mt-2 px-3 py-2 rounded-lg bg-slate-900/[0.03] dark:bg-white/[0.03] border border-slate-200 dark:border-white/5 text-xs text-slate-600 dark:text-zinc-400 italic animate-fade-in">
             "{item.reason}"
           </div>
         )}
@@ -138,8 +138,8 @@ function MetricBar({ label, value, max = 100, color = '#00FFFF', unit = '%' }) {
   return (
     <div>
       <div className="flex items-center justify-between mb-1.5">
-        <span className="text-xs text-zinc-400">{label}</span>
-        <span className="text-xs font-bold text-white tabular-nums">{value}{unit}</span>
+        <span className="text-xs text-slate-600 dark:text-zinc-400">{label}</span>
+        <span className="text-xs font-bold text-slate-900 dark:text-white tabular-nums">{value}{unit}</span>
       </div>
       <div className="cyber-progress">
         <div
@@ -207,7 +207,7 @@ export default function Overview({ guild, guildData, onNavigate, publicUrl: publ
     return () => clearInterval(t);
   }, [load]);
 
-  const pingColor = (p) => p < 100 ? 'text-green-400' : p < 200 ? 'text-yellow-400' : 'text-red-400';
+  const pingColor = (p) => p < 100 ? 'text-emerald-600 dark:text-green-400' : p < 200 ? 'text-amber-600 dark:text-yellow-400' : 'text-red-600 dark:text-red-400';
   const pingLabel = (p) => p == null ? '—' : p < 100 ? t('ov.ping.excellent', 'Excellent') : p < 200 ? t('ov.ping.good', 'Good') : t('ov.ping.high', 'High');
 
   const filtered = activity.filter(item => {
@@ -242,7 +242,7 @@ export default function Overview({ guild, guildData, onNavigate, publicUrl: publ
 
       {loadError && !loading && (
         <div className="rounded-xl border border-red-400/30 bg-red-400/10 p-3 flex items-center justify-between gap-3" role="alert">
-          <p className="text-xs text-red-200">{loadError}</p>
+          <p className="text-xs text-red-700 dark:text-red-200">{loadError}</p>
           <button onClick={load} className="cyber-button text-xs flex-shrink-0">{t('common.retry', 'Retry')}</button>
         </div>
       )}
@@ -277,8 +277,8 @@ export default function Overview({ guild, guildData, onNavigate, publicUrl: publ
             <div className="cyber-card-accent p-4 flex flex-col sm:flex-row sm:items-center gap-3">
               <div className="min-w-0 flex-1">
                 <p className="cyber-label mb-1">{t('ov.publicDash', 'Public dashboard')}</p>
-                <p className="text-sm text-cyan-100 truncate font-medium">{publicUrl}</p>
-                <p className="text-[11px] text-zinc-500 mt-0.5">{t('ov.shareStaff', 'Share with staff. Quick tunnels can change if Cloudflare drops.')}</p>
+                <p className="text-sm text-cyan-700 dark:text-cyan-100 truncate font-medium">{publicUrl}</p>
+                <p className="text-[11px] text-slate-500 dark:text-zinc-500 mt-0.5">{t('ov.shareStaff', 'Share with staff. Quick tunnels can change if Cloudflare drops.')}</p>
               </div>
               <CopyButton value={publicUrl} label={t('ov.copyLink', 'Copy link')} />
             </div>
@@ -304,12 +304,12 @@ export default function Overview({ guild, guildData, onNavigate, publicUrl: publ
                   onClick={() => onNavigate(id)}
                   className="cyber-card-hover p-3.5 flex items-center gap-3 text-start group"
                 >
-                  <span className="w-9 h-9 rounded-xl bg-cyan-400/10 border border-cyan-300/20 flex items-center justify-center text-cyan-200 flex-shrink-0">
+                  <span className="w-9 h-9 rounded-xl bg-cyan-500/10 dark:bg-cyan-400/10 border border-cyan-500/25 dark:border-cyan-300/20 flex items-center justify-center text-cyan-700 dark:text-cyan-200 flex-shrink-0">
                     <Icon size={16} aria-hidden="true" />
                   </span>
                   <span className="min-w-0">
-                    <span className="block text-sm font-semibold text-white truncate">{t(`nav.${id}`, label)}</span>
-                    <span className="block text-[11px] text-zinc-400 truncate">{t(`ov.qa.${id}`, hint)}</span>
+                    <span className="block text-sm font-semibold text-slate-900 dark:text-white truncate">{t(`nav.${id}`, label)}</span>
+                    <span className="block text-[11px] text-slate-500 dark:text-zinc-400 truncate">{t(`ov.qa.${id}`, hint)}</span>
                   </span>
                 </button>
               ))}
@@ -321,46 +321,46 @@ export default function Overview({ guild, guildData, onNavigate, publicUrl: publ
             {/* Uptime */}
             <div className="glass-panel p-4">
               <div className="flex items-center gap-2 mb-3">
-                <span className="w-7 h-7 rounded-lg flex items-center justify-center bg-cyan-400/10 border border-cyan-300/20">
-                  <Clock size={14} className="text-cyan-200" aria-hidden="true" />
+                <span className="w-7 h-7 rounded-lg flex items-center justify-center bg-cyan-500/10 dark:bg-cyan-400/10 border border-cyan-500/25 dark:border-cyan-300/20">
+                  <Clock size={14} className="text-cyan-700 dark:text-cyan-200" aria-hidden="true" />
                 </span>
-                <span className="text-[11px] font-bold text-zinc-300 uppercase tracking-[0.12em]">{t('ov.uptime', 'Uptime')}</span>
-                <span className="ms-auto inline-flex items-center gap-1.5 text-[11px] text-emerald-300 font-semibold">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
+                <span className="text-[11px] font-bold text-slate-600 dark:text-zinc-300 uppercase tracking-[0.12em]">{t('ov.uptime', 'Uptime')}</span>
+                <span className="ms-auto inline-flex items-center gap-1.5 text-[11px] text-emerald-700 dark:text-emerald-300 font-semibold">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400" aria-hidden="true" />
                   {t('ov.online', 'Online')}
                 </span>
               </div>
-              <p className="text-2xl font-bold text-white tabular-nums tracking-tight">{formatUptime(stats?.uptime)}</p>
-              <p className="text-[11px] text-zinc-400 mt-1 tabular-nums">{stats?.guilds} {t('ov.servers', 'servers')} · {stats?.users?.toLocaleString()} {t('ov.members', 'members')}</p>
+              <p className="text-2xl font-bold text-slate-900 dark:text-white tabular-nums tracking-tight">{formatUptime(stats?.uptime)}</p>
+              <p className="text-[11px] text-slate-500 dark:text-zinc-400 mt-1 tabular-nums">{stats?.guilds} {t('ov.servers', 'servers')} · {stats?.users?.toLocaleString()} {t('ov.members', 'members')}</p>
             </div>
 
             {/* CPU */}
             <div className="glass-panel p-4">
               <div className="flex items-center gap-2 mb-3">
-                <span className="w-7 h-7 rounded-lg flex items-center justify-center bg-indigo-400/10 border border-indigo-300/20">
-                  <Cpu size={14} className="text-indigo-200" aria-hidden="true" />
+                <span className="w-7 h-7 rounded-lg flex items-center justify-center bg-indigo-500/10 dark:bg-indigo-400/10 border border-indigo-500/25 dark:border-indigo-300/20">
+                  <Cpu size={14} className="text-indigo-600 dark:text-indigo-200" aria-hidden="true" />
                 </span>
-                <span className="text-[11px] font-bold text-zinc-300 uppercase tracking-[0.12em]">{t('ov.cpu', 'CPU')}</span>
-                <span className="ms-auto text-sm font-bold text-white tabular-nums">{perf?.cpu ?? 0}%</span>
+                <span className="text-[11px] font-bold text-slate-600 dark:text-zinc-300 uppercase tracking-[0.12em]">{t('ov.cpu', 'CPU')}</span>
+                <span className="ms-auto text-sm font-bold text-slate-900 dark:text-white tabular-nums">{perf?.cpu ?? 0}%</span>
               </div>
               <div className="space-y-2">
                 <MetricBar label={t('ov.processLoad', 'Process Load')} value={perf?.cpu ?? 0} />
-                <p className="text-[11px] text-zinc-400 tabular-nums">{perf?.system?.cpuCount} {t('ov.cores', 'logical cores')}</p>
+                <p className="text-[11px] text-slate-500 dark:text-zinc-400 tabular-nums">{perf?.system?.cpuCount} {t('ov.cores', 'logical cores')}</p>
               </div>
             </div>
 
             {/* Memory */}
             <div className="glass-panel p-4">
               <div className="flex items-center gap-2 mb-3">
-                <span className="w-7 h-7 rounded-lg flex items-center justify-center bg-purple-400/10 border border-purple-300/20">
-                  <HardDrive size={14} className="text-purple-200" aria-hidden="true" />
+                <span className="w-7 h-7 rounded-lg flex items-center justify-center bg-purple-500/10 dark:bg-purple-400/10 border border-purple-500/25 dark:border-purple-300/20">
+                  <HardDrive size={14} className="text-purple-600 dark:text-purple-200" aria-hidden="true" />
                 </span>
-                <span className="text-[11px] font-bold text-zinc-300 uppercase tracking-[0.12em]">{t('ov.memory', 'Memory')}</span>
-                <span className="ms-auto text-sm font-bold text-white tabular-nums">{perf?.memory?.percent ?? 0}%</span>
+                <span className="text-[11px] font-bold text-slate-600 dark:text-zinc-300 uppercase tracking-[0.12em]">{t('ov.memory', 'Memory')}</span>
+                <span className="ms-auto text-sm font-bold text-slate-900 dark:text-white tabular-nums">{perf?.memory?.percent ?? 0}%</span>
               </div>
               <div className="space-y-2">
                 <MetricBar label={t('ov.heap', 'Heap')} value={perf?.memory?.percent ?? 0} />
-                <p className="text-[11px] text-zinc-400 tabular-nums">
+                <p className="text-[11px] text-slate-500 dark:text-zinc-400 tabular-nums">
                   {formatBytes(perf?.memory?.used)} {t('ov.used', 'used')} · {formatBytes(perf?.memory?.rss)} RSS
                 </p>
               </div>
@@ -368,13 +368,13 @@ export default function Overview({ guild, guildData, onNavigate, publicUrl: publ
           </div>
 
           {guildData?.diagnostics?.missingPermissions?.length > 0 && (
-            <div className="glass-panel p-4 !border-yellow-400/25 flex items-start gap-3" role="alert">
-              <span className="w-8 h-8 rounded-xl flex items-center justify-center bg-yellow-400/12 border border-yellow-300/25 flex-shrink-0">
-                <AlertTriangle size={16} className="text-yellow-200" />
+            <div className="glass-panel p-4 !border-yellow-500/35 dark:!border-yellow-400/25 flex items-start gap-3" role="alert">
+              <span className="w-8 h-8 rounded-xl flex items-center justify-center bg-yellow-500/15 dark:bg-yellow-400/12 border border-yellow-500/30 dark:border-yellow-300/25 flex-shrink-0">
+                <AlertTriangle size={16} className="text-amber-600 dark:text-yellow-200" />
               </span>
               <div>
-                <p className="text-sm font-semibold text-yellow-200">{t('ov.missingPerms', 'Missing bot permissions')}</p>
-                <p className="text-xs text-yellow-200/70 mt-1">
+                <p className="text-sm font-semibold text-amber-800 dark:text-yellow-200">{t('ov.missingPerms', 'Missing bot permissions')}</p>
+                <p className="text-xs text-amber-700/85 dark:text-yellow-200/70 mt-1">
                   {guildData.diagnostics.missingPermissions.map((p) => p.name).join(', ')}
                 </p>
               </div>
@@ -385,12 +385,12 @@ export default function Overview({ guild, guildData, onNavigate, publicUrl: publ
             <div className="glass-panel p-4">
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2">
-                  <span className="w-7 h-7 rounded-lg flex items-center justify-center bg-cyan-400/12 border border-cyan-300/20">
-                    <Users size={14} className="text-cyan-200" />
+                  <span className="w-7 h-7 rounded-lg flex items-center justify-center bg-cyan-500/12 dark:bg-cyan-400/12 border border-cyan-500/25 dark:border-cyan-300/20">
+                    <Users size={14} className="text-cyan-700 dark:text-cyan-200" />
                   </span>
-                  <span className="text-[11px] font-bold text-zinc-300 uppercase tracking-[0.12em]">{t('ov.memberGrowth', 'Member growth')}</span>
+                  <span className="text-[11px] font-bold text-slate-600 dark:text-zinc-300 uppercase tracking-[0.12em]">{t('ov.memberGrowth', 'Member growth')}</span>
                 </div>
-                <span className="text-xs text-zinc-400 tabular-nums">{growth.data[growth.data.length - 1]} {t('ov.now', 'now')}</span>
+                <span className="text-xs text-slate-500 dark:text-zinc-400 tabular-nums">{growth.data[growth.data.length - 1]} {t('ov.now', 'now')}</span>
               </div>
               <div className="flex items-end gap-1.5 h-16" role="img" aria-label={`${t('ov.memberGrowth', 'Member growth')}, ${growth.data[growth.data.length - 1]}`}>
                 {growth.data.map((n, i) => {
@@ -400,9 +400,9 @@ export default function Overview({ guild, guildData, onNavigate, publicUrl: publ
                   const h = 12 + ((n - min) / span) * 88;
                   return (
                     <div key={i} className="flex-1 flex flex-col items-center gap-1 group relative">
-                      <div className="absolute -top-6 hidden group-hover:block group-focus-visible:block text-[10px] font-semibold text-white bg-black/80 border border-white/10 px-1.5 py-0.5 rounded-md tabular-nums">{n}</div>
-                      <div className="w-full rounded-t-md bg-gradient-to-t from-cyan-500/50 to-cyan-300/90 shadow-[0_0_12px_rgba(34,211,238,0.2)]" style={{ height: `${h}%` }} />
-                      <span className="text-[10px] text-zinc-500" aria-hidden="true">{growth.labels?.[i] || ''}</span>
+                      <div className="absolute -top-6 hidden group-hover:block group-focus-visible:block text-[10px] font-semibold text-white bg-slate-900 dark:bg-black/80 border border-slate-700 dark:border-white/10 px-1.5 py-0.5 rounded-md tabular-nums">{n}</div>
+                      <div className="w-full rounded-t-md bg-gradient-to-t from-cyan-500/50 to-cyan-400 dark:to-cyan-300/90 shadow-[0_0_12px_rgba(34,211,238,0.2)]" style={{ height: `${h}%` }} />
+                      <span className="text-[10px] text-slate-500 dark:text-zinc-500" aria-hidden="true">{growth.labels?.[i] || ''}</span>
                     </div>
                   );
                 })}
@@ -414,10 +414,10 @@ export default function Overview({ guild, guildData, onNavigate, publicUrl: publ
           <div className="glass-panel p-5">
             <div className="flex items-center justify-between gap-3 mb-4 flex-wrap">
               <div className="flex items-center gap-2.5">
-                <span className="w-8 h-8 rounded-xl flex items-center justify-center bg-cyan-400/12 border border-cyan-300/20">
-                  <Activity size={15} className="text-cyan-200" />
+                <span className="w-8 h-8 rounded-xl flex items-center justify-center bg-cyan-500/12 dark:bg-cyan-400/12 border border-cyan-500/25 dark:border-cyan-300/20">
+                  <Activity size={15} className="text-cyan-700 dark:text-cyan-200" />
                 </span>
-                <span className="text-sm font-bold text-white">{t('ov.auditLog', 'Audit Log')}</span>
+                <span className="text-sm font-bold text-slate-900 dark:text-white">{t('ov.auditLog', 'Audit Log')}</span>
                 {activity.length > 0 && (
                   <span className="cyber-badge-cyan tabular-nums">{activity.length}</span>
                 )}
@@ -453,8 +453,8 @@ export default function Overview({ guild, guildData, onNavigate, publicUrl: publ
                         isActive
                           ? meta
                             ? `${meta.bg} ${meta.border} ${meta.color} shadow-[0_0_14px_rgba(34,211,238,0.12)]`
-                            : 'bg-cyan-400/15 border-cyan-300/30 text-cyan-200 shadow-[0_0_14px_rgba(34,211,238,0.12)]'
-                          : 'border-white/[0.07] bg-white/[0.02] text-zinc-400 hover:text-zinc-100 hover:border-white/15'
+                            : 'bg-cyan-500/15 dark:bg-cyan-400/15 border-cyan-500/35 dark:border-cyan-300/30 text-cyan-700 dark:text-cyan-200 shadow-[0_0_14px_rgba(34,211,238,0.12)]'
+                          : 'border-slate-200 dark:border-white/[0.07] bg-slate-900/[0.02] dark:bg-white/[0.02] text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100 hover:border-slate-300 dark:hover:border-white/15'
                       }`}
                     >
                       {t(f.i18n, f.label)}
@@ -479,10 +479,10 @@ export default function Overview({ guild, guildData, onNavigate, publicUrl: publ
               />
             ) : filtered.length === 0 ? (
               <div className="text-center py-8">
-                <p className="text-sm text-zinc-400">{t('ov.noCategory', 'No events in this category')}</p>
+                <p className="text-sm text-slate-600 dark:text-zinc-400">{t('ov.noCategory', 'No events in this category')}</p>
                 <button
                   onClick={() => setCatFilter('all')}
-                  className="mt-2 min-h-[36px] px-3 text-xs font-medium text-cyan-300 hover:text-cyan-200"
+                  className="mt-2 min-h-[36px] px-3 text-xs font-medium text-cyan-700 dark:text-cyan-300 hover:text-cyan-800 dark:hover:text-cyan-200"
                 >
                   {t('ov.showAll', 'Show all events')}
                 </button>
@@ -498,7 +498,7 @@ export default function Overview({ guild, guildData, onNavigate, publicUrl: publ
                   <button
                     onClick={() => setShowAll(v => !v)}
                     aria-expanded={showAll}
-                    className="mt-3 w-full min-h-[44px] py-2.5 text-xs font-medium text-zinc-400 hover:text-cyan-200 border border-white/[0.07] hover:border-cyan-300/25 hover:bg-cyan-400/[0.05] rounded-xl transition-all flex items-center justify-center gap-1.5"
+                    className="mt-3 w-full min-h-[44px] py-2.5 text-xs font-medium text-slate-600 dark:text-zinc-400 hover:text-cyan-700 dark:hover:text-cyan-200 border border-slate-200 dark:border-white/[0.07] hover:border-cyan-500/35 dark:hover:border-cyan-300/25 hover:bg-cyan-500/[0.06] dark:hover:bg-cyan-400/[0.05] rounded-xl transition-all flex items-center justify-center gap-1.5"
                   >
                     {showAll
                       ? <><ChevronUp size={12} /> {t('ov.showLess', 'Show less')}</>

@@ -95,7 +95,7 @@ function DurationInput({ value, onChange }) {
           {TIME_UNITS.map(u => <option key={u.ms} value={u.ms}>{u.label}</option>)}
         </select>
         <button onClick={() => onChange(DURATIONS[4].ms)} title="Back to presets" aria-label="Back to duration presets"
-          className="px-3 min-h-[40px] text-[11px] font-medium text-zinc-400 hover:text-cyan-300 transition-colors flex-shrink-0">
+          className="px-3 min-h-[40px] text-[11px] font-medium text-slate-600 dark:text-zinc-400 hover:text-cyan-700 dark:hover:text-cyan-300 transition-colors flex-shrink-0">
           Presets
         </button>
       </div>
@@ -144,43 +144,43 @@ function GiveawayCard({ g, channels, roles, onEnd, onReroll, onDelete, onDuplica
 
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <h3 className="text-sm font-bold text-white truncate">{g.prize}</h3>
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white truncate">{g.prize}</h3>
               <span className={`text-[10px] px-2 py-0.5 rounded-full font-semibold border ${
                 isActive
-                  ? 'bg-green-500/[0.12] text-green-400 border-green-500/25'
-                  : 'bg-gray-500/10 text-gray-400 border-gray-500/20'
+                  ? 'bg-green-500/[0.12] text-emerald-700 dark:text-green-400 border-green-500/25'
+                  : 'bg-slate-500/10 dark:bg-gray-500/10 text-slate-600 dark:text-gray-400 border-slate-300 dark:border-gray-500/20'
               }`}>
                 {isActive ? 'Active' : 'Ended'}
               </span>
               {reqRole && (
-                <span className="flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded-md bg-purple-500/10 text-purple-400 border border-purple-500/20">
+                <span className="flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded-md bg-purple-500/10 text-purple-700 dark:text-purple-400 border border-purple-500/20">
                   <Shield size={9} /> {reqRole.name}
                 </span>
               )}
             </div>
 
             {g.description && (
-              <p className="text-xs text-zinc-400 mt-0.5 line-clamp-1">{g.description}</p>
+              <p className="text-xs text-slate-600 dark:text-zinc-400 mt-0.5 line-clamp-1">{g.description}</p>
             )}
 
             <div className="flex items-center gap-4 mt-2 flex-wrap">
-              <span className="flex items-center gap-1.5 text-xs text-zinc-400 tabular-nums">
-                <Trophy size={10} className="text-yellow-500/70 flex-shrink-0" aria-hidden="true" />
+              <span className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-zinc-400 tabular-nums">
+                <Trophy size={10} className="text-amber-600/80 dark:text-yellow-500/70 flex-shrink-0" aria-hidden="true" />
                 {g.winners} {g.winners === 1 ? 'winner' : 'winners'}
               </span>
-              <span className="flex items-center gap-1.5 text-xs text-zinc-400">
-                <Hash size={10} className="text-zinc-500 flex-shrink-0" aria-hidden="true" />
+              <span className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-zinc-400">
+                <Hash size={10} className="text-slate-500 dark:text-zinc-500 flex-shrink-0" aria-hidden="true" />
                 #{chanName}
               </span>
               <span className="flex items-center gap-1.5 text-xs">
-                <Clock size={10} className={isActive ? 'text-cyan-500/60' : 'text-zinc-500'} aria-hidden="true" />
-                <span className={isActive ? 'text-cyan-300 font-mono text-[11px] tabular-nums' : 'text-zinc-400'} title={g.endsAt ? new Date(g.endsAt).toLocaleString() : undefined}>
+                <Clock size={10} className={isActive ? 'text-cyan-600 dark:text-cyan-500/60' : 'text-slate-500 dark:text-zinc-500'} aria-hidden="true" />
+                <span className={isActive ? 'text-cyan-700 dark:text-cyan-300 font-mono text-[11px] tabular-nums' : 'text-slate-500 dark:text-zinc-400'} title={g.endsAt ? new Date(g.endsAt).toLocaleString() : undefined}>
                   {isActive ? left : `Ended ${new Date(g.endsAt).toLocaleDateString()}`}
                 </span>
               </span>
               {typeof g.entries === 'number' && (
-                <span className="flex items-center gap-1.5 text-xs text-zinc-400 tabular-nums">
-                  <Users size={10} className="text-zinc-500 flex-shrink-0" aria-hidden="true" />
+                <span className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-zinc-400 tabular-nums">
+                  <Users size={10} className="text-slate-500 dark:text-zinc-500 flex-shrink-0" aria-hidden="true" />
                   {g.entries} {g.entries === 1 ? 'entry' : 'entries'}
                 </span>
               )}
@@ -189,10 +189,10 @@ function GiveawayCard({ g, channels, roles, onEnd, onReroll, onDelete, onDuplica
             {/* Winners display for ended */}
             {!isActive && g.winnerIds?.length > 0 && (
               <div className="mt-2 flex items-center gap-1.5 flex-wrap">
-                <Star size={10} className="text-yellow-300 flex-shrink-0" aria-hidden="true" />
-                <span className="text-[10px] text-zinc-500">Winners:</span>
+                <Star size={10} className="text-amber-600 dark:text-yellow-300 flex-shrink-0" aria-hidden="true" />
+                <span className="text-[10px] text-slate-500 dark:text-zinc-500">Winners:</span>
                 {g.winnerIds.map(id => (
-                    <span key={id} className="text-[10px] px-1.5 py-0.5 rounded bg-yellow-500/10 border border-yellow-500/20 text-yellow-300 font-mono">
+                    <span key={id} className="text-[10px] px-1.5 py-0.5 rounded bg-yellow-500/15 dark:bg-yellow-500/10 border border-yellow-500/30 dark:border-yellow-500/20 text-amber-700 dark:text-yellow-300 font-mono">
                       {`<@${id}>`}
                     </span>
                 ))}
@@ -207,7 +207,7 @@ function GiveawayCard({ g, channels, roles, onEnd, onReroll, onDelete, onDuplica
             <button
               onClick={() => onReroll(g.id)}
               disabled={actionPending === rerollId}
-              className="flex items-center gap-1.5 text-xs px-3 py-1.5 min-h-[36px] rounded-lg bg-purple-500/10 hover:bg-purple-500/20 border border-purple-500/30 text-purple-300 transition-all disabled:opacity-40 disabled:cursor-not-allowed">
+              className="flex items-center gap-1.5 text-xs px-3 py-1.5 min-h-[36px] rounded-lg bg-purple-500/10 hover:bg-purple-500/20 border border-purple-500/30 text-purple-700 dark:text-purple-300 transition-all disabled:opacity-40 disabled:cursor-not-allowed">
               <RotateCcw size={11} className={actionPending === rerollId ? 'animate-spin' : ''} aria-hidden="true" />
               {actionPending === rerollId ? 'Rolling…' : 'Reroll'}
             </button>
@@ -216,7 +216,7 @@ function GiveawayCard({ g, channels, roles, onEnd, onReroll, onDelete, onDuplica
               <button
                 onClick={() => onEnd(g.id)}
                 disabled={actionPending === endingId}
-                className="flex items-center gap-1.5 text-xs px-3 py-1.5 min-h-[36px] rounded-lg bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-red-300 transition-all disabled:opacity-40 disabled:cursor-not-allowed">
+                className="flex items-center gap-1.5 text-xs px-3 py-1.5 min-h-[36px] rounded-lg bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-red-700 dark:text-red-300 transition-all disabled:opacity-40 disabled:cursor-not-allowed">
                 <Square size={11} aria-hidden="true" />
                 {actionPending === endingId ? 'Ending…' : 'End Early'}
               </button>
@@ -224,7 +224,7 @@ function GiveawayCard({ g, channels, roles, onEnd, onReroll, onDelete, onDuplica
             <button
               onClick={() => setExpanded(v => !v)}
               aria-expanded={expanded}
-              className="flex items-center gap-1 text-xs px-3 py-1.5 min-h-[36px] rounded-lg bg-white/[0.04] hover:bg-white/[0.07] border border-white/[0.07] text-zinc-400 hover:text-zinc-200 transition-all">
+              className="flex items-center gap-1 text-xs px-3 py-1.5 min-h-[36px] rounded-lg bg-slate-900/[0.04] dark:bg-white/[0.04] hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.07] border border-slate-200 dark:border-white/[0.07] text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200 transition-all">
               {expanded ? <ChevronUp size={11} aria-hidden="true" /> : <ChevronDown size={11} aria-hidden="true" />}
               {expanded ? 'Less' : 'More'}
             </button>
@@ -234,7 +234,7 @@ function GiveawayCard({ g, channels, roles, onEnd, onReroll, onDelete, onDuplica
         {/* Progress bar for active */}
         {isActive && (
           <div className="mt-4 space-y-1">
-            <div className="h-1.5 rounded-full bg-white/[0.05] overflow-hidden">
+            <div className="h-1.5 rounded-full bg-slate-200 dark:bg-white/[0.05] overflow-hidden">
               <div className="h-full rounded-full transition-all duration-1000"
                 style={{
                   width: `${pct}%`,
@@ -242,44 +242,44 @@ function GiveawayCard({ g, channels, roles, onEnd, onReroll, onDelete, onDuplica
                   boxShadow: `0 0 8px ${g.color || '#FF69B4'}60`,
                 }} />
             </div>
-            <p className="text-[10px] text-gray-700 text-right">{Math.round(pct)}% time remaining</p>
+            <p className="text-[10px] text-slate-500 dark:text-zinc-400 text-right">{Math.round(pct)}% time remaining</p>
           </div>
         )}
       </div>
 
       {/* Expanded details */}
       {expanded && (
-        <div className="border-t border-white/[0.05] px-5 py-4 bg-white/[0.01] space-y-3 animate-fade-in">
+        <div className="border-t border-slate-200 dark:border-white/[0.05] px-5 py-4 bg-slate-900/[0.02] dark:bg-white/[0.01] space-y-3 animate-fade-in">
           <div className="grid grid-cols-2 gap-3 text-xs">
             <div>
-              <p className="text-zinc-500 text-[10px] uppercase tracking-wide mb-1">Message ID</p>
-              <p className="text-zinc-300 font-mono text-[11px] truncate">{g.id}</p>
+              <p className="text-slate-500 dark:text-zinc-500 text-[10px] uppercase tracking-wide mb-1">Message ID</p>
+              <p className="text-slate-700 dark:text-zinc-300 font-mono text-[11px] truncate">{g.id}</p>
             </div>
             <div>
-              <p className="text-zinc-500 text-[10px] uppercase tracking-wide mb-1">Hosted By</p>
-              <p className="text-zinc-300 text-[11px]">{g.host ? g.host : (g.hostId === 'Dashboard' ? '🖥 Dashboard' : `<@${g.hostId}>`)}</p>
+              <p className="text-slate-500 dark:text-zinc-500 text-[10px] uppercase tracking-wide mb-1">Hosted By</p>
+              <p className="text-slate-700 dark:text-zinc-300 text-[11px]">{g.host ? g.host : (g.hostId === 'Dashboard' ? '🖥 Dashboard' : `<@${g.hostId}>`)}</p>
             </div>
             <div>
-              <p className="text-zinc-500 text-[10px] uppercase tracking-wide mb-1">End Time</p>
-              <p className="text-zinc-300 text-[11px] tabular-nums">{new Date(g.endsAt).toLocaleString()}</p>
+              <p className="text-slate-500 dark:text-zinc-500 text-[10px] uppercase tracking-wide mb-1">End Time</p>
+              <p className="text-slate-700 dark:text-zinc-300 text-[11px] tabular-nums">{new Date(g.endsAt).toLocaleString()}</p>
             </div>
             {g.description && (
               <div>
-                <p className="text-zinc-500 text-[10px] uppercase tracking-wide mb-1">Description</p>
-                <p className="text-zinc-300 text-[11px]">{g.description}</p>
+                <p className="text-slate-500 dark:text-zinc-500 text-[10px] uppercase tracking-wide mb-1">Description</p>
+                <p className="text-slate-700 dark:text-zinc-300 text-[11px]">{g.description}</p>
               </div>
             )}
           </div>
           {canAct && (
           <div className="flex gap-2 pt-1">
             <button onClick={() => onDuplicate(g)} aria-label={`Duplicate giveaway ${g.prize || ''}`}
-              className="flex items-center gap-1.5 text-[11px] font-medium px-3 py-2 min-h-[36px] rounded-lg bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/20 text-cyan-300 transition-all">
+              className="flex items-center gap-1.5 text-[11px] font-medium px-3 py-2 min-h-[36px] rounded-lg bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/25 dark:border-cyan-500/20 text-cyan-700 dark:text-cyan-300 transition-all">
               <Copy size={10} aria-hidden="true" /> Duplicate
             </button>
             <button onClick={() => onDelete(g.id)}
               disabled={actionPending === deleteId}
               aria-label={`Delete giveaway ${g.prize || ''}`}
-              className="flex items-center gap-1.5 text-[11px] font-medium px-3 py-2 min-h-[36px] rounded-lg bg-red-500/[0.08] hover:bg-red-500/15 border border-red-500/20 text-red-300 transition-all disabled:opacity-40 disabled:cursor-not-allowed ml-auto">
+              className="flex items-center gap-1.5 text-[11px] font-medium px-3 py-2 min-h-[36px] rounded-lg bg-red-500/[0.08] hover:bg-red-500/15 border border-red-500/25 dark:border-red-500/20 text-red-700 dark:text-red-300 transition-all disabled:opacity-40 disabled:cursor-not-allowed ml-auto">
               <Trash2 size={10} aria-hidden="true" />
               {actionPending === deleteId ? 'Deleting…' : 'Delete'}
             </button>
@@ -433,7 +433,7 @@ export default function Giveaways({ guild, guildData, permLevel }) {
     toast.success('Form pre-filled — adjust and launch!');
   };
 
-  if (!guild) return <div className="p-6 text-zinc-400 text-sm">Select a server first.</div>;
+  if (!guild) return <div className="p-6 text-slate-600 dark:text-zinc-400 text-sm">Select a server first.</div>;
 
   const canCreate = permLevel >= 2;
   const q = query.trim().toLowerCase();
@@ -445,15 +445,15 @@ export default function Giveaways({ guild, guildData, permLevel }) {
     <div className="page-shell-sm animate-fade-in">
       <PageHeader icon={Gift} title="Giveaways" subtitle={`${guild.name} · ${active.length} active`}>
         <button onClick={load} disabled={loading} aria-label="Refresh giveaways"
-          className="w-9 h-9 flex items-center justify-center rounded-lg border border-white/[0.08] text-zinc-400 hover:text-cyan-300 hover:border-cyan-500/30 transition-all">
+          className="w-9 h-9 flex items-center justify-center rounded-lg border border-slate-200 dark:border-white/[0.08] text-slate-600 dark:text-zinc-400 hover:text-cyan-700 dark:hover:text-cyan-300 hover:border-cyan-500/35 transition-all">
           <RefreshCw size={13} className={loading ? 'animate-spin' : ''} aria-hidden="true" />
         </button>
         {canCreate && (
           <button onClick={() => setShowSettings(v => { if (!v) openSettings(); return !v; })} aria-expanded={showSettings}
             className={`flex items-center gap-2 px-3 py-2 min-h-[40px] text-xs font-semibold rounded-lg transition-all ${
               showSettings
-                ? 'bg-white/[0.05] border border-white/10 text-zinc-300'
-                : 'border border-white/10 text-zinc-400 hover:text-cyan-300 hover:border-cyan-500/30'
+                ? 'bg-slate-900/[0.05] dark:bg-white/[0.05] border border-slate-300 dark:border-white/10 text-slate-800 dark:text-zinc-300'
+                : 'border border-slate-200 dark:border-white/10 text-slate-600 dark:text-zinc-400 hover:text-cyan-700 dark:hover:text-cyan-300 hover:border-cyan-500/35'
             }`}>
             <SlidersHorizontal size={13} aria-hidden="true" />
             Defaults
@@ -463,7 +463,7 @@ export default function Giveaways({ guild, guildData, permLevel }) {
           <button onClick={() => (showForm ? setShowForm(false) : openNew())}
             className={`flex items-center gap-2 px-3 py-1.5 text-xs font-semibold rounded-lg transition-all ${
               showForm
-                ? 'bg-white/[0.05] border border-white/10 text-gray-400'
+                ? 'bg-slate-900/[0.05] dark:bg-white/[0.05] border border-slate-300 dark:border-white/10 text-slate-700 dark:text-gray-400'
                 : 'cyber-button-solid'
             }`}>
             {showForm ? <X size={13} /> : <Plus size={13} />}
@@ -474,12 +474,12 @@ export default function Giveaways({ guild, guildData, permLevel }) {
 
       {/* Defaults settings */}
       {showSettings && draft && (
-        <div className="glass-panel p-5 !border-purple-300/25 animate-slide-up">
+        <div className="glass-panel p-5 !border-purple-400/30 dark:!border-purple-300/25 animate-slide-up">
           <div className="eb-section-head mb-1">
-            <span className="eb-section-icon !border-purple-300/25"><SlidersHorizontal size={14} className="text-purple-200" /></span>
-            <h2 className="text-sm font-bold text-white tracking-tight">Default Settings</h2>
+            <span className="eb-section-icon !border-purple-400/30 dark:!border-purple-300/25"><SlidersHorizontal size={14} className="text-purple-600 dark:text-purple-200" /></span>
+            <h2 className="text-sm font-bold text-slate-900 dark:text-white tracking-tight">Default Settings</h2>
           </div>
-          <p className="text-[11px] text-zinc-400 mb-4 ml-10">Pre-fill every new giveaway form. Existing giveaways are untouched.</p>
+          <p className="text-[11px] text-slate-600 dark:text-zinc-400 mb-4 ml-10">Pre-fill every new giveaway form. Existing giveaways are untouched.</p>
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-3">
               <div>
@@ -540,7 +540,7 @@ export default function Giveaways({ guild, guildData, permLevel }) {
                   onChange={() => setDraft(d => ({ ...d, dmWinner: !d.dmWinner }))}
                   className="w-4 h-4 rounded accent-cyan-500 flex-shrink-0"
                 />
-                <p className="text-xs text-zinc-200">DM winners by default</p>
+                <p className="text-xs text-slate-700 dark:text-zinc-200">DM winners by default</p>
               </label>
             </div>
             <div className="flex gap-2 pt-1">
@@ -548,7 +548,7 @@ export default function Giveaways({ guild, guildData, permLevel }) {
                 {savingSettings ? 'Saving…' : 'Save Defaults'}
               </button>
               <button onClick={() => { setShowSettings(false); setDraft(null); }}
-                className="px-4 py-2 min-h-[40px] text-sm text-zinc-400 hover:text-zinc-200 transition-colors">
+                className="px-4 py-2 min-h-[40px] text-sm text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200 transition-colors">
                 Cancel
               </button>
             </div>
@@ -564,13 +564,13 @@ export default function Giveaways({ guild, guildData, permLevel }) {
       {giveaways.length > 0 && (
         <div className="grid grid-cols-3 gap-3">
           {[
-            { label: 'Total', value: giveaways.length, color: 'text-zinc-300' },
-            { label: 'Active', value: active.length, color: 'text-green-300' },
-            { label: 'Ended', value: ended.length, color: 'text-zinc-400' },
+            { label: 'Total', value: giveaways.length, color: 'text-slate-900 dark:text-zinc-300' },
+            { label: 'Active', value: active.length, color: 'text-emerald-600 dark:text-green-300' },
+            { label: 'Ended', value: ended.length, color: 'text-slate-500 dark:text-zinc-400' },
           ].map(s => (
             <div key={s.label} className="cyber-card p-3 text-center">
               <p className={`text-2xl font-bold tabular-nums ${s.color}`}>{s.value}</p>
-              <p className="text-[10px] text-zinc-500 uppercase tracking-wide mt-0.5">{s.label}</p>
+              <p className="text-[10px] text-slate-500 dark:text-zinc-500 uppercase tracking-wide mt-0.5">{s.label}</p>
             </div>
           ))}
         </div>
@@ -578,10 +578,10 @@ export default function Giveaways({ guild, guildData, permLevel }) {
 
       {/* Create Form */}
       {showForm && (
-        <div className="glass-panel mesh-glow p-5 !border-cyan-300/25 animate-slide-up relative overflow-hidden">
+        <div className="glass-panel mesh-glow p-5 !border-cyan-500/30 dark:!border-cyan-300/25 animate-slide-up relative overflow-hidden">
           <div className="eb-section-head mb-4">
             <span className="eb-section-icon"><Gift size={14} /></span>
-            <h2 className="text-sm font-bold text-white tracking-tight">Launch a Giveaway</h2>
+            <h2 className="text-sm font-bold text-slate-900 dark:text-white tracking-tight">Launch a Giveaway</h2>
           </div>
           <div className="space-y-4">
             {/* Prize + Description */}
@@ -654,8 +654,8 @@ export default function Giveaways({ guild, guildData, permLevel }) {
               <div className="flex flex-wrap gap-1.5 mb-2">
                 {COLORS.map(c => (
                   <button key={c.hex} type="button" title={c.label} aria-label={`Embed color ${c.label} ${c.hex}`} aria-pressed={form.color === c.hex} onClick={() => setForm(f => ({ ...f, color: c.hex }))}
-                    className="swatch-sm w-6 h-6 rounded-md border-2 transition-all hover:scale-110 flex-shrink-0"
-                    style={{ background: c.hex, borderColor: form.color === c.hex ? '#fff' : 'transparent' }} />
+                    className={`swatch-sm w-6 h-6 rounded-md border-2 transition-all hover:scale-110 flex-shrink-0 ${form.color === c.hex ? 'border-slate-900 dark:border-white' : 'border-transparent'}`}
+                    style={{ background: c.hex }} />
                 ))}
               </div>
               <div className="flex gap-2 items-center">
@@ -677,8 +677,8 @@ export default function Giveaways({ guild, guildData, permLevel }) {
                 className="w-4 h-4 rounded accent-cyan-500 flex-shrink-0"
               />
               <div>
-                <p className="text-sm text-zinc-200">DM winners when giveaway ends</p>
-                <p className="text-[11px] text-zinc-400">Winners receive a direct message with the prize info</p>
+                <p className="text-sm text-slate-800 dark:text-zinc-200">DM winners when giveaway ends</p>
+                <p className="text-[11px] text-slate-500 dark:text-zinc-400">Winners receive a direct message with the prize info</p>
               </div>
             </label>
 
@@ -687,11 +687,11 @@ export default function Giveaways({ guild, guildData, permLevel }) {
               <div className="px-3 py-2.5 rounded-xl border text-xs" role="status" aria-label="Giveaway summary"
                 style={{ background: `${form.color}10`, borderColor: `${form.color}30` }}>
                 <span style={{ color: form.color }}>🎉 <strong>{form.prize}</strong></span>
-                <span className="text-zinc-400"> · {form.winners} winner{form.winners !== 1 ? 's' : ''}</span>
-                <span className="text-zinc-400"> · #{channels.find(c => c.id === form.channelId)?.name}</span>
-                <span className="text-zinc-400"> · ends in {fmtDuration(form.duration)}</span>
-                {form.requiredRoleId && <span className="text-purple-300"> · 🛡 {roles.find(r => r.id === form.requiredRoleId)?.name}</span>}
-                {form.host && <span className="text-cyan-300"> · by {form.host}</span>}
+                <span className="text-slate-600 dark:text-zinc-400"> · {form.winners} winner{form.winners !== 1 ? 's' : ''}</span>
+                <span className="text-slate-600 dark:text-zinc-400"> · #{channels.find(c => c.id === form.channelId)?.name}</span>
+                <span className="text-slate-600 dark:text-zinc-400"> · ends in {fmtDuration(form.duration)}</span>
+                {form.requiredRoleId && <span className="text-purple-700 dark:text-purple-300"> · 🛡 {roles.find(r => r.id === form.requiredRoleId)?.name}</span>}
+                {form.host && <span className="text-cyan-700 dark:text-cyan-300"> · by {form.host}</span>}
               </div>
             )}
 
@@ -701,7 +701,7 @@ export default function Giveaways({ guild, guildData, permLevel }) {
                 {creating ? 'Launching…' : 'Launch Giveaway'}
               </button>
               <button onClick={() => { setShowForm(false); setForm(DEFAULT_FORM); }}
-                className="px-4 py-2 min-h-[40px] text-sm text-zinc-400 hover:text-zinc-200 transition-colors">
+                className="px-4 py-2 min-h-[40px] text-sm text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200 transition-colors">
                 Cancel
               </button>
             </div>
@@ -711,13 +711,13 @@ export default function Giveaways({ guild, guildData, permLevel }) {
 
       {/* Active */}
       <section aria-label="Active giveaways">
-        <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-widest mb-3 flex items-center gap-2">
-          <span className="w-1.5 h-1.5 rounded-full bg-green-400 shadow-[0_0_6px_rgba(74,222,128,0.7)]" aria-hidden="true" />
+        <p className="text-[10px] font-bold text-slate-500 dark:text-zinc-500 uppercase tracking-widest mb-3 flex items-center gap-2">
+          <span className="w-1.5 h-1.5 rounded-full bg-green-500 dark:bg-green-400 shadow-[0_0_6px_rgba(74,222,128,0.7)]" aria-hidden="true" />
           Active ({active.length})
         </p>
         {loading ? (
           <div className="space-y-3" role="status" aria-label="Loading giveaways">
-            {[0, 1].map(i => <div key={i} className="cyber-card h-28 animate-pulse bg-white/[0.03]" />)}
+            {[0, 1].map(i => <div key={i} className="cyber-card h-28 animate-pulse bg-slate-900/[0.03] dark:bg-white/[0.03]" />)}
           </div>
         ) : active.length === 0 ? (
           <EmptyState

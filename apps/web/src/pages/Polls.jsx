@@ -80,14 +80,14 @@ export default function Polls({ guild, guildData, permLevel = 0 }) {
     return items.filter((p) => !q || `${p.question} ${p.id}`.toLowerCase().includes(q));
   }, [items, query]);
 
-  if (!guild) return <div className="p-6 text-zinc-400 text-sm">Select a server first.</div>;
+  if (!guild) return <div className="p-6 text-slate-600 dark:text-zinc-400 text-sm">Select a server first.</div>;
 
   return (
     <div className="page-shell-sm animate-fade-in">
       <PageHeader icon={Vote} title="Polls" subtitle={`Vote desks for ${guild.name}`} badge={`${open} open`} badgeColor={open ? 'cyan' : 'green'} />
 
       {!canAct && (
-        <p className="text-[11px] text-amber-300/80 flex items-center gap-1.5" role="note">Read-only access — Mod level or higher is required to post, close or delete polls.</p>
+        <p className="text-[11px] text-amber-700 dark:text-amber-300/80 flex items-center gap-1.5" role="note">Read-only access — Mod level or higher is required to post, close or delete polls.</p>
       )}
 
       <div className="grid grid-cols-2 gap-3">
@@ -96,7 +96,7 @@ export default function Polls({ guild, guildData, permLevel = 0 }) {
       </div>
 
       <div className="cyber-card p-5 space-y-3">
-        <p className="text-xs font-semibold text-white">New poll</p>
+        <p className="text-xs font-semibold text-slate-900 dark:text-white">New poll</p>
         <div className="grid md:grid-cols-2 gap-3">
           <div>
             <label className="cyber-label mb-1.5">Channel</label>
@@ -122,8 +122,8 @@ export default function Polls({ guild, guildData, permLevel = 0 }) {
         <button onClick={create} disabled={creating || !canAct} title={canAct ? undefined : 'Mod access required'} className="cyber-button-solid text-xs flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed">
           {creating ? <Loader size={12} className="animate-spin" aria-hidden="true" /> : <Plus size={12} aria-hidden="true" />} Post poll
         </button>
-        <p className="text-[11px] text-zinc-500 inline-flex items-center gap-1.5">
-          <Info size={11} aria-hidden="true" /> Also works via <span className="font-mono text-cyan-200">/poll</span> in Discord.
+        <p className="text-[11px] text-slate-500 dark:text-zinc-500 inline-flex items-center gap-1.5">
+          <Info size={11} aria-hidden="true" /> Also works via <span className="font-mono text-cyan-700 dark:text-cyan-200">/poll</span> in Discord.
         </p>
       </div>
 
@@ -142,13 +142,13 @@ export default function Polls({ guild, guildData, permLevel = 0 }) {
             <div key={p.id} className="cyber-card p-4">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <p className="text-xs font-semibold text-white truncate">{p.question}</p>
-                  <p className="text-[10px] text-zinc-500 mt-0.5 tabular-nums">
+                  <p className="text-xs font-semibold text-slate-900 dark:text-white truncate">{p.question}</p>
+                  <p className="text-[10px] text-slate-500 dark:text-zinc-500 mt-0.5 tabular-nums">
                     #{p.id} · {p.closed ? 'closed' : 'open'}
                     {p.endsAt && !p.closed ? ` · ends ${new Date(p.endsAt).toLocaleString()}` : ''}
                   </p>
                 </div>
-                <span className={`text-[10px] uppercase ${p.closed ? 'text-zinc-500' : 'text-cyan-300'}`}>{p.closed ? 'Closed' : 'Live'}</span>
+                <span className={`text-[10px] uppercase ${p.closed ? 'text-slate-500 dark:text-zinc-500' : 'text-cyan-700 dark:text-cyan-300'}`}>{p.closed ? 'Closed' : 'Live'}</span>
               </div>
               <div className="mt-2 space-y-1">
                 {(p.liveResults || p.results || p.options || []).map((o, i) => {
@@ -156,12 +156,12 @@ export default function Polls({ guild, guildData, permLevel = 0 }) {
                   const max = Math.max(1, ...(p.liveResults || p.results || []).map((r) => r.votes || 0));
                   return (
                     <div key={i}>
-                      <div className="flex justify-between text-[11px] text-zinc-400">
+                      <div className="flex justify-between text-[11px] text-slate-600 dark:text-zinc-400">
                         <span>{o.emoji} {o.text}</span>
                         <span className="tabular-nums">{votes}</span>
                       </div>
-                      <div className="h-1 rounded-full bg-white/10 mt-0.5 overflow-hidden" aria-hidden="true">
-                        <div className="h-full bg-cyan-400/70" style={{ width: `${Math.round((votes / max) * 100)}%` }} />
+                      <div className="h-1 rounded-full bg-slate-200 dark:bg-white/10 mt-0.5 overflow-hidden" aria-hidden="true">
+                        <div className="h-full bg-cyan-500/80 dark:bg-cyan-400/70" style={{ width: `${Math.round((votes / max) * 100)}%` }} />
                       </div>
                     </div>
                   );
@@ -173,7 +173,7 @@ export default function Polls({ guild, guildData, permLevel = 0 }) {
                     {busy === `close-${p.id}` ? <Loader size={11} className="animate-spin" /> : <Lock size={11} />} Close
                   </button>
                 )}
-                <button onClick={() => setConfirm(p.id)} disabled={!canAct} title={canAct ? undefined : 'Mod access required'} className="cyber-button text-xs text-red-300 flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed">
+                <button onClick={() => setConfirm(p.id)} disabled={!canAct} title={canAct ? undefined : 'Mod access required'} className="cyber-button text-xs text-red-600 dark:text-red-300 flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed">
                   <Trash2 size={11} /> Delete
                 </button>
               </div>

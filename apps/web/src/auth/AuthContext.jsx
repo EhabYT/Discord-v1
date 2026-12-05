@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import api from '../api.js';
+import { setAuthToken, clearAuthToken } from '../services/api.js';
 
 const AuthContext = createContext(null);
 
@@ -18,6 +19,7 @@ export function AuthProvider({ children }) {
     const nextAuth = await api.get('/api/auth/status').catch(() => ({ oauthEnabled: false, loggedIn: false, authRequired: true }));
     setAuth(nextAuth);
     if (!nextAuth?.loggedIn) {
+      clearAuthToken();
       setMe(null);
       setAccount(null);
       setDiscord(null);
@@ -43,6 +45,7 @@ export function AuthProvider({ children }) {
   const login = useCallback(async (credentials) => {
     const result = await api.post('/api/auth/login', credentials);
     if (result.mfaRequired) return result;
+    if (result?.token || result?.accessToken) setAuthToken(result.token || result.accessToken);
     setAccount(result.account);
     setDiscord(null);
     setMe(null);
@@ -52,6 +55,7 @@ export function AuthProvider({ children }) {
 
   const verifyMfa = useCallback(async (code) => {
     const result = await api.post('/api/auth/mfa/verify', { code });
+    if (result?.token || result?.accessToken) setAuthToken(result.token || result.accessToken);
     setAccount(result.account);
     setDiscord(null);
     setMe(null);
@@ -61,6 +65,7 @@ export function AuthProvider({ children }) {
 
   const register = useCallback(async (details) => {
     const result = await api.post('/api/auth/register', details);
+    if (result?.token || result?.accessToken) setAuthToken(result.token || result.accessToken);
     setAccount(result.account);
     setDiscord(null);
     setMe(null);

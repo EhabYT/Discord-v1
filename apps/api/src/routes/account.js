@@ -7,7 +7,7 @@ const { normalizeDisplayName, normalizeLocalUsername, normalizeEmail, normalizeB
 const { validatePassword, hashPassword, verifyPassword } = require('eb-bot-shared/services/passwords');
 const { hasRecentReauthentication, markReauthenticated } = require('eb-bot-shared/services/account-sessions');
 const { sendEmailChangeVerification } = require('eb-bot-shared/services/account-mail');
-const { normalizeAvatar, uploadAvatar, deleteAvatar } = require('eb-bot-shared/services/account-avatars');
+const { storageConfig, normalizeAvatar, uploadAvatar, deleteAvatar } = require('eb-bot-shared/services/account-avatars');
 const {
     enrollmentPayload, decryptSecret, verifyTotp, generateRecoveryCodes, recoveryHash,
 } = require('eb-bot-shared/services/account-mfa');
@@ -323,6 +323,7 @@ module.exports = () => {
                 return res.status(400).json({ error: tooLarge ? 'Avatar must be at most 2 MiB' : 'Invalid avatar upload', code: 'AVATAR_INVALID' });
             }
             try {
+                if (!storageConfig()) return res.status(503).json({ error: 'Avatar storage is not configured', code: 'AVATAR_STORAGE_UNAVAILABLE' });
                 if (!req.file) return res.status(400).json({ error: 'Choose a PNG, JPEG, or WebP image', code: 'AVATAR_INVALID' });
                 const store = getAccountStore();
                 const rate = await store.consumeAuthLimit(`avatar-change:${req.accountId}`, {

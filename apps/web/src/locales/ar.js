@@ -195,6 +195,7 @@ export default {
   'profile.choosePhoto': 'اختر صورة الملف', 'profile.changePhoto': 'تغيير الصورة', 'profile.removePhoto': 'إزالة',
   'profile.readyUpload': 'جاهز للرفع', 'profile.uploading': 'جارٍ الرفع…', 'profile.uploadAvatar': 'رفع الصورة',
   'profile.photoHint': 'PNG أو JPEG أو WebP حتى 2 ميغابايت. تُقص مربعة في الخادم.',
+  'profile.photoInvalidType': 'اختر صورة بصيغة PNG أو JPEG أو WebP.', 'profile.photoTooLarge': 'يجب ألا يتجاوز حجم الصورة 2 ميغابايت.',
   'profile.acctTitle': 'معلومات الحساب', 'profile.acctDesc': 'هكذا يظهر اسمك ومعرّفك وبريدك ونبذتك في اللوحة.',
   'profile.fullName': 'الاسم الكامل', 'profile.username': 'اسم المستخدم',
   'profile.usernameErrRequired': 'اسم المستخدم مطلوب.', 'profile.usernameErrLength': 'استخدم 3–24 حرفًا.',

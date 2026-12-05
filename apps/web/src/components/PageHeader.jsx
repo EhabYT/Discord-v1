@@ -1,19 +1,19 @@
 import React from 'react';
 
 const BADGE_STYLES = {
-  cyan:   'bg-cyan-500/[0.12]   text-cyan-200   border-cyan-500/25',
-  green:  'bg-emerald-500/[0.12] text-emerald-200 border-emerald-500/25',
-  yellow: 'bg-amber-500/[0.12] text-amber-200 border-amber-500/25',
-  red:    'bg-red-500/[0.12]    text-red-200    border-red-500/25',
-  purple: 'bg-purple-500/[0.12] text-purple-200 border-purple-500/25',
+  cyan:   'bg-cyan-500/[0.12]   text-cyan-800 dark:text-cyan-200     border-cyan-500/30',
+  green:  'bg-emerald-500/[0.12] text-emerald-800 dark:text-emerald-200 border-emerald-500/30',
+  yellow: 'bg-amber-500/[0.12] text-amber-800 dark:text-amber-200   border-amber-500/30',
+  red:    'bg-red-500/[0.12]    text-red-800 dark:text-red-200       border-red-500/30',
+  purple: 'bg-purple-500/[0.12] text-purple-800 dark:text-purple-200 border-purple-500/30',
 };
 
 const ICON_STYLES = {
-  cyan:   'bg-cyan-400/12 border-cyan-300/25 text-cyan-200',
-  green:  'bg-emerald-400/12 border-emerald-300/25 text-emerald-200',
-  yellow: 'bg-amber-400/12 border-amber-300/25 text-amber-200',
-  red:    'bg-red-400/12 border-red-300/25 text-red-200',
-  purple: 'bg-purple-400/12 border-purple-300/25 text-purple-200',
+  cyan:   'bg-cyan-500/12 border-cyan-500/30 text-cyan-700 dark:text-cyan-200',
+  green:  'bg-emerald-500/12 border-emerald-500/30 text-emerald-700 dark:text-emerald-200',
+  yellow: 'bg-amber-500/12 border-amber-500/30 text-amber-700 dark:text-amber-200',
+  red:    'bg-red-500/12 border-red-500/30 text-red-700 dark:text-red-200',
+  purple: 'bg-purple-500/12 border-purple-500/30 text-purple-700 dark:text-purple-200',
 };
 
 export default function PageHeader({
@@ -44,10 +44,10 @@ export default function PageHeader({
           )}
           <div className="min-w-0">
             {crumb && (
-              <p className="text-[10px] uppercase tracking-[0.16em] text-zinc-400 mb-0.5 truncate font-semibold">{crumb}</p>
+              <p className="text-[10px] uppercase tracking-[0.16em] text-slate-500 dark:text-zinc-400 mb-0.5 truncate font-semibold">{crumb}</p>
             )}
             <div className="flex items-center gap-2.5 flex-wrap">
-              <h1 className="text-xl sm:text-[1.4rem] font-bold text-white leading-tight tracking-tight break-words">
+              <h1 className="text-xl sm:text-[1.4rem] font-bold text-slate-900 dark:text-white leading-tight tracking-tight break-words">
                 {title}
               </h1>
               {badge && (
@@ -57,7 +57,7 @@ export default function PageHeader({
               )}
             </div>
             {resolvedSubtitle && (
-              <p className="text-zinc-400 text-xs mt-1 leading-relaxed max-w-2xl break-words">{resolvedSubtitle}</p>
+              <p className="text-slate-600 dark:text-zinc-400 text-xs mt-1 leading-relaxed max-w-2xl break-words">{resolvedSubtitle}</p>
             )}
           </div>
         </div>

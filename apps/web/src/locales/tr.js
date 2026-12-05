@@ -195,6 +195,7 @@ export default {
   'profile.choosePhoto': 'Profil fotoğrafı seç', 'profile.changePhoto': 'Fotoğrafı değiştir', 'profile.removePhoto': 'Kaldır',
   'profile.readyUpload': 'Yüklemeye hazır', 'profile.uploading': 'Yükleniyor…', 'profile.uploadAvatar': 'Avatarı yükle',
   'profile.photoHint': '2 MiB’e kadar PNG, JPEG veya WebP. Sunucuda kare kırpılır.',
+  'profile.photoInvalidType': 'PNG, JPEG veya WebP biçiminde bir görsel seçin.', 'profile.photoTooLarge': 'Görsel en fazla 2 MiB olabilir.',
   'profile.acctTitle': 'Hesap bilgileri', 'profile.acctDesc': 'Adınız, kullanıcı adınız, e-postanız ve bionuz panelde böyle görünür.',
   'profile.fullName': 'Ad Soyad', 'profile.username': 'Kullanıcı adı',
   'profile.usernameErrRequired': 'Kullanıcı adı gerekli.', 'profile.usernameErrLength': '3–24 karakter kullanın.',

@@ -165,4 +165,9 @@ export function visibleNavNodes({ compact = false, ...flags } = {}) {
 }
 
 export const LEVEL_LABELS = ['Viewer', 'DJ', 'Mod', 'Admin'];
-export const LEVEL_COLORS = ['text-zinc-400', 'text-sky-300', 'text-amber-300', 'text-cyan-300'];
+export const LEVEL_COLORS = [
+  'text-slate-600 dark:text-zinc-400',
+  'text-sky-700 dark:text-sky-300',
+  'text-amber-700 dark:text-amber-300',
+  'text-cyan-700 dark:text-cyan-300',
+];

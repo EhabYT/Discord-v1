@@ -27,10 +27,10 @@ export default function OAuthButtons({ auth = {}, returnParam, mode = 'login' })
 
   return (
     <div className="w-full space-y-3">
-      <div className="flex items-center gap-3 text-[11px] uppercase tracking-[0.14em] text-zinc-400">
-        <span className="h-px flex-1 bg-white/10" aria-hidden="true" />
+      <div className="flex items-center gap-3 text-[11px] uppercase tracking-[0.14em] text-slate-500 dark:text-zinc-400">
+        <span className="h-px flex-1 bg-slate-200 dark:bg-white/10" aria-hidden="true" />
         <span>{t('auth.or', 'or')}</span>
-        <span className="h-px flex-1 bg-white/10" aria-hidden="true" />
+        <span className="h-px flex-1 bg-slate-200 dark:bg-white/10" aria-hidden="true" />
       </div>
       <div className="grid grid-cols-1 gap-2.5">
         {providers.map((provider) => {
@@ -39,22 +39,22 @@ export default function OAuthButtons({ auth = {}, returnParam, mode = 'login' })
             <span className={`flex min-w-0 items-center gap-3 ${provider.enabled ? 'justify-center' : 'w-full justify-start text-start'}`}>
               <ProviderMark provider={provider.id} />
               <span className="min-w-0 flex-1">
-                <span className={`block leading-tight ${provider.enabled ? '' : 'text-[14px] font-semibold text-zinc-100'}`}>
+                <span className={`block leading-tight ${provider.enabled ? '' : 'text-[14px] font-semibold text-slate-900 dark:text-zinc-100'}`}>
                   {provider.label}
                 </span>
                 {!provider.enabled && (
-                  <span id={`oauth-${provider.id}-status`} className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-medium leading-tight text-zinc-400">
-                    <span className="h-1.5 w-1.5 rounded-full bg-amber-300/80 shadow-[0_0_8px_rgba(252,211,77,0.32)]" aria-hidden="true" />
+                  <span id={`oauth-${provider.id}-status`} className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-medium leading-tight text-slate-600 dark:text-zinc-400">
+                    <span className="h-1.5 w-1.5 rounded-full bg-amber-500 dark:bg-amber-300/80 shadow-[0_0_8px_rgba(252,211,77,0.32)]" aria-hidden="true" />
                     {unavailableLabel}
                   </span>
                 )}
               </span>
             </span>
           );
-          const className = `w-full rounded-2xl border px-4 py-3 text-sm font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300/70 ${
+          const className = `w-full rounded-2xl border px-4 py-3 text-sm font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500/70 dark:focus-visible:ring-cyan-300/70 ${
             provider.enabled
-              ? 'flex min-h-14 items-center justify-center border-white/10 bg-white/[0.04] text-zinc-100 hover:bg-white/[0.08] hover:border-cyan-300/30'
-              : 'flex min-h-[68px] items-center justify-start border-white/[0.10] bg-gradient-to-r from-white/[0.055] via-white/[0.025] to-white/[0.04] text-zinc-200 shadow-[inset_0_1px_0_rgba(255,255,255,0.035)] cursor-not-allowed'
+              ? 'flex min-h-14 items-center justify-center border-slate-200 dark:border-white/10 bg-slate-900/[0.03] dark:bg-white/[0.04] text-slate-900 dark:text-zinc-100 hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.08] hover:border-cyan-500/40 dark:hover:border-cyan-300/30'
+              : 'flex min-h-[68px] items-center justify-start border-slate-200 dark:border-white/[0.10] bg-gradient-to-r from-slate-900/[0.04] via-slate-900/[0.02] to-slate-900/[0.035] dark:from-white/[0.055] dark:via-white/[0.025] dark:to-white/[0.04] text-slate-700 dark:text-zinc-200 shadow-[inset_0_1px_0_rgba(255,255,255,0.035)] cursor-not-allowed'
           }`;
 
           return provider.enabled ? (
@@ -82,7 +82,7 @@ export default function OAuthButtons({ auth = {}, returnParam, mode = 'login' })
         })}
       </div>
       {providers.some((provider) => !provider.enabled) && (
-        <p role="note" className="text-center text-[11px] text-zinc-400 leading-relaxed">
+        <p role="note" className="text-center text-[11px] text-slate-500 dark:text-zinc-400 leading-relaxed">
           {t('auth.oauthUnavailableHint', 'Social sign-in is not configured on this server yet.')}
         </p>
       )}

@@ -6,8 +6,8 @@ export default function EmptyState({ icon: Icon, title, subtitle, action }) {
       {Icon && (
         <div className="relative mb-4">
           <div className="absolute -inset-2 rounded-3xl bg-gradient-to-br from-cyan-400/15 to-indigo-400/10 blur-xl pointer-events-none" />
-          <div className="empty-state-icon relative !w-16 !h-16 !rounded-3xl bg-gradient-to-b from-white/[0.07] to-white/[0.02]">
-            <Icon size={24} className="text-cyan-200/90" />
+          <div className="empty-state-icon relative !w-16 !h-16 !rounded-3xl bg-gradient-to-b from-cyan-500/[0.08] to-indigo-500/[0.04] dark:from-white/[0.07] dark:to-white/[0.02]">
+            <Icon size={24} className="text-cyan-700 dark:text-cyan-200/90" />
           </div>
         </div>
       )}

@@ -86,7 +86,7 @@ export default function Birthdays({ guild, guildData, permLevel = 0 }) {
       (e.username || '').toLowerCase().includes(q) || (e.userId || '').includes(q));
   }, [entries, query]);
 
-  if (!guild) return <div className="p-6 text-zinc-500 text-sm">Select a server first.</div>;
+  if (!guild) return <div className="p-6 text-slate-600 dark:text-zinc-400 text-sm">Select a server first.</div>;
 
   return (
     <div className="page-shell-sm animate-fade-in">
@@ -104,7 +104,7 @@ export default function Birthdays({ guild, guildData, permLevel = 0 }) {
       </PageHeader>
 
       {!canAct && (
-        <p className="text-[11px] text-amber-300/80 flex items-center gap-1.5" role="note">Read-only access — Mod level or higher is required (Admin for settings).</p>
+        <p className="text-[11px] text-amber-700 dark:text-amber-300/80 flex items-center gap-1.5" role="note">Read-only access — Mod level or higher is required (Admin for settings).</p>
       )}
 
       <div className="grid grid-cols-3 gap-3">
@@ -125,7 +125,7 @@ export default function Birthdays({ guild, guildData, permLevel = 0 }) {
       {tab === 'list' && (
         <div className="space-y-4 animate-fade-in">
           <div className="relative">
-            <Search size={13} className="absolute start-3 top-1/2 -translate-y-1/2 text-zinc-500" aria-hidden="true" />
+            <Search size={13} className="absolute start-3 top-1/2 -translate-y-1/2 text-slate-500 dark:text-zinc-400" aria-hidden="true" />
             <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search member…" aria-label="Search birthdays by member" className="cyber-input ps-9 text-xs" />
           </div>
           {loading ? (
@@ -135,18 +135,18 @@ export default function Birthdays({ guild, guildData, permLevel = 0 }) {
           ) : (
             <div className="space-y-1.5">
               {filtered.map((e) => (
-                <div key={e.userId} className={`flex items-center gap-3 p-2.5 rounded-xl border ${e.today ? 'bg-pink-500/[0.07] border-pink-500/25' : 'bg-white/[0.03] border-white/[0.06]'}`}>
+                <div key={e.userId} className={`flex items-center gap-3 p-2.5 rounded-xl border ${e.today ? 'bg-pink-500/[0.08] dark:bg-pink-500/[0.07] border-pink-500/30 dark:border-pink-500/25' : 'bg-slate-900/[0.03] dark:bg-white/[0.03] border-slate-200 dark:border-white/[0.06]'}`}>
                   {e.avatar
                     ? <img src={e.avatar} alt="" className="w-8 h-8 rounded-full object-cover" />
-                    : <div className="w-8 h-8 rounded-full bg-pink-500/15 text-pink-300 text-xs font-bold flex items-center justify-center">{(e.username || '?')[0]}</div>}
+                    : <div className="w-8 h-8 rounded-full bg-pink-500/15 text-pink-700 dark:text-pink-300 text-xs font-bold flex items-center justify-center">{(e.username || '?')[0]}</div>}
                   <div className="flex-1 min-w-0">
-                    <p className="text-xs font-semibold text-white truncate">{e.username}</p>
-                    <p className="text-[10px] text-zinc-500 tabular-nums">
+                    <p className="text-xs font-semibold text-slate-900 dark:text-white truncate">{e.username}</p>
+                    <p className="text-[10px] text-slate-500 dark:text-zinc-500 tabular-nums">
                       {MONTHS[(e.month || 1) - 1]} {e.day}
                       {e.today ? ' · TODAY' : ` · in ${e.days}d`}
                     </p>
                   </div>
-                  <button onClick={() => setConfirm(e.userId)} disabled={!canAct} title={canAct ? 'Remove birthday' : 'Mod access required'} className="w-8 h-8 flex items-center justify-center rounded-lg text-zinc-500 hover:text-red-300 hover:bg-red-500/10 transition-colors flex-shrink-0 disabled:opacity-40 disabled:cursor-not-allowed" aria-label={`Remove birthday for ${e.username || e.userId}`}>
+                  <button onClick={() => setConfirm(e.userId)} disabled={!canAct} title={canAct ? 'Remove birthday' : 'Mod access required'} className="w-8 h-8 flex items-center justify-center rounded-lg text-slate-500 dark:text-zinc-500 hover:text-red-600 dark:hover:text-red-300 hover:bg-red-500/10 transition-colors flex-shrink-0 disabled:opacity-40 disabled:cursor-not-allowed" aria-label={`Remove birthday for ${e.username || e.userId}`}>
                     <Trash2 size={14} aria-hidden="true" />
                   </button>
                 </div>
@@ -159,9 +159,9 @@ export default function Birthdays({ guild, guildData, permLevel = 0 }) {
       {tab === 'settings' && (
         <div className="space-y-4 animate-fade-in">
           <div className="cyber-info">
-            <Info size={14} className="text-cyan-300 flex-shrink-0 mt-0.5" aria-hidden="true" />
-            <p className="text-xs text-zinc-400 leading-relaxed">
-              The bot checks every hour. Role is given for 24h. Members register with <span className="font-mono text-cyan-200">/birthday set</span>.
+            <Info size={14} className="text-cyan-700 dark:text-cyan-300 flex-shrink-0 mt-0.5" aria-hidden="true" />
+            <p className="text-xs text-slate-600 dark:text-zinc-400 leading-relaxed">
+              The bot checks every hour. Role is given for 24h. Members register with <span className="font-mono text-cyan-700 dark:text-cyan-200">/birthday set</span>.
               Variables: {'{user}'} {'{name}'}
             </p>
           </div>

@@ -15,9 +15,9 @@ function Section({ icon: Icon, title, desc, children }) {
       <div>
         <div className="eb-section-head">
           <span className="eb-section-icon"><Icon size={15} /></span>
-          <h2 className="text-sm font-bold text-white tracking-tight">{title}</h2>
+          <h2 className="text-sm font-bold text-slate-900 dark:text-white tracking-tight">{title}</h2>
         </div>
-        {desc && <p className="text-xs text-zinc-400 mt-1.5 ml-10 leading-relaxed">{desc}</p>}
+        {desc && <p className="text-xs text-slate-600 dark:text-zinc-400 mt-1.5 ms-10 leading-relaxed">{desc}</p>}
       </div>
       {children}
     </section>
@@ -127,10 +127,12 @@ export default function ServerSettings({ guild, guildData, setGuildData }) {
     try {
       const data = await api.get(`/api/guild/${guild.id}/backup`);
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
+      a.href = url;
       a.download = `eb-backup-${guild.id}.json`;
       a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
       toast.success('Backup downloaded.');
     } catch (e) { toast.error(e.message || 'Backup failed.'); }
   };
@@ -168,7 +170,7 @@ export default function ServerSettings({ guild, guildData, setGuildData }) {
     setLeaveOpen(false);
   };
 
-  if (!guild) return <div className="p-6 text-zinc-400 text-sm">Select a server first.</div>;
+  if (!guild) return <div className="p-6 text-slate-600 dark:text-zinc-400 text-sm">Select a server first.</div>;
 
   const filteredCmds = commands.filter((c) => c.name.includes(cmdQuery.toLowerCase()));
   const disabledCount = commands.filter((c) => !c.enabled).length;
@@ -181,16 +183,16 @@ export default function ServerSettings({ guild, guildData, setGuildData }) {
 
       <div className="grid grid-cols-3 gap-3">
         <div className="cyber-card p-3 text-center">
-          <p className="text-xl font-bold text-white tabular-nums">{guild.memberCount?.toLocaleString?.() || '—'}</p>
-          <p className="text-[10px] text-zinc-400">Members</p>
+          <p className="text-xl font-bold text-slate-900 dark:text-white tabular-nums">{guild.memberCount?.toLocaleString?.() || '—'}</p>
+          <p className="text-[10px] text-slate-500 dark:text-zinc-400">Members</p>
         </div>
         <div className="cyber-card p-3 text-center">
-          <p className="text-xl font-bold text-cyan-300 tabular-nums">{commands.length}</p>
-          <p className="text-[10px] text-zinc-400">Commands</p>
+          <p className="text-xl font-bold text-cyan-700 dark:text-cyan-300 tabular-nums">{commands.length}</p>
+          <p className="text-[10px] text-slate-500 dark:text-zinc-400">Commands</p>
         </div>
         <div className="cyber-card p-3 text-center">
-          <p className="text-xl font-bold text-yellow-300 tabular-nums">{disabledCount}</p>
-          <p className="text-[10px] text-zinc-400">Disabled</p>
+          <p className="text-xl font-bold text-amber-600 dark:text-yellow-300 tabular-nums">{disabledCount}</p>
+          <p className="text-[10px] text-slate-500 dark:text-zinc-400">Disabled</p>
         </div>
       </div>
 
@@ -221,12 +223,12 @@ export default function ServerSettings({ guild, guildData, setGuildData }) {
         </div>
         <div className="max-h-64 overflow-y-auto grid sm:grid-cols-2 gap-1.5">
           {filteredCmds.map((c) => (
-            <label key={c.name} className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-white/[0.03] border border-white/[0.06]">
-              <span className="text-xs font-mono text-cyan-300 truncate">/{c.name}</span>
-              <input type="checkbox" checked={c.enabled} onChange={(e) => toggleCommand(c.name, e.target.checked)} className="accent-cyan-400" />
+            <label key={c.name} className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-slate-900/[0.03] dark:bg-white/[0.03] border border-slate-200 dark:border-white/[0.06]">
+              <span className="text-xs font-mono text-cyan-700 dark:text-cyan-300 truncate">/{c.name}</span>
+              <input type="checkbox" checked={c.enabled} onChange={(e) => toggleCommand(c.name, e.target.checked)} className="accent-cyan-500 dark:accent-cyan-400" />
             </label>
           ))}
-          {filteredCmds.length === 0 && <p className="text-xs text-zinc-400 col-span-2 text-center py-4">No commands match.</p>}
+          {filteredCmds.length === 0 && <p className="text-xs text-slate-500 dark:text-zinc-400 col-span-2 text-center py-4">No commands match.</p>}
         </div>
       </Section>
 
@@ -246,13 +248,13 @@ export default function ServerSettings({ guild, guildData, setGuildData }) {
           </button>
         </div>
         {customFilters.length === 0 ? (
-          <p className="text-xs text-zinc-400 text-center py-3">No custom filters added</p>
+          <p className="text-xs text-slate-500 dark:text-zinc-400 text-center py-3">No custom filters added</p>
         ) : (
           <div className="space-y-1.5 max-h-48 overflow-y-auto">
             {customFilters.map((f, i) => (
-              <div key={i} className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/[0.04] border border-white/[0.06]">
-                <code className="text-xs text-cyan-300 font-mono flex-1 truncate">{f}</code>
-                <button onClick={() => removeFilter(f)} className="w-8 h-8 flex items-center justify-center rounded-lg text-zinc-500 hover:text-red-300 hover:bg-red-500/10 transition-colors flex-shrink-0" title="Remove filter" aria-label={`Remove word filter ${f}`}>
+              <div key={i} className="flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-900/[0.03] dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.06]">
+                <code className="text-xs text-cyan-700 dark:text-cyan-300 font-mono flex-1 truncate">{f}</code>
+                <button onClick={() => removeFilter(f)} className="w-8 h-8 flex items-center justify-center rounded-lg text-slate-500 dark:text-zinc-500 hover:text-red-600 dark:hover:text-red-300 hover:bg-red-500/10 transition-colors flex-shrink-0" title="Remove filter" aria-label={`Remove word filter ${f}`}>
                   <Trash2 size={13} aria-hidden="true" />
                 </button>
               </div>
@@ -279,8 +281,8 @@ export default function ServerSettings({ guild, guildData, setGuildData }) {
 
       <Section icon={Download} title="Backup & restore" desc="Download this server's config or restore from a JSON file.">
         {backupConfig && (
-          <div className="flex flex-wrap items-center gap-3 px-3 py-2 rounded-lg bg-white/[0.03] border border-white/[0.06] text-xs">
-            <label className="flex items-center gap-1.5 text-zinc-400">
+          <div className="flex flex-wrap items-center gap-3 px-3 py-2 rounded-lg bg-slate-900/[0.03] dark:bg-white/[0.03] border border-slate-200 dark:border-white/[0.06] text-xs">
+            <label className="flex items-center gap-1.5 text-slate-600 dark:text-zinc-400">
               <input
                 type="checkbox"
                 checked={backupConfig.enabled}
@@ -289,7 +291,7 @@ export default function ServerSettings({ guild, guildData, setGuildData }) {
               />
               Enabled
             </label>
-            <label className="flex items-center gap-1.5 text-zinc-400">
+            <label className="flex items-center gap-1.5 text-slate-600 dark:text-zinc-400">
               Every
               <input
                 type="number"
@@ -297,11 +299,11 @@ export default function ServerSettings({ guild, guildData, setGuildData }) {
                 max={72}
                 value={backupConfig.intervalHours}
                 onChange={(e) => saveBackupConfig({ intervalHours: Number(e.target.value) })}
-                className="w-12 bg-white/[0.06] border border-white/[0.1] rounded px-1.5 py-0.5 text-xs text-white text-center"
+                className="w-12 bg-white dark:bg-white/[0.06] border border-slate-300 dark:border-white/[0.1] rounded px-1.5 py-0.5 text-xs text-slate-900 dark:text-white text-center"
               />
               h
             </label>
-            <label className="flex items-center gap-1.5 text-zinc-400">
+            <label className="flex items-center gap-1.5 text-slate-600 dark:text-zinc-400">
               Max
               <input
                 type="number"
@@ -309,19 +311,19 @@ export default function ServerSettings({ guild, guildData, setGuildData }) {
                 max={50}
                 value={backupConfig.maxBackups}
                 onChange={(e) => saveBackupConfig({ maxBackups: Number(e.target.value) })}
-                className="w-12 bg-white/[0.06] border border-white/[0.1] rounded px-1.5 py-0.5 text-xs text-white text-center"
+                className="w-12 bg-white dark:bg-white/[0.06] border border-slate-300 dark:border-white/[0.1] rounded px-1.5 py-0.5 text-xs text-slate-900 dark:text-white text-center"
               />
               files
             </label>
           </div>
         )}
         {backupStatus && (
-          <div className="flex items-center gap-4 px-3 py-2 rounded-lg bg-white/[0.03] border border-white/[0.06] text-xs">
-            <span className="flex items-center gap-1.5 text-zinc-400">
+          <div className="flex items-center gap-4 px-3 py-2 rounded-lg bg-slate-900/[0.03] dark:bg-white/[0.03] border border-slate-200 dark:border-white/[0.06] text-xs">
+            <span className="flex items-center gap-1.5 text-slate-600 dark:text-zinc-400">
               <HardDrive size={12} aria-hidden="true" /> {backupStatus.count || 0} backups
             </span>
             {backupStatus.lastBackup && (
-              <span className="flex items-center gap-1.5 text-zinc-400">
+              <span className="flex items-center gap-1.5 text-slate-600 dark:text-zinc-400">
                 <Clock size={12} aria-hidden="true" /> Last: {new Date(backupStatus.lastBackup).toLocaleString()}
               </span>
             )}
@@ -344,19 +346,19 @@ export default function ServerSettings({ guild, guildData, setGuildData }) {
         {backups.length > 0 && (
           <div className="space-y-1.5 max-h-48 overflow-y-auto">
             {backups.map((b) => (
-              <div key={b.filename} className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/[0.04] border border-white/[0.06]">
-                <code className="text-xs text-cyan-300 font-mono flex-1 truncate">{b.filename}</code>
-                <span className="text-[10px] text-zinc-500">{(b.size / 1024).toFixed(1)} KB</span>
-                <span className="text-[10px] text-zinc-500">{new Date(b.createdAt).toLocaleDateString()}</span>
+              <div key={b.filename} className="flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-900/[0.03] dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.06]">
+                <code className="text-xs text-cyan-700 dark:text-cyan-300 font-mono flex-1 truncate">{b.filename}</code>
+                <span className="text-[10px] text-slate-500 dark:text-zinc-500">{(b.size / 1024).toFixed(1)} KB</span>
+                <span className="text-[10px] text-slate-500 dark:text-zinc-500">{new Date(b.createdAt).toLocaleDateString()}</span>
                 <button
                   onClick={() => restoreFromServerBackup(b.filename)}
-                  className="text-[10px] text-cyan-400 hover:text-cyan-300 transition-colors"
+                  className="text-[10px] text-cyan-700 dark:text-cyan-400 hover:text-cyan-800 dark:hover:text-cyan-300 transition-colors"
                 >
                   Restore
                 </button>
                 <button
                   onClick={() => deleteBackup(b.filename)}
-                  className="text-[10px] text-red-400 hover:text-red-300 transition-colors"
+                  className="text-[10px] text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 transition-colors"
                 >
                   Delete
                 </button>

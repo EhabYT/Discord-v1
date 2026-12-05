@@ -32,11 +32,11 @@ function VarPills({ onInsert }) {
           onMouseLeave={() => setTip(null)}
           onFocus={() => setTip(desc)}
           onBlur={() => setTip(null)}
-          className="relative text-[11px] px-2.5 py-1.5 min-h-[32px] rounded-md bg-cyan-500/10 text-cyan-300 border border-cyan-500/20 hover:bg-cyan-500/20 transition-colors font-mono"
+          className="relative text-[11px] px-2.5 py-1.5 min-h-[32px] rounded-md bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 border border-cyan-500/20 hover:bg-cyan-500/20 transition-colors font-mono"
         >
           {v}
           {tip === desc && (
-            <span className="absolute -top-8 left-0 bg-[#0B0E14] border border-white/10 text-zinc-300 text-[10px] px-2 py-1 rounded whitespace-nowrap z-10 pointer-events-none" aria-hidden="true">
+            <span className="absolute -top-8 left-0 bg-white dark:bg-[#0B0E14] border border-slate-200 dark:border-white/10 text-slate-700 dark:text-zinc-300 shadow-sm text-[10px] px-2 py-1 rounded whitespace-nowrap z-10 pointer-events-none" aria-hidden="true">
               {desc}
             </span>
           )}
@@ -57,7 +57,7 @@ function DiscordPreview({ text, embed, guildName }) {
     .replace(/{inviterName}/g, 'Inviter').replace(/\[inviterName\]/g, 'Inviter');
 
   return (
-    <div className="rounded-xl bg-[#36393f] border border-white/10 p-4">
+    <div className="discord-preview rounded-xl bg-[#36393f] border border-white/10 p-4">
       <div className="flex items-start gap-3">
         <div className="w-10 h-10 rounded-full overflow-hidden border border-white/10 flex-shrink-0">
           <img src="/eb_logo.svg" alt="EB" className="w-full h-full object-cover" />
@@ -65,13 +65,13 @@ function DiscordPreview({ text, embed, guildName }) {
         <div className="flex-1 min-w-0">
           <div className="flex items-baseline gap-2 mb-1">
             <span className="text-sm font-semibold text-white">EB</span>
-            <span className="text-[10px] text-gray-500">
+            <span className="text-[10px] text-gray-400">
               Today at {new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
             </span>
           </div>
           {text && (
             <p className="text-sm text-gray-200 leading-relaxed mb-2">
-              {replace(text) || <span className="text-gray-600 italic">No message set</span>}
+              {replace(text) || <span className="text-gray-400 italic">No message set</span>}
             </p>
           )}
           {embed?.enabled && (embed.title || embed.description) && (
@@ -80,7 +80,7 @@ function DiscordPreview({ text, embed, guildName }) {
                 {embed.author && <p className="text-[11px] text-gray-300 font-semibold">{replace(embed.author)}</p>}
                 {embed.title  && <p className="text-sm font-bold text-white">{replace(embed.title)}</p>}
                 {embed.description && <p className="text-xs text-gray-300 leading-relaxed">{replace(embed.description)}</p>}
-                {embed.footer && <p className="text-[10px] text-gray-500 pt-2 border-t border-white/10">{replace(embed.footer)}</p>}
+                {embed.footer && <p className="text-[10px] text-gray-400 pt-2 border-t border-white/10">{replace(embed.footer)}</p>}
               </div>
             </div>
           )}
@@ -95,9 +95,9 @@ function Section({ title, icon: Icon, children, className = '' }) {
   return (
     <section className={`eb-section p-5 space-y-4 ${className}`}>
       {title && (
-        <div className="flex items-center gap-2.5 pb-3 border-b border-white/[0.06]">
+        <div className="flex items-center gap-2.5 pb-3 border-b border-slate-200 dark:border-white/[0.06]">
           {Icon && <span className="eb-section-icon !w-7 !h-7"><Icon size={13} /></span>}
-          <h2 className="text-[11px] font-bold text-zinc-300 uppercase tracking-[0.12em]">{title}</h2>
+          <h2 className="text-[11px] font-bold text-slate-700 dark:text-zinc-300 uppercase tracking-[0.12em]">{title}</h2>
         </div>
       )}
       {children}
@@ -234,7 +234,7 @@ export default function WelcomeAutoResponse({ guild, guildData, permLevel = 0 })
     setTesting(false);
   };
 
-  if (!guild) return <div className="p-6 text-zinc-400 text-sm">Select a server first.</div>;
+  if (!guild) return <div className="p-6 text-slate-600 dark:text-zinc-400 text-sm">Select a server first.</div>;
 
   const TABS = [
     { id: 'join',  label: 'Join Message',  icon: MessageSquare },
@@ -256,7 +256,7 @@ export default function WelcomeAutoResponse({ guild, guildData, permLevel = 0 })
       </PageHeader>
 
       {!canEdit && (
-        <p className="text-[11px] text-amber-300/80 flex items-center gap-1.5" role="note">Read-only access — Admin level or higher is required to change welcome settings.</p>
+        <p className="text-[11px] text-amber-700 dark:text-amber-300/80 flex items-center gap-1.5" role="note">Read-only access — Admin level or higher is required to change welcome settings.</p>
       )}
 
       <div className="seg-tabs" role="tablist" aria-label="Welcome message sections">
@@ -402,8 +402,8 @@ export default function WelcomeAutoResponse({ guild, guildData, permLevel = 0 })
       {tab === 'leave' && (
         <div className="space-y-4 animate-fade-in">
           <div className="cyber-info">
-            <Info size={14} className="text-cyan-300 flex-shrink-0 mt-0.5" aria-hidden="true" />
-            <p className="text-xs text-zinc-300 leading-relaxed">
+            <Info size={14} className="text-cyan-700 dark:text-cyan-300 flex-shrink-0 mt-0.5" aria-hidden="true" />
+            <p className="text-xs text-slate-700 dark:text-zinc-300 leading-relaxed">
               Leave messages are sent when a member leaves <strong>or is kicked</strong>. Uses the same variables as join messages.
             </p>
           </div>
@@ -454,8 +454,8 @@ export default function WelcomeAutoResponse({ guild, guildData, permLevel = 0 })
       {tab === 'dm' && (
         <div className="space-y-4 animate-fade-in">
           <div className="cyber-warning">
-            <Info size={14} className="text-amber-300 flex-shrink-0 mt-0.5" aria-hidden="true" />
-            <p className="text-xs text-amber-200/90 leading-relaxed">
+            <Info size={14} className="text-amber-700 dark:text-amber-300 flex-shrink-0 mt-0.5" aria-hidden="true" />
+            <p className="text-xs text-amber-900 dark:text-amber-200/90 leading-relaxed">
               The DM is sent to new members directly. If a member has DMs disabled, the message will silently fail — this is normal Discord behavior.
             </p>
           </div>
@@ -478,18 +478,18 @@ export default function WelcomeAutoResponse({ guild, guildData, permLevel = 0 })
                 className="cyber-input resize-none"
                 placeholder="Welcome to {guild}, {userName}! Here are some useful links…"
               />
-              <p className="text-[10px] text-zinc-500 mt-1">Supports the same variables as the join message.</p>
+              <p className="text-[10px] text-slate-600 dark:text-zinc-500 mt-1">Supports the same variables as the join message.</p>
             </div>
           </Section>
 
           <Section title="DM Preview" icon={Eye}>
-            <div className="rounded-xl bg-[#36393f] border border-white/10 p-4">
+            <div className="discord-preview rounded-xl bg-[#36393f] border border-white/10 p-4">
               <div className="flex items-start gap-3">
                 <div className="w-8 h-8 rounded-full bg-cyan-500/20 border border-cyan-500/30 flex items-center justify-center flex-shrink-0">
                   <img src="/eb_logo.svg" alt="" className="w-full h-full object-cover rounded-full" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-[11px] text-zinc-500 mb-1">
+                  <p className="text-[11px] text-zinc-400 mb-1">
                     <span className="text-white font-semibold">EB</span> → <span className="text-cyan-300">NewMember</span>
                     <span className="ml-2">Private Message</span>
                   </p>
@@ -499,7 +499,7 @@ export default function WelcomeAutoResponse({ guild, guildData, permLevel = 0 })
                       .replace(/{userName}/g, 'NewMember')
                       .replace(/{guild}/g, guild.name)
                       .replace(/{count}/g, '1,234')
-                      || <span className="text-zinc-500 italic">No message set</span>}
+                      || <span className="text-zinc-400 italic">No message set</span>}
                   </p>
                 </div>
               </div>

@@ -6,12 +6,12 @@ import PageHeader from '../components/PageHeader.jsx';
 import { useToast } from '../components/Toast.jsx';
 import api from '../api.js';
 
-function SectionCard({ icon: Icon, title, iconColor = 'text-cyan-200', badge, children }) {
+function SectionCard({ icon: Icon, title, iconColor = 'text-cyan-700 dark:text-cyan-200', badge, children }) {
   return (
     <section className="eb-section p-5">
       <div className="eb-section-head mb-4">
         <span className="eb-section-icon"><Icon size={15} className={iconColor} /></span>
-        <h2 className="text-sm font-bold text-white tracking-tight">{title}</h2>
+        <h2 className="text-sm font-bold text-slate-900 dark:text-white tracking-tight">{title}</h2>
         {badge && <span className="ml-auto cyber-badge-cyan tabular-nums">{badge}</span>}
       </div>
       {children}
@@ -133,11 +133,15 @@ export default function Security({ guild, guildData, onNavigate, permLevel = 0 }
 
   if (!guild) {return (
     <div className="p-6 flex items-center justify-center h-64">
-      <p className="text-gray-600 text-sm">Select a server first.</p>
+      <p className="text-slate-600 dark:text-zinc-400 text-sm">Select a server first.</p>
     </div>
   );}
 
-  const pingColor = p => p < 100 ? '#00FF88' : p < 200 ? '#FFA500' : '#FF4444';
+  const pingColorClass = (p) => p < 100
+    ? 'text-emerald-600 dark:text-[#00FF88]'
+    : p < 200
+      ? 'text-amber-600 dark:text-[#FFA500]'
+      : 'text-red-600 dark:text-[#FF4444]';
   const pingLabel = p => p < 100 ? 'Excellent' : p < 200 ? 'Good' : 'High Latency';
   const activeCount = AUTOMOD_FEATURES.filter(f => f.simple ? !!automod[f.key] : !!(automod[f.key]?.enabled)).length;
 
@@ -153,19 +157,19 @@ export default function Security({ guild, guildData, onNavigate, permLevel = 0 }
 
       <div className="grid md:grid-cols-2 gap-4 mb-4">
         {/* Member Verification — full desk lives on its own page */}
-        <SectionCard icon={Lock} title="Member Verification" iconColor="text-cyan-400" badge={verification.enabled ? 'Armed' : 'Off'}>
+        <SectionCard icon={Lock} title="Member Verification" iconColor="text-cyan-600 dark:text-cyan-400" badge={verification.enabled ? 'Armed' : 'Off'}>
           <div className="space-y-4">
-            <p className="text-xs text-zinc-400 leading-relaxed">
-              Gate, captcha, pending members and verify logs moved to the dedicated <strong className="text-zinc-200">Verification</strong> page.
+            <p className="text-xs text-slate-600 dark:text-zinc-400 leading-relaxed">
+              Gate, captcha, pending members and verify logs moved to the dedicated <strong className="text-slate-900 dark:text-zinc-200">Verification</strong> page.
             </p>
             <div className="grid grid-cols-2 gap-2 text-center">
-              <div className="rounded-xl bg-white/[0.03] border border-white/[0.06] py-2">
-                <p className="text-sm font-semibold text-white">{verification.roleId ? 'Role set' : 'No role'}</p>
-                <p className="text-[10px] text-zinc-500">Verified role</p>
+              <div className="rounded-xl bg-slate-900/[0.03] dark:bg-white/[0.03] border border-slate-200 dark:border-white/[0.06] py-2">
+                <p className="text-sm font-semibold text-slate-900 dark:text-white">{verification.roleId ? 'Role set' : 'No role'}</p>
+                <p className="text-[10px] text-slate-500 dark:text-zinc-500">Verified role</p>
               </div>
-              <div className="rounded-xl bg-white/[0.03] border border-white/[0.06] py-2">
-                <p className="text-sm font-semibold text-white">{verification.enabled ? 'On' : 'Off'}</p>
-                <p className="text-[10px] text-zinc-500">Gate</p>
+              <div className="rounded-xl bg-slate-900/[0.03] dark:bg-white/[0.03] border border-slate-200 dark:border-white/[0.06] py-2">
+                <p className="text-sm font-semibold text-slate-900 dark:text-white">{verification.enabled ? 'On' : 'Off'}</p>
+                <p className="text-[10px] text-slate-500 dark:text-zinc-500">Gate</p>
               </div>
             </div>
             <button
@@ -178,19 +182,19 @@ export default function Security({ guild, guildData, onNavigate, permLevel = 0 }
         </SectionCard>
 
         {/* Security Health */}
-        <SectionCard icon={Activity} title="Security Health" iconColor="text-cyan-400">
+        <SectionCard icon={Activity} title="Security Health" iconColor="text-cyan-600 dark:text-cyan-400">
           {perf ? (
             <>
-              <div className="flex items-center justify-between p-3 rounded-xl bg-white/[0.04] border border-white/[0.08] mb-4">
+              <div className="flex items-center justify-between p-3 rounded-xl bg-slate-900/[0.03] dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08] mb-4">
                 <div>
-                  <p className="text-xs font-semibold text-white">Bot Latency</p>
-                  <p className="text-[11px] text-zinc-500 mt-0.5">WebSocket heartbeat</p>
+                  <p className="text-xs font-semibold text-slate-900 dark:text-white">Bot Latency</p>
+                  <p className="text-[11px] text-slate-500 dark:text-zinc-500 mt-0.5">WebSocket heartbeat</p>
                 </div>
                 <div className="text-right">
-                  <p className="text-xl font-bold tabular-nums" style={{ color: pingColor(perf.ping) }}>
+                  <p className={`text-xl font-bold tabular-nums ${pingColorClass(perf.ping)}`}>
                     {perf.ping}ms
                   </p>
-                  <p className="text-[10px]" style={{ color: pingColor(perf.ping) }}>
+                  <p className={`text-[10px] ${pingColorClass(perf.ping)}`}>
                     {pingLabel(perf.ping)}
                   </p>
                 </div>
@@ -207,17 +211,17 @@ export default function Security({ guild, guildData, onNavigate, permLevel = 0 }
                   { label: 'Cores', value: perf.system?.cpuCount },
                   { label: 'Uptime',value: `${Math.floor(perf.uptime / 3600000)}h` },
                 ].map(m => (
-                  <div key={m.label} className="py-2 rounded-lg bg-white/[0.04]">
-                    <p className="text-xs font-bold text-cyan-300 tabular-nums">{m.value}</p>
-                    <p className="text-[10px] text-zinc-500">{m.label}</p>
+                  <div key={m.label} className="py-2 rounded-lg bg-slate-900/[0.04] dark:bg-white/[0.04]">
+                    <p className="text-xs font-bold text-cyan-700 dark:text-cyan-300 tabular-nums">{m.value}</p>
+                    <p className="text-[10px] text-slate-500 dark:text-zinc-500">{m.label}</p>
                   </div>
                 ))}
               </div>
             </>
           ) : (
             <div className="flex flex-col items-center justify-center h-36 gap-2">
-              <div className="w-6 h-6 border-2 border-cyan-500/30 border-t-cyan-400 rounded-full animate-spin" role="status" aria-label="Loading metrics" />
-              <p className="text-xs text-zinc-500">Loading metrics…</p>
+              <div className="w-6 h-6 border-2 border-cyan-500/30 border-t-cyan-500 dark:border-t-cyan-400 rounded-full animate-spin" role="status" aria-label="Loading metrics" />
+              <p className="text-xs text-slate-500 dark:text-zinc-500">Loading metrics…</p>
             </div>
           )}
           <button onClick={loadPerf} className="mt-3 w-full cyber-button text-xs flex items-center justify-center gap-1.5">
@@ -226,9 +230,9 @@ export default function Security({ guild, guildData, onNavigate, permLevel = 0 }
         </SectionCard>
       </div>
 
-      <SectionCard icon={Users} title="Anti-Raid" iconColor="text-red-400" badge={raid.enabled ? 'Armed' : 'Off'}>
+      <SectionCard icon={Users} title="Anti-Raid" iconColor="text-red-600 dark:text-red-400" badge={raid.enabled ? 'Armed' : 'Off'}>
         {!canEditSecurity && (
-          <p className="text-[11px] text-amber-300/80 flex items-center gap-1.5 mb-1"><Lock size={11} aria-hidden="true" /> Admin access required to change anti-raid.</p>
+          <p className="text-[11px] text-amber-700 dark:text-amber-300/80 flex items-center gap-1.5 mb-1"><Lock size={11} aria-hidden="true" /> Admin access required to change anti-raid.</p>
         )}
         <div className="space-y-4">
           <CyanToggle
@@ -240,21 +244,21 @@ export default function Security({ guild, guildData, onNavigate, permLevel = 0 }
           />
           <div className="grid sm:grid-cols-3 gap-3">
             <div>
-              <label className="text-xs text-gray-500 block mb-1.5">Joins</label>
+              <label className="text-xs text-slate-600 dark:text-zinc-400 block mb-1.5">Joins</label>
               <input type="number" min="2" max="30" value={raid.threshold}
                 disabled={!canEditSecurity || saving === 'raid'}
                 onChange={(e) => setRaid((r) => ({ ...r, threshold: parseInt(e.target.value) || 5 }))}
                 className="cyber-input text-xs" />
             </div>
             <div>
-              <label className="text-xs text-gray-500 block mb-1.5">Window (seconds)</label>
+              <label className="text-xs text-slate-600 dark:text-zinc-400 block mb-1.5">Window (seconds)</label>
               <input type="number" min="3" max="120" value={Math.round((raid.windowMs || 8000) / 1000)}
                 disabled={!canEditSecurity || saving === 'raid'}
                 onChange={(e) => setRaid((r) => ({ ...r, windowMs: (parseInt(e.target.value) || 8) * 1000 }))}
                 className="cyber-input text-xs" />
             </div>
             <div>
-              <label className="text-xs text-gray-500 block mb-1.5">Auto action</label>
+              <label className="text-xs text-slate-600 dark:text-zinc-400 block mb-1.5">Auto action</label>
               <select value={raid.autoAction} disabled={!canEditSecurity || saving === 'raid'} onChange={(e) => setRaid((r) => ({ ...r, autoAction: e.target.value }))} className="cyber-select text-xs">
                 <option value="none">Alert only</option>
                 <option value="lockdown">Lockdown @everyone</option>
@@ -262,7 +266,7 @@ export default function Security({ guild, guildData, onNavigate, permLevel = 0 }
             </div>
           </div>
           <div>
-            <label className="text-xs text-gray-500 block mb-1.5">Alert channel</label>
+            <label className="text-xs text-slate-600 dark:text-zinc-400 block mb-1.5">Alert channel</label>
             <select value={raid.alertChannel || ''} disabled={!canEditSecurity || saving === 'raid'} onChange={(e) => setRaid((r) => ({ ...r, alertChannel: e.target.value }))} className="cyber-select">
               <option value="">— Member log / none —</option>
               {channels.map((c) => <option key={c.id} value={c.id}>#{c.name}</option>)}
@@ -277,12 +281,12 @@ export default function Security({ guild, guildData, onNavigate, permLevel = 0 }
       {/* AutoMod */}
       <div className="cyber-card p-5 mt-4">
         <div className="flex items-center gap-2 mb-5">
-          <Zap size={15} className="text-cyan-400" />
-          <h2 className="text-sm font-semibold text-white">AutoMod Configuration</h2>
+          <Zap size={15} className="text-cyan-600 dark:text-cyan-400" />
+          <h2 className="text-sm font-semibold text-slate-900 dark:text-white">AutoMod Configuration</h2>
           <span className="ml-auto cyber-badge-cyan">{activeCount}/{AUTOMOD_FEATURES.length} active</span>
         </div>
         {!canEditAutomod && (
-          <p className="text-[11px] text-amber-300/80 flex items-center gap-1.5 mb-3"><Lock size={11} aria-hidden="true" /> Mod access required to change AutoMod.</p>
+          <p className="text-[11px] text-amber-700 dark:text-amber-300/80 flex items-center gap-1.5 mb-3"><Lock size={11} aria-hidden="true" /> Mod access required to change AutoMod.</p>
         )}
 
         <div className="grid md:grid-cols-2 gap-3">
@@ -295,12 +299,12 @@ export default function Security({ guild, guildData, onNavigate, permLevel = 0 }
                 key={key}
                 className={`p-3.5 rounded-xl border transition-all duration-200 ${
                   val
-                    ? 'bg-cyan-500/[0.05] border-cyan-500/20'
-                    : 'bg-white/[0.03] border-white/[0.08] hover:border-white/[0.12]'
+                    ? 'bg-cyan-500/[0.07] dark:bg-cyan-500/[0.05] border-cyan-500/30 dark:border-cyan-500/20'
+                    : 'bg-slate-900/[0.03] dark:bg-white/[0.03] border-slate-200 dark:border-white/[0.08] hover:border-slate-300 dark:hover:border-white/[0.12]'
                 }`}
               >
                 <div className="flex items-start gap-2">
-                  <Icon size={16} className={`mt-0.5 flex-shrink-0 ${val ? 'text-cyan-400' : 'text-zinc-600'}`} />
+                  <Icon size={16} className={`mt-0.5 flex-shrink-0 ${val ? 'text-cyan-600 dark:text-cyan-400' : 'text-slate-400 dark:text-zinc-600'}`} />
                   <div className="flex-1 min-w-0" aria-busy={automodSaving[key] || undefined}>
                     <CyanToggle
                       enabled={val}
@@ -309,11 +313,11 @@ export default function Security({ guild, guildData, onNavigate, permLevel = 0 }
                       description={desc}
                       disabled={!canEditAutomod || !!automodSaving[key]}
                     />
-                    {automodSaving[key] && <p role="status" className="text-[10px] text-cyan-200 mt-1">Saving protection setting…</p>}
+                    {automodSaving[key] && <p role="status" className="text-[10px] text-cyan-700 dark:text-cyan-200 mt-1">Saving protection setting…</p>}
                     {!simple && val && (
                       <div className="mt-3 space-y-2">
                         <div className="flex flex-wrap items-center gap-2">
-                          <label htmlFor={`automod-threshold-${key}`} className="text-[11px] text-gray-400 flex-shrink-0">Threshold:</label>
+                          <label htmlFor={`automod-threshold-${key}`} className="text-[11px] text-slate-600 dark:text-gray-400 flex-shrink-0">Threshold:</label>
                           <input
                             id={`automod-threshold-${key}`}
                             type="number"
@@ -332,7 +336,7 @@ export default function Security({ guild, guildData, onNavigate, permLevel = 0 }
                             className="cyber-input w-24 text-xs"
                             min="1" max="50" step="1"
                           />
-                          <span className="text-[11px] text-gray-400">messages</span>
+                          <span className="text-[11px] text-slate-600 dark:text-gray-400">messages</span>
                           <button
                             type="button"
                             onClick={() => saveThreshold(key, val)}
@@ -342,7 +346,7 @@ export default function Security({ guild, guildData, onNavigate, permLevel = 0 }
                             {automodSaving[key] ? 'Saving…' : 'Save'}
                           </button>
                         </div>
-                        <p className="text-[10px] text-zinc-400">Choose how many messages trigger this protection; press Enter or Save to apply.</p>
+                        <p className="text-[10px] text-slate-500 dark:text-zinc-400">Choose how many messages trigger this protection; press Enter or Save to apply.</p>
                       </div>
                     )}
                   </div>
@@ -353,16 +357,16 @@ export default function Security({ guild, guildData, onNavigate, permLevel = 0 }
         </div>
 
         {guildData?.diagnostics?.missingPermissions?.length > 0 && (
-          <div className="mt-4 p-3.5 rounded-xl bg-yellow-500/[0.07] border border-yellow-500/20">
+          <div className="mt-4 p-3.5 rounded-xl bg-yellow-500/10 dark:bg-yellow-500/[0.07] border border-yellow-500/30 dark:border-yellow-500/20">
             <div className="flex items-center gap-2 mb-2">
-              <AlertTriangle size={14} className="text-yellow-400" />
-              <p className="text-xs font-semibold text-yellow-400">Missing Permissions</p>
+              <AlertTriangle size={14} className="text-amber-600 dark:text-yellow-400" />
+              <p className="text-xs font-semibold text-amber-800 dark:text-yellow-400">Missing Permissions</p>
             </div>
             <div className="space-y-1">
               {guildData.diagnostics.missingPermissions.map((p, i) => (
-                <p key={i} className="text-xs text-yellow-500/80">
+                <p key={i} className="text-xs text-amber-700 dark:text-yellow-500/80">
                   <span className="font-medium">{p.name}</span>
-                  <span className="text-yellow-600/70"> — needed for {p.feature}</span>
+                  <span className="text-amber-700/80 dark:text-yellow-600/70"> — needed for {p.feature}</span>
                 </p>
               ))}
             </div>

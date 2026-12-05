@@ -150,6 +150,7 @@ function safeAccount(row) {
         emailVerified: !!row.email_verified_at,
         mfaEnabled: !!row.mfa_enabled,
         avatarUrl: row.avatar_url || row.provider_avatar_url || null,
+        hasCustomAvatar: Boolean(row.avatar_key || (row.avatar_url && row.avatar_url !== row.provider_avatar_url)),
         bio: typeof row.bio === 'string' && row.bio ? row.bio : null,
         preferences: sanitizePreferences(row.preferences),
         status: row.status,

@@ -65,20 +65,20 @@ export default function Tags({ guild, permLevel = 0 }) {
     return items.filter((t) => `${t.name} ${t.content}`.toLowerCase().includes(q));
   }, [items, query]);
 
-  if (!guild) return <div className="p-6 text-zinc-400 text-sm">Select a server first.</div>;
+  if (!guild) return <div className="p-6 text-slate-600 dark:text-zinc-400 text-sm">Select a server first.</div>;
 
   return (
     <div className="page-shell-sm animate-fade-in">
       <PageHeader icon={Hash} title="Tags" subtitle={`Reusable snippets for ${guild.name}`} badge={`${items.length}`} badgeColor="cyan" />
 
       {!canAct && (
-        <p className="text-[11px] text-amber-300/80 flex items-center gap-1.5" role="note">Read-only access — Mod level or higher is required to save or delete tags.</p>
+        <p className="text-[11px] text-amber-700 dark:text-amber-300/80 flex items-center gap-1.5" role="note">Read-only access — Mod level or higher is required to save or delete tags.</p>
       )}
 
       <StatCard icon={Hash} label="Tags" value={items.length} color="cyan" />
 
       <div className="cyber-card p-5 space-y-3">
-        <p className="text-xs font-semibold text-white">{editing ? `Edit · ${editing}` : 'New tag'}</p>
+        <p className="text-xs font-semibold text-slate-900 dark:text-white">{editing ? `Edit · ${editing}` : 'New tag'}</p>
         <input value={name} onChange={(e) => setName(e.target.value)} placeholder="name (faq, rules, links…)" aria-label="Tag name" className="cyber-input text-xs font-mono" disabled={!!editing} />
         <textarea rows={4} value={content} onChange={(e) => setContent(e.target.value)} placeholder="Content members see with /tag get" aria-label="Tag content" className="cyber-input resize-none text-xs" />
         <div className="flex gap-2 flex-wrap">
@@ -90,8 +90,8 @@ export default function Tags({ guild, permLevel = 0 }) {
             <button onClick={() => { setEditing(''); setName(''); setContent(''); }} className="cyber-button text-xs">Cancel</button>
           )}
         </div>
-        <p className="text-[11px] text-zinc-500 inline-flex items-center gap-1.5">
-          <Info size={11} aria-hidden="true" /> Members use <span className="font-mono text-cyan-200">/tag get name</span>
+        <p className="text-[11px] text-slate-500 dark:text-zinc-500 inline-flex items-center gap-1.5">
+          <Info size={11} aria-hidden="true" /> Members use <span className="font-mono text-cyan-700 dark:text-cyan-200">/tag get name</span>
         </p>
       </div>
 
@@ -110,8 +110,8 @@ export default function Tags({ guild, permLevel = 0 }) {
             <div key={t.name} className="cyber-card p-4">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <p className="font-mono text-xs text-cyan-200">/{t.name}</p>
-                  <p className="text-xs text-zinc-400 mt-1 whitespace-pre-wrap line-clamp-4">{t.content}</p>
+                  <p className="font-mono text-xs text-cyan-700 dark:text-cyan-200">/{t.name}</p>
+                  <p className="text-xs text-slate-600 dark:text-zinc-400 mt-1 whitespace-pre-wrap line-clamp-4">{t.content}</p>
                 </div>
                 <div className="flex gap-1.5 flex-shrink-0 items-center">
                   <button
@@ -124,7 +124,7 @@ export default function Tags({ guild, permLevel = 0 }) {
                     <Copy size={12} aria-hidden="true" />
                   </button>
                   <button onClick={() => { setEditing(t.name); setName(t.name); setContent(t.content); }} disabled={!canAct} title={canAct ? undefined : 'Mod access required'} className="cyber-button text-[11px] min-h-[36px] disabled:opacity-50 disabled:cursor-not-allowed">Edit</button>
-                  <button onClick={() => setConfirm(t.name)} disabled={!canAct} className="w-9 h-9 flex items-center justify-center rounded-xl text-zinc-500 hover:text-red-300 hover:bg-red-500/10 transition-colors flex-shrink-0 disabled:opacity-40 disabled:cursor-not-allowed" title={canAct ? `Delete tag ${t.name}` : 'Mod access required'} aria-label={`Delete tag ${t.name}`}>
+                  <button onClick={() => setConfirm(t.name)} disabled={!canAct} className="w-9 h-9 flex items-center justify-center rounded-xl text-slate-500 dark:text-zinc-500 hover:text-red-600 dark:hover:text-red-300 hover:bg-red-500/10 transition-colors flex-shrink-0 disabled:opacity-40 disabled:cursor-not-allowed" title={canAct ? `Delete tag ${t.name}` : 'Mod access required'} aria-label={`Delete tag ${t.name}`}>
                     <Trash2 size={13} aria-hidden="true" />
                   </button>
                 </div>

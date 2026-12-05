@@ -30,7 +30,7 @@ export default function CopyButton({
       className={`${className || 'cyber-button flex items-center gap-1.5 text-xs py-1.5 px-3'} min-h-[36px]`}
     >
       {ok
-        ? <Check size={12} className="text-emerald-300" aria-hidden="true" />
+        ? <Check size={12} className="text-emerald-600 dark:text-emerald-300" aria-hidden="true" />
         : <Copy size={12} aria-hidden="true" />}
       {ok ? copiedLabel : label}
     </button>

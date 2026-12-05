@@ -1,5 +1,14 @@
-const BASE = '';
+import { getAuthToken, clearAuthToken, resolveApiBaseUrl } from './services/api.js';
+import { recordApiRequest } from './services/apiLogger.js';
+
+const BASE = resolveApiBaseUrl();
 const TIMEOUT_MS = 18000;
+
+function nowMs() {
+  return typeof performance !== 'undefined' && typeof performance.now === 'function'
+    ? performance.now()
+    : Date.now();
+}
 
 function messageFromBody(status, text) {
   const t = String(text || '');
@@ -41,11 +50,22 @@ async function apiFetch(path, options = {}, attempt = 0) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), options.timeout || TIMEOUT_MS);
   const method = (options.method || 'GET').toUpperCase();
-  const headers = { Accept: 'application/json', ...options.headers };
+  const headers = {
+    Accept: 'application/json',
+    'X-Requested-With': 'XMLHttpRequest',
+    ...options.headers,
+  };
+  const token = getAuthToken();
+  if (token && !headers.Authorization && !headers.authorization && !String(path || '').startsWith('//')) {
+    headers.Authorization = `Bearer ${token}`;
+  }
   const isFormData = options.body instanceof FormData;
   if (options.body != null && !isFormData && method !== 'GET' && method !== 'HEAD') {
     headers['Content-Type'] = 'application/json';
   }
+
+  const startedAt = nowMs();
+  let recorded = false;
 
   try {
     const res = await fetch(`${BASE}${path}`, {
@@ -57,11 +77,14 @@ async function apiFetch(path, options = {}, attempt = 0) {
       signal: options.signal || ctrl.signal,
     });
     const text = await res.text();
+    const latencyMs = Math.max(0, Math.round(nowMs() - startedAt));
+    const requestId = res.headers?.get?.('x-request-id') || res.headers?.get?.('x-correlation-id') || null;
 
     if (!res.ok) {
       // Expired/invalidated sessions surface as 401 on any call. Notify the
       // app shell so it can refresh auth state (and route-guard to /login).
       if (res.status === 401) {
+        clearAuthToken();
         try { window.dispatchEvent(new CustomEvent('eb:unauthorized')); } catch { /* ignore */ }
       }
       const retryable = res.status === 502 || res.status === 503 || res.status === 530 || res.status === 1033;
@@ -69,24 +92,127 @@ async function apiFetch(path, options = {}, attempt = 0) {
         await sleep(700);
         return apiFetch(path, options, attempt + 1);
       }
-      throw new Error(messageFromBody(res.status, text));
+      const friendly = messageFromBody(res.status, text);
+      let errorCode = null;
+      try {
+        const parsedErr = JSON.parse(text);
+        if (parsedErr && typeof parsedErr.code === 'string') errorCode = parsedErr.code;
+      } catch { /* ignore */ }
+      recorded = true;
+      recordApiRequest({
+        method,
+        url: path,
+        baseURL: BASE,
+        status: res.status,
+        outcome: 'error',
+        latencyMs,
+        cached: false,
+        retried: attempt > 0,
+        source: 'fetch',
+        errorCode,
+        errorMessage: friendly,
+        requestId,
+      });
+      throw new Error(friendly);
     }
 
-    if (!text) return {};
-    try {
-      return JSON.parse(text);
-    } catch {
-      throw new Error('Server returned a non-JSON response');
+    let payload = {};
+    if (text) {
+      try {
+        payload = JSON.parse(text);
+      } catch {
+        recorded = true;
+        recordApiRequest({
+          method,
+          url: path,
+          baseURL: BASE,
+          status: res.status,
+          outcome: 'error',
+          latencyMs,
+          cached: false,
+          retried: attempt > 0,
+          source: 'fetch',
+          errorCode: 'INVALID_JSON',
+          errorMessage: 'Server returned a non-JSON response',
+          requestId,
+        });
+        throw new Error('Server returned a non-JSON response');
+      }
     }
+
+    recorded = true;
+    recordApiRequest({
+      method,
+      url: path,
+      baseURL: BASE,
+      status: res.status,
+      outcome: 'success',
+      latencyMs,
+      cached: false,
+      retried: attempt > 0,
+      source: 'fetch',
+      requestId,
+    });
+    return payload;
   } catch (err) {
-    if (err && err.name === 'AbortError') throw new Error('Request timed out');
+    const latencyMs = Math.max(0, Math.round(nowMs() - startedAt));
+    if (err && err.name === 'AbortError') {
+      if (!recorded) {
+        recordApiRequest({
+          method,
+          url: path,
+          baseURL: BASE,
+          status: null,
+          outcome: 'error',
+          latencyMs,
+          cached: false,
+          retried: attempt > 0,
+          source: 'fetch',
+          errorCode: 'TIMEOUT',
+          errorMessage: 'Request timed out',
+        });
+      }
+      throw new Error('Request timed out');
+    }
     const msg = err?.message || '';
     const network = /Failed to fetch|NetworkError|Load failed|network/i.test(msg);
     if (network && attempt < 1) {
       await sleep(700);
       return apiFetch(path, options, attempt + 1);
     }
-    if (network) throw new Error('Network error — check the dashboard URL and try again');
+    if (network) {
+      const friendly = 'Network error — check the dashboard URL and try again';
+      if (!recorded) {
+        recordApiRequest({
+          method,
+          url: path,
+          baseURL: BASE,
+          status: null,
+          outcome: 'error',
+          latencyMs,
+          cached: false,
+          retried: attempt > 0,
+          source: 'fetch',
+          errorCode: 'NETWORK_ERROR',
+          errorMessage: friendly,
+        });
+      }
+      throw new Error(friendly);
+    }
+    if (!recorded) {
+      recordApiRequest({
+        method,
+        url: path,
+        baseURL: BASE,
+        status: null,
+        outcome: 'error',
+        latencyMs,
+        cached: false,
+        retried: attempt > 0,
+        source: 'fetch',
+        errorMessage: msg || 'Request failed',
+      });
+    }
     throw err;
   } finally {
     clearTimeout(timer);

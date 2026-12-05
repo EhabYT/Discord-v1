@@ -195,6 +195,7 @@ export default {
   'profile.choosePhoto': 'Choisir une photo de profil', 'profile.changePhoto': 'Changer la photo', 'profile.removePhoto': 'Retirer',
   'profile.readyUpload': 'Prêt à envoyer', 'profile.uploading': 'Envoi…', 'profile.uploadAvatar': 'Envoyer l’avatar',
   'profile.photoHint': 'PNG, JPEG ou WebP jusqu’à 2 Mio. Recadré en carré côté serveur.',
+  'profile.photoInvalidType': 'Choisissez une image PNG, JPEG ou WebP.', 'profile.photoTooLarge': 'L’image ne doit pas dépasser 2 Mio.',
   'profile.acctTitle': 'Informations du compte', 'profile.acctDesc': 'La façon dont votre nom, pseudo, e-mail et bio apparaissent dans le tableau.',
   'profile.fullName': 'Nom complet', 'profile.username': 'Pseudo',
   'profile.usernameErrRequired': 'Pseudo requis.', 'profile.usernameErrLength': '3 à 24 caractères.',

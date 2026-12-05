@@ -117,9 +117,9 @@ export default function BotControls({ guild, guildData, setGuildData, developerA
     return (
       <div className="min-h-full flex items-center justify-center p-8">
         <div className="cyber-card max-w-sm p-7 text-center">
-          <Bot size={28} className="mx-auto text-red-300 mb-3" aria-hidden="true" />
-          <p className="text-white font-semibold">System access required</p>
-          <p className="text-sm text-zinc-400 mt-2 leading-relaxed">Bot Controls are available only to configured DEVELOPER or SUPER_ADMIN identities.</p>
+          <Bot size={28} className="mx-auto text-red-600 dark:text-red-300 mb-3" aria-hidden="true" />
+          <p className="text-slate-900 dark:text-white font-semibold">System access required</p>
+          <p className="text-sm text-slate-600 dark:text-zinc-400 mt-2 leading-relaxed">Bot Controls are available only to configured DEVELOPER or SUPER_ADMIN identities.</p>
         </div>
       </div>
     );
@@ -137,7 +137,7 @@ export default function BotControls({ guild, guildData, setGuildData, developerA
           className={`flex items-center gap-2 px-4 py-1.5 min-h-[40px] rounded-lg text-xs font-semibold transition-all duration-200 ${
             dirty && !saving
               ? 'cyber-button-solid'
-              : 'bg-white/5 border border-white/10 text-zinc-500 cursor-not-allowed'
+              : 'bg-slate-900/[0.04] dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-400 dark:text-zinc-500 cursor-not-allowed'
           }`}
         >
           {saving
@@ -147,7 +147,7 @@ export default function BotControls({ guild, guildData, setGuildData, developerA
       </PageHeader>
 
       {dirty && (
-        <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-yellow-400/[0.07] border border-yellow-300/25 text-xs font-medium text-yellow-200" role="status">
+        <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-amber-500/10 dark:bg-yellow-400/[0.07] border border-amber-500/30 dark:border-yellow-300/25 text-xs font-medium text-amber-800 dark:text-yellow-200" role="status">
           <span className="relative flex w-1.5 h-1.5 flex-shrink-0">
             <span className="absolute inline-flex h-full w-full rounded-full bg-yellow-300 opacity-60 animate-ping" />
             <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-yellow-300" />
@@ -159,7 +159,7 @@ export default function BotControls({ guild, guildData, setGuildData, developerA
       {/* Live preview */}
       <div className="glass-panel p-4">
         <p className="eb-field-label">Live Preview</p>
-        <div className="flex items-center gap-3 px-4 py-3 rounded-xl bg-[#2f3136] border border-white/[0.06]">
+        <div className="discord-preview flex items-center gap-3 px-4 py-3 rounded-xl bg-[#2f3136] border border-white/[0.06]">
           <div className="relative flex-shrink-0">
             <div className="w-10 h-10 rounded-full overflow-hidden border border-white/10 flex-shrink-0">
               <img src="/eb_logo.svg" alt="EB" className="w-full h-full object-cover" />
@@ -169,11 +169,11 @@ export default function BotControls({ guild, guildData, setGuildData, developerA
           <div>
             <p className="text-sm font-semibold text-white">{nickname.trim() || currentDisplay}</p>
             {actText ? (
-              <p className="text-xs text-gray-400 mt-0.5">
-                <span className="text-gray-500">{typeLabel(actType)}</span> {actText}
+              <p className="text-xs text-gray-300 mt-0.5">
+                <span className="text-gray-400">{typeLabel(actType)}</span> {actText}
               </p>
             ) : (
-              <p className="text-xs text-gray-600 mt-0.5 italic">No activity set</p>
+              <p className="text-xs text-gray-400 mt-0.5 italic">No activity set</p>
             )}
           </div>
         </div>
@@ -192,9 +192,9 @@ export default function BotControls({ guild, guildData, setGuildData, developerA
           <div>
             <div className="eb-section-head">
               <span className="eb-section-icon !w-7 !h-7"><Type size={14} /></span>
-              <h2 className="text-[11px] font-bold text-zinc-300 uppercase tracking-[0.12em]">Server Nickname</h2>
+              <h2 className="text-[11px] font-bold text-slate-700 dark:text-zinc-300 uppercase tracking-[0.12em]">Server Nickname</h2>
             </div>
-            <p className="text-xs text-zinc-400 mt-1.5 ml-9">
+            <p className="text-xs text-slate-600 dark:text-zinc-400 mt-1.5 ml-9">
               How the bot appears in {guild?.name || 'this server'}. Blank + Save resets to the global username.
               Guild Admin plus a DEVELOPER system role is required.
             </p>
@@ -216,12 +216,12 @@ export default function BotControls({ guild, guildData, setGuildData, developerA
           </button>
         </div>
         <div className="flex items-center justify-between">
-          <p className="text-[10px] text-zinc-600">{nickname.length}/32</p>
+          <p className="text-[10px] text-slate-500 dark:text-zinc-600">{nickname.length}/32</p>
           {nickname && (
             <button
               type="button"
               onClick={() => setNickname('')}
-              className="text-[11px] text-zinc-500 hover:text-cyan-300 transition-colors"
+              className="text-[11px] text-slate-500 dark:text-zinc-500 hover:text-cyan-700 dark:hover:text-cyan-300 transition-colors"
             >
               Clear field
             </button>
@@ -241,16 +241,16 @@ export default function BotControls({ guild, guildData, setGuildData, developerA
               onClick={() => { setStatus(opt.value); setDirty(true); }}
               className={`flex flex-col items-center gap-2 p-4 min-h-[88px] rounded-2xl border transition-all duration-200 ${
                 status === opt.value
-                  ? 'border-cyan-300/50 bg-gradient-to-b from-cyan-400/[0.14] to-cyan-400/[0.05] shadow-[0_0_24px_rgba(34,211,238,0.12)]'
-                  : 'border-white/[0.06] bg-white/[0.02] hover:border-white/15 hover:bg-white/[0.04]'
+                  ? 'border-cyan-500/50 dark:border-cyan-300/50 bg-gradient-to-b from-cyan-500/[0.12] to-cyan-500/[0.04] dark:from-cyan-400/[0.14] dark:to-cyan-400/[0.05] shadow-[0_0_24px_rgba(34,211,238,0.12)]'
+                  : 'border-slate-200 dark:border-white/[0.06] bg-slate-900/[0.02] dark:bg-white/[0.02] hover:border-slate-300 dark:hover:border-white/15 hover:bg-slate-900/[0.04] dark:hover:bg-white/[0.04]'
               }`}
             >
               <div className={`w-4 h-4 rounded-full ${opt.color} ${status === opt.value ? opt.glow : ''}`} />
               <div className="text-center">
-                <p className={`text-xs font-semibold ${status === opt.value ? 'text-cyan-200' : 'text-zinc-300'}`}>
+                <p className={`text-xs font-semibold ${status === opt.value ? 'text-cyan-700 dark:text-cyan-200' : 'text-slate-800 dark:text-zinc-300'}`}>
                   {opt.label}
                 </p>
-                <p className="text-[10px] text-zinc-500 mt-0.5">{opt.desc}</p>
+                <p className="text-[10px] text-slate-500 dark:text-zinc-500 mt-0.5">{opt.desc}</p>
               </div>
             </button>
           ))}
@@ -269,8 +269,8 @@ export default function BotControls({ guild, guildData, setGuildData, developerA
               onClick={() => { setActType(value); setDirty(true); }}
               className={`flex items-center gap-2 px-3.5 py-2 min-h-[40px] rounded-xl border text-xs font-semibold transition-all duration-200 ${
                 actType === value
-                  ? 'border-cyan-300/50 bg-cyan-400/[0.12] text-cyan-100 shadow-[0_0_18px_rgba(34,211,238,0.12)]'
-                  : 'border-white/[0.06] bg-white/[0.02] text-zinc-400 hover:text-zinc-100 hover:border-white/15'
+                  ? 'border-cyan-500/50 dark:border-cyan-300/50 bg-cyan-500/[0.12] dark:bg-cyan-400/[0.12] text-cyan-800 dark:text-cyan-100 shadow-[0_0_18px_rgba(34,211,238,0.12)]'
+                  : 'border-slate-200 dark:border-white/[0.06] bg-slate-900/[0.02] dark:bg-white/[0.02] text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100 hover:border-slate-300 dark:hover:border-white/15'
               }`}
             >
               <Icon size={13} aria-hidden="true" />
@@ -293,13 +293,13 @@ export default function BotControls({ guild, guildData, setGuildData, developerA
           className="cyber-input mb-2"
         />
         <div className="flex items-center justify-between gap-3 flex-wrap">
-          <p id="acttext-count" className="text-[10px] text-zinc-500 tabular-nums">{actText.length}/128</p>
+          <p id="acttext-count" className="text-[10px] text-slate-500 dark:text-zinc-500 tabular-nums">{actText.length}/128</p>
           <div className="flex gap-1.5 flex-wrap justify-end">
             {PRESETS.map((p, i) => (
               <button
                 key={i}
                 onClick={() => { setActType(p.type); setActText(p.text); setDirty(true); }}
-                className="text-[10px] font-medium px-2.5 py-1.5 rounded-lg border border-white/[0.08] bg-white/[0.03] text-zinc-400 hover:text-cyan-200 hover:border-cyan-300/30 transition-colors"
+                className="text-[10px] font-medium px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-white/[0.08] bg-slate-900/[0.03] dark:bg-white/[0.03] text-slate-600 dark:text-zinc-400 hover:text-cyan-700 dark:hover:text-cyan-200 hover:border-cyan-500/40 dark:hover:border-cyan-300/30 transition-colors"
               >
                 {p.label}
               </button>

@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="color-scheme" content="dark light" />
     <meta name="theme-color" content="#05070B" />
     <meta name="description" content="EB Dashboard V2 — bilingual Discord moderation, music, XP, tickets and live analytics." />
     <title>EB Dashboard V2</title>
@@ -11,8 +11,10 @@
     <link rel="apple-touch-icon" href="/eb_logo.png" />
     <style>
       html, body { margin: 0; background: #05070B; color: #fff; font-family: Outfit, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+      html[data-theme="light"], html[data-theme="light"] body { background: #F4F7FB; color: #0F172A; }
       #root:empty { min-height: 100vh; }
     </style>
+    <script src="/theme-init.js"></script>
   </head>
   <body>
     <div id="root"></div>

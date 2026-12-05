@@ -1,6 +1,8 @@
 import React from 'react';
 import { useI18n } from '../i18n.jsx';
 import LanguageMenu from '../components/LanguageMenu.jsx';
+import ThemeToggle from '../components/ThemeToggle.jsx';
+import ProfileMenu from '../components/ProfileMenu.jsx';
 import OAuthButtons from '../auth/OAuthButtons.jsx';
 import {
   AlertTriangle, ArrowRight, BarChart3, ChevronRight, Gift, LayoutDashboard, Music, Shield, Ticket,
@@ -88,14 +90,17 @@ export default function Home({ health, auth, onEnter }) {
       <header className="sticky top-0 z-30 glass-header">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
           <a href="#home-top" className="flex items-center gap-2.5 min-w-0 flex-shrink-0">
-            <img src="/eb_logo.svg" alt="EB BOT" className="w-9 h-9 rounded-xl object-cover ring-1 ring-white/15" />
-            <span className="text-sm font-bold text-white tracking-tight whitespace-nowrap">EB BOT</span>
+            <img src="/eb_logo.svg" alt="EB BOT" className="w-9 h-9 rounded-xl object-cover ring-1 ring-slate-200 dark:ring-white/15" />
+            <span className="text-sm font-bold text-slate-900 dark:text-white tracking-tight whitespace-nowrap">EB BOT</span>
           </a>
 
           <div className="flex items-center gap-2 flex-shrink-0">
+            <ThemeToggle />
             <LanguageMenu />
-            {!auth?.loggedIn && (
-              <a href="/login" className="hidden sm:inline-flex items-center min-h-[40px] px-3 text-xs font-medium text-zinc-300 hover:text-white transition-colors whitespace-nowrap">
+            {auth?.loggedIn ? (
+              <ProfileMenu onNavigate={go} />
+            ) : (
+              <a href="/login" className="hidden sm:inline-flex items-center min-h-[40px] px-3 text-xs font-medium text-slate-600 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white transition-colors whitespace-nowrap">
                 {t('home.login', 'Log in')}
               </a>
             )}
@@ -104,7 +109,7 @@ export default function Home({ health, auth, onEnter }) {
                 {t('home.invite', 'Invite')}
               </a>
             )}
-            <button onClick={() => go('overview')} className="cyber-button-solid text-xs px-3.5 py-2 inline-flex items-center gap-1.5 whitespace-nowrap">
+            <button type="button" onClick={() => go('overview')} className="cyber-button-solid text-xs px-3.5 py-2 inline-flex items-center gap-1.5 whitespace-nowrap">
               {t('home.openDashboard', 'Open dashboard')} <ArrowRight size={13} className="rtl:rotate-180" aria-hidden="true" />
             </button>
           </div>
@@ -114,10 +119,10 @@ export default function Home({ health, auth, onEnter }) {
       {auth?.authRequired && auth?.oauthError && (
         <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-5" role="alert">
           <div className="cyber-warning text-sm">
-            <AlertTriangle size={17} className="text-amber-300 flex-shrink-0 mt-0.5" aria-hidden="true" />
+            <AlertTriangle size={17} className="text-amber-700 dark:text-amber-300 flex-shrink-0 mt-0.5" aria-hidden="true" />
             <div>
-              <p className="font-semibold text-amber-100">{authErrorTitle}</p>
-              <p className="text-xs text-amber-200/75 mt-0.5">{authError} {authErrorGuidance}</p>
+              <p className="font-semibold text-amber-950 dark:text-amber-100">{authErrorTitle}</p>
+              <p className="text-xs text-amber-800 dark:text-amber-200/80 mt-0.5">{authError} {authErrorGuidance}</p>
             </div>
           </div>
         </div>
@@ -126,21 +131,21 @@ export default function Home({ health, auth, onEnter }) {
       <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-10 sm:pt-14 pb-10">
         <div className="grid lg:grid-cols-[1.1fr_0.9fr] gap-8 lg:gap-10 items-start">
           <div className="animate-fade-in">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-cyan-300 mb-3">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-cyan-700 dark:text-cyan-300 mb-3">
               {t('home.kicker', 'Discord All-in-One')}
             </p>
-            <h1 className="text-[clamp(2.25rem,4.5vw,3.75rem)] font-bold text-white tracking-tight leading-[1.04] mb-5">
+            <h1 className="text-[clamp(2.25rem,4.5vw,3.75rem)] font-bold text-slate-900 dark:text-white tracking-tight leading-[1.04] mb-5 [text-wrap:balance]">
               {t('home.titleA', 'Your server.')}<br />
-              <span className="text-cyan-200">{t('home.titleB', 'One desk.')}</span>
+              <span className="text-cyan-600 dark:text-cyan-200">{t('home.titleB', 'One desk.')}</span>
             </h1>
-            <p className="text-zinc-300 text-base sm:text-lg max-w-xl leading-relaxed mb-5">
+            <p className="text-slate-600 dark:text-zinc-300 text-base sm:text-lg max-w-xl leading-relaxed mb-5">
               {t('home.subtitle', 'Moderation, music, XP, tickets and live analytics — everything your staff needs, in one fast dashboard.')}
             </p>
-            <ul className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-zinc-400 mb-7" aria-label={t('home.trustLabel', 'Highlights')}>
+            <ul className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-slate-600 dark:text-zinc-400 mb-7" aria-label={t('home.trustLabel', 'Highlights')}>
               <li>{t('home.trustCommands', '100 slash commands')}</li>
-              <li aria-hidden="true" className="text-zinc-700">/</li>
+              <li aria-hidden="true" className="text-slate-400 dark:text-zinc-700">/</li>
               <li>{t('home.trustLanguages', '6 languages')}</li>
-              <li aria-hidden="true" className="text-zinc-700">/</li>
+              <li aria-hidden="true" className="text-slate-400 dark:text-zinc-700">/</li>
               <li>{t('home.trustLive', 'Live analytics')}</li>
             </ul>
             <div className="flex flex-wrap items-center gap-3 [&>a]:min-h-[44px] [&>button]:min-h-[44px]">
@@ -155,8 +160,8 @@ export default function Home({ health, auth, onEnter }) {
             </div>
 
             {!auth?.loggedIn && (
-              <div className="mt-6 max-w-md rounded-2xl border border-white/[0.08] bg-[#0B1018]/90 p-4">
-                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-zinc-400 mb-3">
+              <div className="mt-6 max-w-md rounded-2xl border border-slate-200 dark:border-white/[0.08] bg-white/85 dark:bg-[#0B1018]/90 p-4 shadow-sm dark:shadow-none">
+                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-600 dark:text-zinc-400 mb-3">
                   {t('home.newHere', 'New here?')}
                 </p>
                 <div className="flex flex-wrap gap-2.5">
@@ -176,40 +181,40 @@ export default function Home({ health, auth, onEnter }) {
 
           {/* Interactive Workspace Desk Preview */}
           <div className="glass-panel p-5 animate-slide-up">
-            <div className="flex items-center justify-between gap-3 pb-4 border-b border-white/[0.07]">
+            <div className="flex items-center justify-between gap-3 pb-4 border-b border-slate-200 dark:border-white/[0.07]">
               <div className="flex items-center gap-3 min-w-0">
-                <img src="/eb_logo.svg" alt="" className="w-10 h-10 rounded-xl object-cover ring-1 ring-white/15 flex-shrink-0" />
+                <img src="/eb_logo.svg" alt="" className="w-10 h-10 rounded-xl object-cover ring-1 ring-slate-200 dark:ring-white/15 flex-shrink-0" />
                 <div className="min-w-0">
-                  <p className="text-sm font-bold text-white truncate">EB Dashboard V2</p>
-                  <p className="text-xs text-zinc-400 truncate">
+                  <p className="text-sm font-bold text-slate-900 dark:text-white truncate">EB Dashboard V2</p>
+                  <p className="text-xs text-slate-600 dark:text-zinc-400 truncate">
                     {online ? t('home.botOnline', 'EB online') : t('common.offline', 'Offline')}
                     {health?.uptime ? ` · ${formatUptime(health.uptime * 1000)}` : ''}
                   </p>
                 </div>
               </div>
-              <span className={`inline-flex items-center gap-1.5 text-xs font-semibold tabular-nums ${online ? 'text-emerald-300' : 'text-red-300'}`}>
-                <span className={`w-2 h-2 rounded-full ${online ? 'bg-emerald-400' : 'bg-red-400'}`} aria-hidden="true" />
+              <span className={`inline-flex items-center gap-1.5 text-xs font-semibold tabular-nums ${online ? 'text-emerald-700 dark:text-emerald-300' : 'text-red-700 dark:text-red-300'}`}>
+                <span className={`w-2 h-2 rounded-full ${online ? 'bg-emerald-500 dark:bg-emerald-400' : 'bg-red-500 dark:bg-red-400'}`} aria-hidden="true" />
                 {online ? t('common.online', 'Online') : t('common.offline', 'Offline')}
               </span>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-2.5 py-4 border-b border-white/[0.07]">
+            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-2.5 py-4 border-b border-slate-200 dark:border-white/[0.07]">
               {[
                 { label: t('home.statStatus', 'Status'), value: online ? t('common.online', 'Online') : t('common.offline', 'Offline'), sub: health?.uptime ? formatUptime(health.uptime * 1000) : (online ? t('home.statOnlineNow', 'online now') : '—') },
                 { label: t('home.statServers', 'Servers'), value: health?.guilds ?? '—', sub: health?.guilds != null ? t('home.statServersSub', 'connected') : t('home.statServersLogin', 'log in for live count') },
                 { label: t('home.statCommands', 'Commands'), value: '100', sub: t('home.statCommandsSub', 'slash ready') },
                 { label: t('home.statDashboard', 'Dashboard'), value: 'V2', sub: health?.maintenance ? t('home.statMaintenance', 'maintenance') : t('home.statLive', 'live control') },
               ].map((s, i) => (
-                <div key={`stat-${i}`} className="rounded-xl border border-white/[0.07] bg-white/[0.02] px-3.5 py-3">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-zinc-400">{s.label}</p>
-                  <p className="text-xl font-bold text-white mt-0.5 tabular-nums tracking-tight">{s.value}</p>
-                  <p className="text-[11px] text-zinc-400 mt-0.5 truncate">{s.sub}</p>
+                <div key={`stat-${i}`} className="rounded-xl border border-slate-200/80 dark:border-white/[0.07] bg-slate-50/90 dark:bg-white/[0.02] px-3.5 py-3">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-slate-500 dark:text-zinc-400">{s.label}</p>
+                  <p className="text-xl font-bold text-slate-900 dark:text-white mt-0.5 tabular-nums tracking-tight">{s.value}</p>
+                  <p className="text-[11px] text-slate-600 dark:text-zinc-400 mt-0.5 truncate">{s.sub}</p>
                 </div>
               ))}
             </div>
 
             <div className="pt-4">
-              <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-zinc-400 mb-2.5">
+              <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500 dark:text-zinc-400 mb-2.5">
                 {t('home.previewTitle', 'Jump directly into the tools.')}
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
@@ -217,14 +222,14 @@ export default function Home({ health, auth, onEnter }) {
                   <button
                     key={id}
                     onClick={() => go(id)}
-                    className="flex items-center gap-2.5 px-3 py-2.5 min-h-[42px] rounded-xl border border-white/[0.06] bg-white/[0.02] hover:bg-white/[0.05] hover:border-cyan-300/30 text-start transition-colors group"
+                    className="flex items-center gap-2.5 px-3 py-2.5 min-h-[42px] rounded-xl border border-slate-200/80 dark:border-white/[0.06] bg-slate-50/80 dark:bg-white/[0.02] hover:bg-slate-100/90 dark:hover:bg-white/[0.05] hover:border-cyan-500/40 dark:hover:border-cyan-300/30 text-start transition-colors group"
                   >
-                    <Icon size={15} className="text-cyan-300 flex-shrink-0" aria-hidden="true" />
+                    <Icon size={15} className="text-cyan-600 dark:text-cyan-300 flex-shrink-0" aria-hidden="true" />
                     <span className="min-w-0 flex-1">
-                      <span className="block text-xs font-semibold text-white truncate">{t(`nav.${id}`, label)}</span>
-                      <span className="block text-[10px] text-zinc-400 truncate">{t(`home.ph.${id}`, hint)}</span>
+                      <span className="block text-xs font-semibold text-slate-900 dark:text-white truncate">{t(`nav.${id}`, label)}</span>
+                      <span className="block text-[10px] text-slate-600 dark:text-zinc-400 truncate">{t(`home.ph.${id}`, hint)}</span>
                     </span>
-                    <ChevronRight size={13} className="text-zinc-500 group-hover:text-cyan-200 rtl:rotate-180 flex-shrink-0" aria-hidden="true" />
+                    <ChevronRight size={13} className="text-slate-400 dark:text-zinc-500 group-hover:text-cyan-600 dark:group-hover:text-cyan-200 rtl:rotate-180 flex-shrink-0" aria-hidden="true" />
                   </button>
                 ))}
               </div>
@@ -236,14 +241,14 @@ export default function Home({ health, auth, onEnter }) {
       <section className="max-w-6xl mx-auto px-4 sm:px-6 pb-12">
         <div className="mb-5">
           <p className="cyber-label mb-1.5">{t('home.how', 'How it works')}</p>
-          <h2 className="text-2xl font-bold text-white">{t('home.howTitle', 'Three steps to get started.')}</h2>
+          <h2 className="text-2xl font-bold text-slate-900 dark:text-white [text-wrap:balance]">{t('home.howTitle', 'Three steps to get started.')}</h2>
         </div>
         <div className="grid md:grid-cols-3 gap-3">
           {STEPS.map((s) => (
             <div key={s.n} className="glass-panel p-5">
-              <p className="text-xs font-mono font-bold text-cyan-300 tabular-nums mb-2">{s.n}</p>
-              <p className="text-sm font-semibold text-white">{t(`step.${s.n}.title`, s.title)}</p>
-              <p className="text-xs text-zinc-400 mt-1.5 leading-relaxed">{t(`step.${s.n}.text`, s.text)}</p>
+              <p className="text-xs font-mono font-bold text-cyan-700 dark:text-cyan-300 tabular-nums mb-2">{s.n}</p>
+              <p className="text-sm font-semibold text-slate-900 dark:text-white">{t(`step.${s.n}.title`, s.title)}</p>
+              <p className="text-xs text-slate-600 dark:text-zinc-400 mt-1.5 leading-relaxed">{t(`step.${s.n}.text`, s.text)}</p>
             </div>
           ))}
         </div>
@@ -253,9 +258,9 @@ export default function Home({ health, auth, onEnter }) {
         <div className="mb-5 flex items-end justify-between gap-4 flex-wrap">
           <div>
             <p className="cyber-label mb-1.5">{t('home.toolkit', 'Toolkit')}</p>
-            <h2 className="text-2xl font-bold text-white">{t('home.toolkitTitle', 'Everything your staff needs')}</h2>
+            <h2 className="text-2xl font-bold text-slate-900 dark:text-white [text-wrap:balance]">{t('home.toolkitTitle', 'Everything your staff needs')}</h2>
           </div>
-          <button onClick={() => go('overview')} className="text-xs text-cyan-300 hover:text-cyan-200 inline-flex items-center gap-1.5 min-h-[36px] px-2">
+          <button onClick={() => go('overview')} className="text-xs text-cyan-700 dark:text-cyan-300 hover:text-cyan-800 dark:hover:text-cyan-200 inline-flex items-center gap-1.5 min-h-[36px] px-2 font-medium">
             <LayoutDashboard size={13} aria-hidden="true" /> {t('home.openDashboard', 'Open dashboard')}
           </button>
         </div>
@@ -263,12 +268,12 @@ export default function Home({ health, auth, onEnter }) {
           {FEATURES.map(({ id, icon: Icon, title, text }) => (
             <button key={id} onClick={() => go(id)} className="cyber-card-hover p-4 text-start group">
               <div className="flex items-center gap-3 mb-2">
-                <span className="w-9 h-9 rounded-xl bg-cyan-400/10 border border-cyan-300/20 flex items-center justify-center text-cyan-200 flex-shrink-0">
+                <span className="w-9 h-9 rounded-xl bg-cyan-500/10 border border-cyan-500/25 dark:border-cyan-300/20 flex items-center justify-center text-cyan-700 dark:text-cyan-200 flex-shrink-0">
                   <Icon size={16} aria-hidden="true" />
                 </span>
-                <p className="text-sm font-semibold text-white truncate">{t(`nav.${id}`, title)}</p>
+                <p className="text-sm font-semibold text-slate-900 dark:text-white truncate">{t(`nav.${id}`, title)}</p>
               </div>
-              <p className="text-xs text-zinc-400 leading-relaxed">{t(`feature.${id}`, text)}</p>
+              <p className="text-xs text-slate-600 dark:text-zinc-400 leading-relaxed">{t(`feature.${id}`, text)}</p>
             </button>
           ))}
         </div>
@@ -277,34 +282,34 @@ export default function Home({ health, auth, onEnter }) {
       <section className="max-w-6xl mx-auto px-4 sm:px-6 pb-12">
         <div className="cyber-card-accent p-6 sm:p-8">
           <div className="flex items-center gap-2 mb-2.5">
-            <Hash size={14} className="text-cyan-300" aria-hidden="true" />
-            <p className="cyber-label !text-cyan-200">In Discord</p>
+            <Hash size={14} className="text-cyan-700 dark:text-cyan-300" aria-hidden="true" />
+            <p className="cyber-label !text-cyan-700 dark:!text-cyan-200">In Discord</p>
           </div>
-          <h2 className="text-xl font-bold text-white mb-1.5">{t('home.commandsTitle', '100 slash commands. One bot.')}</h2>
-          <p className="text-xs text-zinc-400 mb-5">{t('home.commandsSub', 'Full commands with extra features in subcommands.')}</p>
+          <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-1.5">{t('home.commandsTitle', '100 slash commands. One bot.')}</h2>
+          <p className="text-xs text-slate-600 dark:text-zinc-400 mb-5">{t('home.commandsSub', 'Full commands with extra features in subcommands.')}</p>
           <div className="flex flex-wrap gap-2 mb-5">
             {COMMANDS.map((c) => (
-              <span key={c} className="font-mono text-xs px-3 py-1.5 rounded-lg bg-[#080C12] border border-white/10 text-cyan-100">{c}</span>
+              <span key={c} className="font-mono text-xs px-3 py-1.5 rounded-lg bg-slate-900/[0.04] dark:bg-[#080C12] border border-slate-200 dark:border-white/10 text-cyan-800 dark:text-cyan-100">{c}</span>
             ))}
           </div>
           <div className="grid sm:grid-cols-2 gap-2.5">
             {PACKS.map((p) => (
-              <div key={p.name} className="rounded-xl bg-[#080C12]/80 border border-white/[0.08] px-3.5 py-3">
-                <p className="font-mono text-xs font-semibold text-cyan-200">{p.name}</p>
-                <p className="text-xs text-zinc-400 mt-0.5">{p.items}</p>
+              <div key={p.name} className="rounded-xl bg-white/80 dark:bg-[#080C12]/80 border border-slate-200 dark:border-white/[0.08] px-3.5 py-3">
+                <p className="font-mono text-xs font-semibold text-cyan-700 dark:text-cyan-200">{p.name}</p>
+                <p className="text-xs text-slate-600 dark:text-zinc-400 mt-0.5">{p.items}</p>
               </div>
             ))}
           </div>
-          <p className="text-xs text-zinc-400 mt-5 inline-flex items-center gap-1.5">
-            <Radio size={12} className="text-cyan-300 flex-shrink-0" aria-hidden="true" /> {t('home.liveNote', 'Live feed and logs stay in the dashboard.')}
+          <p className="text-xs text-slate-600 dark:text-zinc-400 mt-5 inline-flex items-center gap-1.5">
+            <Radio size={12} className="text-cyan-600 dark:text-cyan-300 flex-shrink-0" aria-hidden="true" /> {t('home.liveNote', 'Live feed and logs stay in the dashboard.')}
           </p>
         </div>
       </section>
 
       <section className="max-w-6xl mx-auto px-4 sm:px-6 pb-14">
         <div className="glass-panel p-7 sm:p-10 text-center">
-          <h2 className="text-2xl font-bold text-white mb-2">{t('home.ready', 'Ready when you are.')}</h2>
-          <p className="text-sm text-zinc-400 mb-6 max-w-md mx-auto leading-relaxed">
+          <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">{t('home.ready', 'Ready when you are.')}</h2>
+          <p className="text-sm text-slate-600 dark:text-zinc-400 mb-6 max-w-md mx-auto leading-relaxed">
             {t('home.readyText', 'Run your community from one fast, secure dashboard.')}
           </p>
           <div className="flex flex-wrap justify-center gap-3 [&>a]:min-h-[44px] [&>button]:min-h-[44px]">
@@ -318,19 +323,19 @@ export default function Home({ health, auth, onEnter }) {
             )}
           </div>
           {health?.maintenance && (
-            <p className="mt-5 text-xs text-fuchsia-300 inline-flex items-center gap-1.5">
+            <p className="mt-5 text-xs text-fuchsia-700 dark:text-fuchsia-300 inline-flex items-center gap-1.5">
               <Lock size={12} aria-hidden="true" /> {t('shell.maintenance', 'Maintenance mode is active — slash commands are owner-only.')}
             </p>
           )}
         </div>
       </section>
 
-      <footer className="border-t border-white/[0.07]">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-400">
+      <footer className="border-t border-slate-200 dark:border-white/[0.07]">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600 dark:text-zinc-400">
           <span>EB BOT · Dashboard V2</span>
           <div className="flex items-center gap-4">
-            <a href="#home-top" className="min-h-[36px] inline-flex items-center px-2 text-zinc-400 hover:text-zinc-200">{t('nav.home', 'Home')}</a>
-            <button onClick={() => go('overview')} className="min-h-[36px] inline-flex items-center gap-1 px-2 text-cyan-300 hover:text-cyan-200">
+            <a href="#home-top" className="min-h-[36px] inline-flex items-center px-2 text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200">{t('nav.home', 'Home')}</a>
+            <button onClick={() => go('overview')} className="min-h-[36px] inline-flex items-center gap-1 px-2 text-cyan-700 dark:text-cyan-300 hover:text-cyan-800 dark:hover:text-cyan-200 font-medium">
               {t('home.openDashboard', 'Open dashboard')} <ArrowRight size={12} className="rtl:rotate-180" aria-hidden="true" />
             </button>
           </div>

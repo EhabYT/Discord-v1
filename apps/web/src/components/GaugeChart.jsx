@@ -29,8 +29,8 @@ export default function GaugeChart({ value = 0, label, color = '#22d3ee', size =
       >
         <defs>
           <linearGradient id={`${gid}-track`} x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stopColor="rgba(255,255,255,0.1)" />
-            <stop offset="100%" stopColor="rgba(255,255,255,0.05)" />
+            <stop offset="0%" stopColor="var(--eb-gauge-track)" />
+            <stop offset="100%" stopColor="var(--eb-gauge-track)" stopOpacity="0.45" />
           </linearGradient>
           <linearGradient id={`${gid}-val`} x1="0" y1="0" x2="1" y2="0">
             <stop offset="0%" stopColor={c} stopOpacity="0.65" />
@@ -54,11 +54,11 @@ export default function GaugeChart({ value = 0, label, color = '#22d3ee', size =
           strokeDashoffset={offset}
           style={{ filter: `drop-shadow(0 0 5px ${c}66)`, transition: 'stroke-dashoffset 0.5s ease' }}
         />
-        <text x={cx} y={cy + 6} textAnchor="middle" fill="white" fontSize="14" fontWeight="700" fontFamily="Outfit, sans-serif" className="tabular-nums">
+        <text x={cx} y={cy + 6} textAnchor="middle" fill="var(--eb-gauge-text)" fontSize="14" fontWeight="700" fontFamily="Outfit, sans-serif" className="tabular-nums">
           {pct}%
         </text>
       </svg>
-      {label && <p className="text-[11px] text-zinc-400 font-medium">{label}</p>}
+      {label && <p className="text-[11px] text-slate-600 dark:text-zinc-400 font-medium">{label}</p>}
     </div>
   );
 }

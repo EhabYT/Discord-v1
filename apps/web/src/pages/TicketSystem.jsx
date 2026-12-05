@@ -8,7 +8,7 @@ import api from '../api.js';
 
 const STATUS_STYLES = {
   open:    'cyber-badge-green',
-  closed:  'bg-zinc-500/10 text-zinc-400 border-zinc-500/30 cyber-badge',
+  closed:  'bg-slate-500/10 dark:bg-zinc-500/10 text-slate-600 dark:text-zinc-400 border-slate-500/30 dark:border-zinc-500/30 cyber-badge',
   pending: 'cyber-badge-yellow',
 };
 
@@ -101,7 +101,7 @@ export default function TicketSystem({ guild, guildData, permLevel = 0 }) {
 
   if (!guild) {return (
     <div className="p-6 flex items-center justify-center h-64">
-      <p className="text-gray-600 text-sm">Select a server first.</p>
+      <p className="text-slate-600 dark:text-zinc-400 text-sm">Select a server first.</p>
     </div>
   );}
 
@@ -131,26 +131,26 @@ export default function TicketSystem({ guild, guildData, permLevel = 0 }) {
       />
 
       {!isConfigured && (
-        <div className="flex items-center gap-2 px-3 py-2.5 mb-4 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-300 text-xs">
+        <div className="flex items-center gap-2 px-3 py-2.5 mb-4 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-800 dark:text-amber-300 text-xs">
           <AlertCircle size={14} className="flex-shrink-0" />
           <span>Ticket system is not configured — select a category and click <b>Save Configuration</b> before members use the ticket button.</span>
         </div>
       )}
 
       {!canModerate && (
-        <p className="text-[11px] text-amber-300/80 flex items-center gap-1.5 mb-4" role="note">Read-only access — Mod level or higher is required (Admin for configuration).</p>
+        <p className="text-[11px] text-amber-700 dark:text-amber-300/80 flex items-center gap-1.5 mb-4" role="note">Read-only access — Mod level or higher is required (Admin for configuration).</p>
       )}
 
       {/* Stats row */}
       <div className="grid grid-cols-3 gap-3 mb-5">
         {[
-          { label: 'Total Tickets',  value: tickets.length,  color: 'text-white' },
-          { label: 'Open',           value: openCount,        color: 'text-emerald-300' },
-          { label: 'Closed',         value: closedCount,      color: 'text-zinc-400' },
+          { label: 'Total Tickets',  value: tickets.length,  color: 'text-slate-900 dark:text-white' },
+          { label: 'Open',           value: openCount,        color: 'text-emerald-700 dark:text-emerald-300' },
+          { label: 'Closed',         value: closedCount,      color: 'text-slate-600 dark:text-zinc-400' },
         ].map((s, i) => (
           <div key={s.label} className="glass-panel p-3.5 text-center animate-fade-in" style={{ animationDelay: `${i * 50}ms` }}>
             <p className={`text-2xl font-bold tabular-nums tracking-tight ${s.color}`}>{s.value}</p>
-            <p className="text-[11px] font-medium text-zinc-400 mt-0.5">{s.label}</p>
+            <p className="text-[11px] font-medium text-slate-600 dark:text-zinc-400 mt-0.5">{s.label}</p>
           </div>
         ))}
       </div>
@@ -189,7 +189,7 @@ export default function TicketSystem({ guild, guildData, permLevel = 0 }) {
                 <option value="">— None —</option>
                 {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
               </select>
-              <p className="text-[11px] text-zinc-500 mt-1">New ticket channels are created here</p>
+              <p className="text-[11px] text-slate-600 dark:text-zinc-400 mt-1">New ticket channels are created here</p>
             </div>
 
             <div>
@@ -202,7 +202,7 @@ export default function TicketSystem({ guild, guildData, permLevel = 0 }) {
                 <option value="">— None —</option>
                 {textChs.map(c => <option key={c.id} value={c.id}>#{c.name}</option>)}
               </select>
-              <p className="text-[11px] text-zinc-500 mt-1">Closed ticket transcripts sent here</p>
+              <p className="text-[11px] text-slate-600 dark:text-zinc-400 mt-1">Closed ticket transcripts sent here</p>
             </div>
 
             <div>
@@ -215,7 +215,7 @@ export default function TicketSystem({ guild, guildData, permLevel = 0 }) {
                 <option value="">— None —</option>
                 {roles.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
               </select>
-              <p className="text-[11px] text-zinc-500 mt-1">Role that can see & manage all tickets</p>
+              <p className="text-[11px] text-slate-600 dark:text-zinc-400 mt-1">Role that can see & manage all tickets</p>
             </div>
 
             <div>
@@ -227,11 +227,11 @@ export default function TicketSystem({ guild, guildData, permLevel = 0 }) {
                 className="cyber-input"
                 min="1" max="10"
               />
-              <p className="text-[11px] text-zinc-500 mt-1">Max tickets a user can have open at once</p>
+              <p className="text-[11px] text-slate-600 dark:text-zinc-400 mt-1">Max tickets a user can have open at once</p>
             </div>
           </div>
 
-          <div className="border-t border-white/[0.06] mt-5 pt-5">
+          <div className="border-t border-slate-200 dark:border-white/[0.06] mt-5 pt-5">
             <button onClick={save} disabled={saving || !canEdit} title={canEdit ? undefined : 'Admin access required'} className="cyber-button-solid flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
               {saving ? <Loader size={14} className="animate-spin" /> : <Save size={14} />}
               {saving ? 'Saving…' : 'Save Configuration'}
@@ -244,7 +244,7 @@ export default function TicketSystem({ guild, guildData, permLevel = 0 }) {
       {tab === 'panel' && (
         <div className="animate-fade-in space-y-4">
           <div className="cyber-card p-5">
-            <h3 className="text-sm font-semibold text-white mb-4">Panel Settings</h3>
+            <h3 className="text-sm font-semibold text-slate-900 dark:text-white mb-4">Panel Settings</h3>
             <div className="space-y-4">
               <div>
                 <label className="eb-field-label">Post to Channel</label>
@@ -282,7 +282,7 @@ export default function TicketSystem({ guild, guildData, permLevel = 0 }) {
 
           {/* Live preview */}
           <div className="cyber-card p-5">
-            <p className="text-xs text-gray-500 mb-3 font-semibold uppercase tracking-wide">Preview</p>
+            <p className="text-xs text-slate-600 dark:text-zinc-400 mb-3 font-semibold uppercase tracking-wide">Preview</p>
             <div className="discord-embed border-cyan-400/60 bg-[#2f3136] rounded-r-xl p-4">
               <p className="text-xs font-bold text-white mb-1">{config.panelTitle || 'Support Tickets'}</p>
               <p className="text-xs text-gray-300 leading-relaxed mb-3">{config.panelDescription || 'Click below to open a ticket.'}</p>
@@ -304,7 +304,7 @@ export default function TicketSystem({ guild, guildData, permLevel = 0 }) {
       {tab === 'tickets' && (
         <div className="cyber-card p-4 animate-fade-in">
           <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
-            <span className="text-sm font-semibold text-white">Tickets</span>
+            <span className="text-sm font-semibold text-slate-900 dark:text-white">Tickets</span>
             <div className="flex items-center gap-2 flex-wrap">
               <input
                 value={ticketQuery}
@@ -315,12 +315,12 @@ export default function TicketSystem({ guild, guildData, permLevel = 0 }) {
               />
               {['all', 'open', 'closed'].map((f) => (
                 <button key={f} onClick={() => setTicketFilter(f)} aria-pressed={ticketFilter === f}
-                  className={`text-[11px] font-medium px-3 py-2 min-h-[36px] rounded-full border capitalize transition-all ${ticketFilter === f ? 'bg-cyan-500/15 border-cyan-500/40 text-cyan-200' : 'border-white/10 text-zinc-400 hover:text-zinc-200 hover:border-white/20'}`}>
+                  className={`text-[11px] font-medium px-3 py-2 min-h-[36px] rounded-full border capitalize transition-all ${ticketFilter === f ? 'bg-cyan-500/15 border-cyan-500/40 text-cyan-700 dark:text-cyan-200' : 'border-slate-200 dark:border-white/10 text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200 hover:border-slate-300 dark:hover:border-white/20'}`}>
                   {f}
                 </button>
               ))}
-              <button onClick={refreshTickets} className="min-h-[36px] px-2 text-[11px] font-medium text-cyan-300 hover:text-cyan-200">Refresh</button>
-              <span className="text-xs text-zinc-500 tabular-nums">{tickets.length} total</span>
+              <button onClick={refreshTickets} className="min-h-[36px] px-2 text-[11px] font-medium text-cyan-700 dark:text-cyan-300 hover:text-cyan-800 dark:hover:text-cyan-200">Refresh</button>
+              <span className="text-xs text-slate-500 dark:text-zinc-500 tabular-nums">{tickets.length} total</span>
             </div>
           </div>
 
@@ -335,23 +335,23 @@ export default function TicketSystem({ guild, guildData, permLevel = 0 }) {
               {visibleTickets.map((ticket, i) => (
                 <div
                   key={ticket.id || i}
-                  className="flex items-center gap-3 p-3 rounded-xl bg-white/[0.03] border border-white/[0.08] hover:border-white/[0.12] transition-all"
+                  className="flex items-center gap-3 p-3 rounded-xl bg-slate-900/[0.03] dark:bg-white/[0.03] border border-slate-200 dark:border-white/[0.08] hover:border-slate-300 dark:hover:border-white/[0.12] transition-all"
                 >
                   <div className="w-8 h-8 rounded-lg bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center flex-shrink-0">
-                    <Ticket size={14} className="text-cyan-400" />
+                    <Ticket size={14} className="text-cyan-700 dark:text-cyan-400" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-white">
+                    <p className="text-sm font-medium text-slate-900 dark:text-white">
                       Ticket #{ticket.id?.slice(-6) || String(i + 1).padStart(4, '0')}
                     </p>
                     <div className="flex items-center gap-3 mt-0.5 flex-wrap">
                       {ticket.userId && (
-                        <span className="text-[11px] text-zinc-500 flex items-center gap-1">
+                        <span className="text-[11px] text-slate-500 dark:text-zinc-500 flex items-center gap-1">
                           <User size={9} aria-hidden="true" /> {ticket.userId}
                         </span>
                       )}
                       {ticket.channelId && (
-                        <span className="text-[11px] text-zinc-500 flex items-center gap-1">
+                        <span className="text-[11px] text-slate-500 dark:text-zinc-500 flex items-center gap-1">
                           <Hash size={9} aria-hidden="true" /> {ticket.channelId}
                         </span>
                       )}
@@ -359,7 +359,7 @@ export default function TicketSystem({ guild, guildData, permLevel = 0 }) {
                   </div>
                   <div className="flex items-center gap-2 flex-shrink-0">
                     {ticket.createdAt && (
-                      <span className="text-[11px] text-zinc-500 flex items-center gap-1 tabular-nums">
+                      <span className="text-[11px] text-slate-500 dark:text-zinc-500 flex items-center gap-1 tabular-nums">
                         <Clock size={9} aria-hidden="true" />
                         {new Date(ticket.createdAt).toLocaleDateString()}
                       </span>
@@ -371,7 +371,7 @@ export default function TicketSystem({ guild, guildData, permLevel = 0 }) {
                       <button
                         onClick={() => setConfirmClose(ticket.id)}
                         disabled={!canModerate}
-                        className="w-8 h-8 flex items-center justify-center rounded-lg text-zinc-500 hover:text-red-300 hover:bg-red-500/10 transition-colors flex-shrink-0 disabled:opacity-40 disabled:cursor-not-allowed"
+                        className="w-8 h-8 flex items-center justify-center rounded-lg text-slate-500 dark:text-zinc-500 hover:text-red-600 dark:hover:text-red-300 hover:bg-red-500/10 transition-colors flex-shrink-0 disabled:opacity-40 disabled:cursor-not-allowed"
                         title={canModerate ? 'Close ticket' : 'Mod access required'}
                         aria-label={`Close ticket ${ticket.id?.slice(-6) || ''}`}
                       >

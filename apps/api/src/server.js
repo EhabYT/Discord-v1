@@ -167,7 +167,7 @@ app.use(helmet({
             scriptSrc: ["'self'"],
             styleSrc: ["'self'", "'unsafe-inline'"],
             fontSrc: ["'self'", "data:"],
-            imgSrc: ["'self'", "data:", "https:"],
+            imgSrc: ["'self'", "data:", "blob:", "https:"],
             connectSrc: ["'self'", "ws:", "wss:"],
         },
     },

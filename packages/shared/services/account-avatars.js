@@ -33,12 +33,37 @@ async function normalizeAvatar(buffer) {
     return canvas.toBuffer('image/png');
 }
 
-async function uploadAvatar(accountId, normalizedBuffer) {
-    const config = storageConfig();
-    if (!config) throw Object.assign(new Error('Avatar storage is not configured'), { code: 'AVATAR_STORAGE_UNAVAILABLE' });
-    const objectKey = `${accountId}/${crypto.randomUUID()}.png`;
-    const encodedKey = objectKey.split('/').map(encodeURIComponent).join('/');
-    await axios.post(`${config.baseUrl}/storage/v1/object/${encodeURIComponent(config.bucket)}/${encodedKey}`, normalizedBuffer, {
+function isBucketMissingError(err) {
+    const status = err?.response?.status;
+    const raw = JSON.stringify(err?.response?.data || err?.message || '').toLowerCase();
+    return (status === 400 || status === 404) && (raw.includes('bucket') || raw.includes('not found'));
+}
+
+async function ensureAvatarBucket(config, client = axios) {
+    try {
+        await client.post(`${config.baseUrl}/storage/v1/bucket`, {
+            id: config.bucket,
+            name: config.bucket,
+            public: true,
+            file_size_limit: 2 * 1024 * 1024,
+            allowed_mime_types: ['image/png', 'image/jpeg', 'image/webp'],
+        }, {
+            headers: {
+                Authorization: `Bearer ${config.serviceKey}`,
+                apikey: config.serviceKey,
+                'Content-Type': 'application/json',
+            },
+            timeout: 10_000,
+        });
+        return true;
+    } catch (err) {
+        if (err?.response?.status === 409) return true;
+        return false;
+    }
+}
+
+async function postAvatarObject(config, encodedKey, normalizedBuffer, client = axios) {
+    await client.post(`${config.baseUrl}/storage/v1/object/${encodeURIComponent(config.bucket)}/${encodedKey}`, normalizedBuffer, {
         headers: {
             Authorization: `Bearer ${config.serviceKey}`,
             apikey: config.serviceKey,
@@ -49,16 +74,36 @@ async function uploadAvatar(accountId, normalizedBuffer) {
         maxBodyLength: 600_000,
         timeout: 15_000,
     });
+}
+
+async function uploadAvatar(accountId, normalizedBuffer, client = axios) {
+    const config = storageConfig();
+    if (!config) throw Object.assign(new Error('Avatar storage is not configured'), { code: 'AVATAR_STORAGE_UNAVAILABLE' });
+    const objectKey = `${accountId}/${crypto.randomUUID()}.png`;
+    const encodedKey = objectKey.split('/').map(encodeURIComponent).join('/');
+    try {
+        await postAvatarObject(config, encodedKey, normalizedBuffer, client);
+    } catch (err) {
+        if (isBucketMissingError(err) && await ensureAvatarBucket(config, client)) {
+            try {
+                await postAvatarObject(config, encodedKey, normalizedBuffer, client);
+            } catch {
+                throw Object.assign(new Error('Avatar storage is temporarily unavailable'), { code: 'AVATAR_STORAGE_UNAVAILABLE' });
+            }
+        } else {
+            throw Object.assign(new Error('Avatar storage is temporarily unavailable'), { code: 'AVATAR_STORAGE_UNAVAILABLE' });
+        }
+    }
     return {
         objectKey,
         publicUrl: `${config.baseUrl}/storage/v1/object/public/${encodeURIComponent(config.bucket)}/${encodedKey}`,
     };
 }
 
-async function deleteAvatar(objectKey) {
+async function deleteAvatar(objectKey, client = axios) {
     const config = storageConfig();
     if (!config || !objectKey) return false;
-    await axios.delete(`${config.baseUrl}/storage/v1/object/${encodeURIComponent(config.bucket)}`, {
+    await client.delete(`${config.baseUrl}/storage/v1/object/${encodeURIComponent(config.bucket)}`, {
         headers: { Authorization: `Bearer ${config.serviceKey}`, apikey: config.serviceKey },
         data: { prefixes: [objectKey] },
         timeout: 10_000,
@@ -66,4 +111,4 @@ async function deleteAvatar(objectKey) {
     return true;
 }
 
-module.exports = { storageConfig, normalizeAvatar, uploadAvatar, deleteAvatar };
+module.exports = { storageConfig, normalizeAvatar, uploadAvatar, deleteAvatar, ensureAvatarBucket };

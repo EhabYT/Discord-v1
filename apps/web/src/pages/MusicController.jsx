@@ -112,7 +112,7 @@ export default function MusicController({ guild }) {
 
   const removeAt = (index) => action('queue/remove', { index }, 'Removed from queue');
 
-  if (!guild) return <div className="p-6 text-zinc-400 text-sm">Select a server first.</div>;
+  if (!guild) return <div className="p-6 text-slate-600 dark:text-zinc-400 text-sm">Select a server first.</div>;
 
   const hasTrack = !!data?.current;
   const paused = !!data?.paused;
@@ -134,8 +134,8 @@ export default function MusicController({ guild }) {
         <div className="lg:col-span-3 glass-panel mesh-glow p-5 min-w-0 relative overflow-hidden">
           {loading ? (
             <div className="flex items-center gap-3 h-20">
-              <Loader2 size={18} className="animate-spin text-cyan-200" />
-              <span className="text-sm text-zinc-400">Loading player…</span>
+              <Loader2 size={18} className="animate-spin text-cyan-700 dark:text-cyan-200" />
+              <span className="text-sm text-slate-600 dark:text-zinc-400">Loading player…</span>
             </div>
           ) : !hasTrack ? (
             <EmptyState
@@ -149,25 +149,25 @@ export default function MusicController({ guild }) {
                 {data.current?.thumbnail && (
                   <span className="relative flex-shrink-0">
                     <span className="absolute -inset-1 rounded-2xl bg-gradient-to-br from-cyan-400/30 to-indigo-400/20 blur-md opacity-70 pointer-events-none" aria-hidden="true" />
-                    <img src={data.current.thumbnail} alt="" className="relative w-16 h-16 rounded-xl object-cover ring-1 ring-white/15" />
+                    <img src={data.current.thumbnail} alt="" className="relative w-16 h-16 rounded-xl object-cover ring-1 ring-slate-300 dark:ring-white/15" />
                   </span>
                 )}
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-bold text-white truncate tracking-tight">{data.current?.title}</p>
-                  <p className="text-xs text-zinc-400 mt-0.5 truncate">{data.current?.author}</p>
+                  <p className="text-sm font-bold text-slate-900 dark:text-white truncate tracking-tight">{data.current?.title}</p>
+                  <p className="text-xs text-slate-600 dark:text-zinc-400 mt-0.5 truncate">{data.current?.author}</p>
                   <div className="flex items-center gap-2 mt-2">
-                    <span className={`text-[10px] px-1.5 py-0.5 rounded font-medium ${data.current?.source === 'spotify' ? 'bg-green-500/20 text-green-400' : 'bg-red-500/20 text-red-400'}`}>
+                    <span className={`text-[10px] px-1.5 py-0.5 rounded font-medium ${data.current?.source === 'spotify' ? 'bg-green-500/20 text-emerald-700 dark:text-green-400' : 'bg-red-500/20 text-red-700 dark:text-red-400'}`}>
                       {data.current?.source?.toUpperCase()}
                     </span>
-                    <span className="text-xs text-zinc-400 tabular-nums">{data.current?.position} / {data.current?.duration}</span>
+                    <span className="text-xs text-slate-600 dark:text-zinc-400 tabular-nums">{data.current?.position} / {data.current?.duration}</span>
                     {data.voiceChannel && (
-                      <span className="text-[10px] text-zinc-400 flex items-center gap-1"><Mic2 size={10} aria-hidden="true" />{data.voiceChannel.name}</span>
+                      <span className="text-[10px] text-slate-500 dark:text-zinc-400 flex items-center gap-1"><Mic2 size={10} aria-hidden="true" />{data.voiceChannel.name}</span>
                     )}
                   </div>
                 </div>
               </div>
 
-              <div className="h-1.5 rounded-full bg-white/10 mb-5 overflow-hidden">
+              <div className="h-1.5 rounded-full bg-slate-200 dark:bg-white/10 mb-5 overflow-hidden">
                 <div
                   role="progressbar"
                   aria-valuemin={0}
@@ -180,11 +180,11 @@ export default function MusicController({ guild }) {
 
               <div className="flex items-center justify-center gap-2 sm:gap-3">
                 <button onClick={() => action('shuffle', {}, 'Queue shuffled')} title="Shuffle" aria-label="Shuffle queue"
-                  className={`min-w-[40px] min-h-[40px] p-2 rounded-lg transition-all flex items-center justify-center ${actionPending === 'shuffle' ? 'text-cyan-300' : 'text-zinc-400 hover:text-cyan-300 hover:bg-cyan-500/10'}`}>
+                  className={`min-w-[40px] min-h-[40px] p-2 rounded-lg transition-all flex items-center justify-center ${actionPending === 'shuffle' ? 'text-cyan-700 dark:text-cyan-300' : 'text-slate-600 dark:text-zinc-400 hover:text-cyan-700 dark:hover:text-cyan-300 hover:bg-cyan-500/10'}`}>
                   <Shuffle size={16} aria-hidden="true" />
                 </button>
                 <button onClick={() => action('skip', {}, 'Skipped')} title="Skip" aria-label="Skip track"
-                  className={`min-w-[44px] min-h-[44px] p-2.5 rounded-xl transition-all flex items-center justify-center ${actionPending === 'skip' ? 'text-cyan-300 bg-cyan-500/20' : 'text-zinc-300 hover:text-white hover:bg-white/10'}`}>
+                  className={`min-w-[44px] min-h-[44px] p-2.5 rounded-xl transition-all flex items-center justify-center ${actionPending === 'skip' ? 'text-cyan-700 dark:text-cyan-300 bg-cyan-500/20' : 'text-slate-700 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-900/[0.07] dark:hover:bg-white/10'}`}>
                   <SkipForward size={18} aria-hidden="true" />
                 </button>
                 <button
@@ -196,7 +196,7 @@ export default function MusicController({ guild }) {
                   {actionPending === 'pause' ? <Loader2 size={20} className="animate-spin" aria-hidden="true" /> : paused ? <Play size={20} aria-hidden="true" /> : <Pause size={20} aria-hidden="true" />}
                 </button>
                 <button onClick={() => action('stop', {}, 'Stopped')} title="Stop" aria-label="Stop playback"
-                  className="min-w-[44px] min-h-[44px] p-2.5 rounded-xl text-zinc-300 hover:text-red-300 hover:bg-red-500/10 transition-all flex items-center justify-center">
+                  className="min-w-[44px] min-h-[44px] p-2.5 rounded-xl text-slate-700 dark:text-zinc-300 hover:text-red-600 dark:hover:text-red-300 hover:bg-red-500/10 transition-all flex items-center justify-center">
                   <Square size={18} aria-hidden="true" />
                 </button>
                 <button
@@ -204,7 +204,7 @@ export default function MusicController({ guild }) {
                   title={`Loop: ${LOOP_MODES[data?.repeatMode || 0]?.label || 'Off'}`}
                   aria-label={`Loop mode: ${LOOP_MODES[data?.repeatMode || 0]?.label || 'Off'}. Activate to switch.`}
                   aria-pressed={(data?.repeatMode || 0) > 0}
-                  className={`min-w-[40px] min-h-[40px] p-2 rounded-lg transition-all flex items-center justify-center ${(data?.repeatMode || 0) > 0 ? 'text-cyan-300 bg-cyan-500/10' : 'text-zinc-400 hover:text-cyan-300 hover:bg-cyan-500/10'}`}
+                  className={`min-w-[40px] min-h-[40px] p-2 rounded-lg transition-all flex items-center justify-center ${(data?.repeatMode || 0) > 0 ? 'text-cyan-700 dark:text-cyan-300 bg-cyan-500/10' : 'text-slate-600 dark:text-zinc-400 hover:text-cyan-700 dark:hover:text-cyan-300 hover:bg-cyan-500/10'}`}
                 >
                   <LoopIcon size={16} aria-hidden="true" />
                 </button>
@@ -213,7 +213,7 @@ export default function MusicController({ guild }) {
                   title="Autoplay similar tracks"
                   aria-label={data?.repeatMode === 3 ? 'Turn autoplay off' : 'Turn autoplay on'}
                   aria-pressed={data?.repeatMode === 3}
-                  className={`min-w-[40px] min-h-[40px] p-2 rounded-lg transition-all flex items-center justify-center ${data?.repeatMode === 3 ? 'text-cyan-300 bg-cyan-500/10' : 'text-zinc-400 hover:text-cyan-300 hover:bg-cyan-500/10'}`}
+                  className={`min-w-[40px] min-h-[40px] p-2 rounded-lg transition-all flex items-center justify-center ${data?.repeatMode === 3 ? 'text-cyan-700 dark:text-cyan-300 bg-cyan-500/10' : 'text-slate-600 dark:text-zinc-400 hover:text-cyan-700 dark:hover:text-cyan-300 hover:bg-cyan-500/10'}`}
                 >
                   <Sparkles size={16} aria-hidden="true" />
                 </button>
@@ -221,14 +221,14 @@ export default function MusicController({ guild }) {
                   onClick={loadLyrics}
                   title="Lyrics"
                   aria-label="Show lyrics"
-                  className="min-w-[40px] min-h-[40px] p-2 rounded-lg text-zinc-400 hover:text-cyan-300 hover:bg-cyan-500/10 transition-all flex items-center justify-center"
+                  className="min-w-[40px] min-h-[40px] p-2 rounded-lg text-slate-600 dark:text-zinc-400 hover:text-cyan-700 dark:hover:text-cyan-300 hover:bg-cyan-500/10 transition-all flex items-center justify-center"
                 >
                   <ScrollText size={16} aria-hidden="true" />
                 </button>
               </div>
 
               <div className="flex items-center gap-3 mt-4">
-                <Volume2 size={14} className="text-zinc-400 flex-shrink-0" aria-hidden="true" />
+                <Volume2 size={14} className="text-slate-500 dark:text-zinc-400 flex-shrink-0" aria-hidden="true" />
                 <input
                   type="range" min="0" max="100" value={volume} aria-label={`Volume, ${volume} percent`}
                   onChange={(e) => setVolume(Number(e.target.value))}
@@ -238,7 +238,7 @@ export default function MusicController({ guild }) {
                   onKeyUp={(e) => { if (e.key.startsWith('Arrow')) action('volume', { volume }); }}
                   className="eb-range flex-1"
                 />
-                <span className="text-xs text-zinc-300 w-10 text-right tabular-nums" aria-hidden="true">{volume}%</span>
+                <span className="text-xs text-slate-700 dark:text-zinc-300 w-10 text-right tabular-nums" aria-hidden="true">{volume}%</span>
               </div>
             </>
           )}
@@ -246,7 +246,7 @@ export default function MusicController({ guild }) {
 
         <div className="lg:col-span-2 space-y-4 lg:sticky lg:top-4 self-start w-full min-w-0">
           <div className="cyber-card p-4">
-            <p className="text-xs font-semibold text-zinc-300 uppercase tracking-wide mb-3">Audio Filters</p>
+            <p className="text-xs font-semibold text-slate-700 dark:text-zinc-300 uppercase tracking-wide mb-3">Audio Filters</p>
             <div className="flex flex-wrap gap-1.5">
               {FILTERS.map((f) => (
                 <button
@@ -255,8 +255,8 @@ export default function MusicController({ guild }) {
                   aria-pressed={!!data?.filters?.includes(f)}
                   className={`text-xs px-3 py-2 min-h-[36px] rounded-full border transition-all capitalize ${
                     data?.filters?.includes(f)
-                      ? 'bg-cyan-500/20 border-cyan-500/50 text-cyan-300 shadow-[0_0_8px_rgba(0,255,255,0.2)]'
-                      : 'border-white/10 text-zinc-400 hover:border-cyan-500/30 hover:text-zinc-200'
+                      ? 'bg-cyan-500/15 dark:bg-cyan-500/20 border-cyan-500/45 dark:border-cyan-500/50 text-cyan-700 dark:text-cyan-300 shadow-[0_0_8px_rgba(0,255,255,0.2)]'
+                      : 'border-slate-200 dark:border-white/10 text-slate-600 dark:text-zinc-400 hover:border-cyan-500/35 hover:text-slate-900 dark:hover:text-zinc-200'
                   }`}
                 >
                   {f}
@@ -267,30 +267,30 @@ export default function MusicController({ guild }) {
 
           <div className="cyber-card p-4 flex-1">
             <div className="flex items-center justify-between mb-3">
-              <p className="text-xs font-semibold text-zinc-300 uppercase tracking-wide">
+              <p className="text-xs font-semibold text-slate-700 dark:text-zinc-300 uppercase tracking-wide">
                 Queue {data?.queue?.length ? `(${data.queue.length})` : ''}
               </p>
               {data?.queue?.length > 0 && (
-                <button onClick={() => action('clear', {}, 'Queue cleared')} className="min-h-[32px] px-2 text-[11px] font-medium text-red-300 hover:text-red-200 flex items-center gap-1">
+                <button onClick={() => action('clear', {}, 'Queue cleared')} className="min-h-[32px] px-2 text-[11px] font-medium text-red-600 dark:text-red-300 hover:text-red-700 dark:hover:text-red-200 flex items-center gap-1">
                   <Trash2 size={11} aria-hidden="true" /> Clear
                 </button>
               )}
             </div>
             {!data?.queue?.length ? (
-              <p className="text-xs text-zinc-400 text-center py-4">Queue is empty</p>
+              <p className="text-xs text-slate-500 dark:text-zinc-400 text-center py-4">Queue is empty</p>
             ) : (
               <div className="space-y-1.5 max-h-56 overflow-y-auto">
                 {data.queue.map((t, i) => (
                   <div key={`${t.title}-${i}`} className="flex items-center gap-2 py-1.5 group">
-                    <span className="text-[10px] text-zinc-500 w-5 text-right flex-shrink-0 tabular-nums" aria-hidden="true">{i + 1}</span>
+                    <span className="text-[10px] text-slate-500 dark:text-zinc-500 w-5 text-right flex-shrink-0 tabular-nums" aria-hidden="true">{i + 1}</span>
                     <div className="flex-1 min-w-0">
-                      <p className="text-xs text-zinc-200 truncate">{t.title}</p>
-                      <p className="text-[10px] text-zinc-500 truncate">{t.author}</p>
+                      <p className="text-xs text-slate-800 dark:text-zinc-200 truncate">{t.title}</p>
+                      <p className="text-[10px] text-slate-500 dark:text-zinc-500 truncate">{t.author}</p>
                     </div>
-                    <span className="text-[10px] text-zinc-500 flex-shrink-0 tabular-nums">{t.duration}</span>
+                    <span className="text-[10px] text-slate-500 dark:text-zinc-500 flex-shrink-0 tabular-nums">{t.duration}</span>
                     <button
                       onClick={() => removeAt(t.index ?? i)}
-                      className="w-8 h-8 flex items-center justify-center rounded-lg text-zinc-500 hover:text-red-300 hover:bg-red-500/10 transition-all flex-shrink-0 lg:opacity-0 lg:group-hover:opacity-100 lg:focus-visible:opacity-100 lg:focus-within:opacity-100"
+                      className="w-8 h-8 flex items-center justify-center rounded-lg text-slate-500 dark:text-zinc-500 hover:text-red-600 dark:hover:text-red-300 hover:bg-red-500/10 transition-all flex-shrink-0 lg:opacity-0 lg:group-hover:opacity-100 lg:focus-visible:opacity-100 lg:focus-within:opacity-100"
                       title={`Remove ${t.title}`}
                       aria-label={`Remove ${t.title} from queue`}
                     >
@@ -305,7 +305,7 @@ export default function MusicController({ guild }) {
       </div>
 
       <div className="cyber-card p-4 mt-4">
-        <p className="text-xs font-semibold text-zinc-300 uppercase tracking-wide mb-3">Search & Play</p>
+        <p className="text-xs font-semibold text-slate-700 dark:text-zinc-300 uppercase tracking-wide mb-3">Search & Play</p>
         <div className="flex gap-2 flex-wrap">
           <select value={voiceId} onChange={(e) => setVoiceId(e.target.value)} aria-label="Voice channel for playback" className="cyber-select text-xs w-full sm:w-52">
             <option value="">— Auto voice channel —</option>
@@ -332,14 +332,14 @@ export default function MusicController({ guild }) {
                 key={i}
                 onClick={() => playTrack(t.url)}
                 aria-label={`Play ${t.title} by ${t.author}`}
-                className="w-full flex items-center gap-3 px-3 py-2.5 min-h-[52px] rounded-lg bg-white/5 hover:bg-cyan-500/10 hover:border-cyan-500/30 border border-transparent text-left transition-all group"
+                className="w-full flex items-center gap-3 px-3 py-2.5 min-h-[52px] rounded-lg bg-slate-900/[0.04] dark:bg-white/5 hover:bg-cyan-500/10 hover:border-cyan-500/30 border border-transparent text-left transition-all group"
               >
                 {t.thumbnail && <img src={t.thumbnail} alt="" className="w-8 h-8 rounded object-cover flex-shrink-0" />}
                 <div className="flex-1 min-w-0">
-                  <p className="text-xs font-medium text-zinc-200 truncate group-hover:text-white">{t.title}</p>
-                  <p className="text-[10px] text-zinc-500 truncate">{t.author} · {t.duration}</p>
+                  <p className="text-xs font-medium text-slate-800 dark:text-zinc-200 truncate group-hover:text-slate-900 dark:group-hover:text-white">{t.title}</p>
+                  <p className="text-[10px] text-slate-500 dark:text-zinc-500 truncate">{t.author} · {t.duration}</p>
                 </div>
-                <Play size={12} className="text-cyan-300 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-visible:opacity-100 flex-shrink-0 transition-opacity" aria-hidden="true" />
+                <Play size={12} className="text-cyan-700 dark:text-cyan-300 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-visible:opacity-100 flex-shrink-0 transition-opacity" aria-hidden="true" />
               </button>
             ))}
           </div>
@@ -349,7 +349,7 @@ export default function MusicController({ guild }) {
       {lyricsOpen && (
         <div className="cyber-card p-4 mt-4">
           <div className="flex items-center justify-between mb-3">
-            <p className="text-xs font-semibold text-zinc-300 uppercase tracking-wide">
+            <p className="text-xs font-semibold text-slate-700 dark:text-zinc-300 uppercase tracking-wide">
               Lyrics {lyrics?.title ? `· ${lyrics.title}` : ''}
             </p>
             <button onClick={() => setLyricsOpen(false)} className="cyber-icon-button" aria-label="Close lyrics">
@@ -357,15 +357,15 @@ export default function MusicController({ guild }) {
             </button>
           </div>
           {lyricsLoading ? (
-            <div className="flex items-center gap-2 text-xs text-zinc-400 py-6 justify-center" role="status" aria-label="Fetching lyrics">
+            <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-zinc-400 py-6 justify-center" role="status" aria-label="Fetching lyrics">
               <Loader2 size={14} className="animate-spin" aria-hidden="true" /> Fetching lyrics…
             </div>
           ) : lyrics?.lyrics ? (
-            <pre className="text-xs text-zinc-300 whitespace-pre-wrap max-h-72 overflow-y-auto leading-relaxed font-sans" aria-label={lyrics?.title ? `Lyrics for ${lyrics.title}` : 'Lyrics'}>
+            <pre className="text-xs text-slate-700 dark:text-zinc-300 whitespace-pre-wrap max-h-72 overflow-y-auto leading-relaxed font-sans" aria-label={lyrics?.title ? `Lyrics for ${lyrics.title}` : 'Lyrics'}>
               {lyrics.lyrics}
             </pre>
           ) : (
-            <p className="text-xs text-zinc-500 text-center py-6">No lyrics found for this track.</p>
+            <p className="text-xs text-slate-500 dark:text-zinc-500 text-center py-6">No lyrics found for this track.</p>
           )}
         </div>
       )}

@@ -1,7 +1,10 @@
 import React, { lazy, Suspense, useState, useEffect, useCallback, useRef } from 'react';
 import Sidebar from './components/Sidebar.jsx';
 import CommandPalette from './components/CommandPalette.jsx';
+import ApiDebugMenu from './components/ApiDebugMenu.jsx';
 import LanguageMenu from './components/LanguageMenu.jsx';
+import ThemeToggle from './components/ThemeToggle.jsx';
+import ProfileMenu from './components/ProfileMenu.jsx';
 import { ToastProvider } from './components/Toast.jsx';
 // Home is the public landing page, not the authenticated shell: loading it
 // eagerly pulled ~22 kB of marketing UI plus 25 lucide icons into the initial
@@ -54,7 +57,7 @@ import { PAGE_TITLES, PAGE_HINTS, DOCK_PAGES, SEARCHABLE_PAGES } from './nav.js'
 import { rememberRecentPage } from './lib/clipboard.js';
 import { useI18n } from './i18n.jsx';
 import { SEARCH_SHORTCUT } from './lib/shortcuts.js';
-import { AlertTriangle, CheckCircle2, LoaderCircle, RefreshCw, Search, Server, Wifi, WifiOff, X } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, LoaderCircle, RefreshCw, Search, Server, Terminal, Wifi, WifiOff, X } from 'lucide-react';
 
 const PAGES = {
   overview: Overview,
@@ -139,6 +142,7 @@ function isDeveloperAreaPage(page) {
 const AUTH_PUBLIC_PAGES = new Set(['login', 'register', 'forgotPassword', 'resetPassword', 'verifyEmail']);
 
 function getHashPage() {
+  if (typeof window === 'undefined') return 'home';
   const pathRoutes = PATH_ROUTES;
   if (pathRoutes[window.location.pathname]) return pathRoutes[window.location.pathname];
   const h = window.location.hash.replace('#', '').trim();
@@ -260,15 +264,15 @@ function OAuthNotice() {
     <div className="fixed z-[100] top-4 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-xl animate-slide-up" role={success ? 'status' : 'alert'}>
       <div className={`flex items-start gap-3 rounded-2xl border px-4 py-3 shadow-2xl backdrop-blur-xl ${
         success
-          ? 'border-emerald-400/30 bg-emerald-950/90 text-emerald-100'
-          : 'border-amber-400/30 bg-amber-950/90 text-amber-100'
+          ? 'border-emerald-500/35 dark:border-emerald-400/30 bg-white/95 dark:bg-emerald-950/90 text-emerald-950 dark:text-emerald-100'
+          : 'border-amber-500/35 dark:border-amber-400/30 bg-white/95 dark:bg-amber-950/90 text-amber-950 dark:text-amber-100'
       }`}>
-        <Icon size={18} className="mt-0.5 flex-shrink-0" aria-hidden="true" />
+        <Icon size={18} className={`mt-0.5 flex-shrink-0 ${success ? 'text-emerald-600 dark:text-emerald-300' : 'text-amber-600 dark:text-amber-300'}`} aria-hidden="true" />
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold">{success ? t('oauth.welcome', 'Welcome back') : t('oauth.attention', 'Login needs attention')}</p>
-          <p className="text-xs opacity-75 mt-0.5 leading-relaxed">{message}</p>
+          <p className="text-xs opacity-80 mt-0.5 leading-relaxed">{message}</p>
         </div>
-        <button onClick={() => setResult(null)} className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-white/10 flex-shrink-0" aria-label="Dismiss notification">
+        <button type="button" onClick={() => setResult(null)} className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-slate-900/[0.06] dark:hover:bg-white/10 flex-shrink-0" aria-label="Dismiss notification">
           <X size={14} aria-hidden="true" />
         </button>
       </div>
@@ -281,11 +285,11 @@ function PageErrorCard({ onOverview }) {
   return (
     <div className="min-h-full flex items-center justify-center p-6">
       <div className="cyber-card max-w-md w-full p-7 text-center animate-slide-up" role="alert">
-        <div className="w-12 h-12 mx-auto mb-4 rounded-2xl flex items-center justify-center bg-red-500/10 border border-red-500/20 text-red-300">
+        <div className="w-12 h-12 mx-auto mb-4 rounded-2xl flex items-center justify-center bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-300">
           <AlertTriangle size={22} aria-hidden="true" />
         </div>
-        <h2 className="text-lg font-semibold text-white">{t('err.title', 'This page could not load')}</h2>
-        <p className="text-sm text-zinc-400 mt-2 leading-relaxed">
+        <h2 className="text-lg font-semibold text-slate-900 dark:text-white">{t('err.title', 'This page could not load')}</h2>
+        <p className="text-sm text-slate-600 dark:text-zinc-400 mt-2 leading-relaxed">
           {t('err.text', 'The dashboard may have been updated while it was open. Retry the page or return to Overview.')}
         </p>
         <div className="flex justify-center gap-2 mt-5">
@@ -334,9 +338,9 @@ function MobileDock({ page, onNavigate, onSearch, canSeeMusicDesk }) {
   return (
     <nav
       aria-label={t('shell.quickNav', 'Quick navigation')}
-      className="md:hidden fixed bottom-2.5 inset-x-3 z-40 pb-[env(safe-area-inset-bottom)]"
+      className="md:hidden fixed bottom-2 inset-x-3 z-40 pb-[env(safe-area-inset-bottom)]"
     >
-      <div className="dock-glass rounded-2xl px-1.5 py-1.5 flex items-stretch justify-between gap-1">
+      <div className="dock-glass rounded-2xl px-1.5 py-1 flex items-stretch justify-between gap-1">
         {dockIds.map((id) => {
           const item = SEARCHABLE_PAGES.find((p) => p.id === id);
           if (!item) return null;
@@ -345,18 +349,19 @@ function MobileDock({ page, onNavigate, onSearch, canSeeMusicDesk }) {
           const label = t(`nav.${id}`, item.label);
           return (
             <button
+              type="button"
               key={id}
               onClick={() => onNavigate(id)}
               aria-current={active ? 'page' : undefined}
               aria-label={label}
               title={label}
-              className={`flex-1 min-w-0 min-h-[48px] flex flex-col items-center justify-center gap-1 py-1.5 px-1 rounded-xl text-[10px] font-medium transition-colors active:scale-95 ${
+              className={`flex-1 min-w-0 min-h-[44px] flex flex-col items-center justify-center gap-0.5 py-1 px-1 rounded-xl text-[10px] font-medium transition-colors active:scale-95 ${
                 active
-                  ? 'text-cyan-100 bg-cyan-400/15 border border-cyan-300/25'
-                  : 'text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.05] border border-transparent'
+                  ? 'text-cyan-700 dark:text-cyan-100 bg-cyan-500/15 dark:bg-cyan-400/15 border border-cyan-500/30 dark:border-cyan-300/25'
+                  : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100 hover:bg-slate-900/[0.05] dark:hover:bg-white/[0.05] border border-transparent'
               }`}
             >
-              <Icon size={16} className={active ? 'text-cyan-200' : undefined} aria-hidden="true" />
+              <Icon size={16} className={active ? 'text-cyan-600 dark:text-cyan-200' : undefined} aria-hidden="true" />
               <span className="max-w-full truncate leading-none">{label}</span>
             </button>
           );
@@ -364,7 +369,7 @@ function MobileDock({ page, onNavigate, onSearch, canSeeMusicDesk }) {
         <button
           onClick={onSearch}
           aria-label={t('common.search', 'Search')}
-          className="flex-1 min-w-0 min-h-[48px] flex flex-col items-center justify-center gap-1 py-1.5 px-1 rounded-xl text-[10px] font-medium text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.05] border border-transparent transition-colors active:scale-95"
+          className="flex-1 min-w-0 min-h-[48px] flex flex-col items-center justify-center gap-1 py-1.5 px-1 rounded-xl text-[10px] font-medium text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100 hover:bg-slate-900/[0.05] dark:hover:bg-white/[0.05] border border-transparent transition-colors active:scale-95"
         >
           <Search size={16} aria-hidden="true" />
           <span className="max-w-full truncate leading-none">{t('common.search', 'Search')}</span>
@@ -374,7 +379,7 @@ function MobileDock({ page, onNavigate, onSearch, canSeeMusicDesk }) {
   );
 }
 
-export default function App() {
+function AppShell() {
   const { t } = useI18n();
   const { auth, account, discord, displayUser: me, loading: authLoading, refresh: refreshAuth } = useAuth();
   const [page, setPage] = useState(getHashPage);
@@ -392,15 +397,26 @@ export default function App() {
   const [developerAccess, setDeveloperAccess] = useState({ role: 'NONE', baseRole: 'NONE', unlocked: false });
   const [health, setHealth] = useState(null);
   const [apiReachable, setApiReachable] = useState(null);
-  const [browserOnline, setBrowserOnline] = useState(() => window.navigator.onLine);
+  const [browserOnline, setBrowserOnline] = useState(() => (
+    typeof window !== 'undefined' && window.navigator ? window.navigator.onLine : true
+  ));
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [debugOpen, setDebugOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [guildPickerOpen, setGuildPickerOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(rememberedCollapsed);
 
   const navigate = useCallback((p) => {
     setPage(p);
-    window.location.hash = p;
+    if (typeof window !== 'undefined' && window.location.pathname !== '/') {
+      try {
+        window.history.replaceState({}, '', `/#${p}`);
+      } catch {
+        window.location.hash = p;
+      }
+    } else {
+      window.location.hash = p;
+    }
     setMobileOpen(false);
     rememberRecentPage(p);
   }, []);
@@ -458,7 +474,14 @@ export default function App() {
       const typing = tag === 'input' || tag === 'textarea' || e.target?.isContentEditable;
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
+        setDebugOpen(false);
         setPaletteOpen((v) => !v);
+        return;
+      }
+      if (e.altKey && e.shiftKey && e.key.toLowerCase() === 'd') {
+        e.preventDefault();
+        setPaletteOpen(false);
+        setDebugOpen((v) => !v);
         return;
       }
       // Command/Ctrl+1…6 quick-switch between primary desks (palette stays
@@ -674,33 +697,30 @@ export default function App() {
     return (
       <div className="min-dvh flex items-center justify-center p-6">
         <div className="text-center animate-fade-in">
-          <img src="/eb_logo.svg" alt="EB BOT" className="w-14 h-14 mx-auto mb-5 rounded-2xl object-cover ring-1 ring-white/10" />
+          <img src="/eb_logo.svg" alt="EB BOT" className="w-14 h-14 mx-auto mb-5 rounded-2xl object-cover ring-1 ring-slate-200 dark:ring-white/10" />
           <div className="relative w-9 h-9 mx-auto mb-4">
-            <div className="absolute inset-0 rounded-full border-2 border-cyan-500/15" />
-            <div className="absolute inset-0 rounded-full border-2 border-transparent border-t-cyan-300 animate-spin" />
+            <div className="absolute inset-0 rounded-full border-2 border-cyan-500/20" />
+            <div className="absolute inset-0 rounded-full border-2 border-transparent border-t-cyan-500 dark:border-t-cyan-300 animate-spin" />
           </div>
-          <p className="text-cyan-200 text-sm font-semibold">{t('shell.starting', 'Starting EB Dashboard')}</p>
-          <p className="text-zinc-400 text-xs mt-1">{t('shell.connecting', 'Connecting to the bot…')}</p>
+          <p className="text-cyan-700 dark:text-cyan-200 text-sm font-semibold">{t('shell.starting', 'Starting EB Dashboard')}</p>
+          <p className="text-slate-600 dark:text-zinc-400 text-xs mt-1">{t('shell.connecting', 'Connecting to the bot…')}</p>
         </div>
       </div>
     );
   }
 
-  if (accountProtectedPage && !account) return <AuthLoading />;
+  if (accountProtectedPage && !account && auth.authRequired !== false && !auth.loggedIn) return <AuthLoading />;
 
   if (['login', 'register', 'forgotPassword', 'resetPassword', 'verifyEmail'].includes(page)) {
     return (
-      <ToastProvider>
-        <PageErrorBoundary key={page}>
-          <Suspense fallback={<AuthLoading />}><PageComponent /></Suspense>
-        </PageErrorBoundary>
-      </ToastProvider>
+      <PageErrorBoundary key={page}>
+        <Suspense fallback={<AuthLoading />}><PageComponent /></Suspense>
+      </PageErrorBoundary>
     );
   }
 
   return (
-    <ToastProvider>
-      <PermContext.Provider value={{ level: permLevel, levelName: permLevelName }}>
+    <PermContext.Provider value={{ level: permLevel, levelName: permLevelName }}>
         <OAuthNotice />
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:start-3 focus:z-[100] focus:px-3 focus:py-2 focus:rounded-lg focus:bg-cyan-400 focus:text-black text-sm font-semibold">
           {t('shell.skip', 'Skip to content')}
@@ -733,56 +753,70 @@ export default function App() {
             onGuildPickerOpenChange={setGuildPickerOpen}
           />
           <div className="flex-1 min-w-0 flex flex-col">
-            <header className="relative z-30 min-h-16 flex-shrink-0 ps-14 md:ps-6 pe-3 sm:pe-6 py-2 glass-header flex items-center justify-between gap-3">
+            <header className="relative z-30 min-h-14 md:min-h-16 flex-shrink-0 ps-14 md:ps-6 pe-3 sm:pe-6 py-1.5 md:py-2 glass-header flex items-center justify-between gap-2 sm:gap-3">
               <div className="min-w-0 flex items-center gap-3 flex-1">
                 {selectedGuild ? (
                   selectedGuild.icon
-                    ? <img src={selectedGuild.icon} alt="" className="w-8 h-8 rounded-xl ring-1 ring-white/15 flex-shrink-0 hidden sm:block" />
-                    : <div className="w-8 h-8 rounded-xl bg-cyan-400/15 border border-cyan-300/20 hidden sm:flex items-center justify-center text-xs text-cyan-200 font-bold flex-shrink-0">
+                    ? <img src={selectedGuild.icon} alt="" className="w-8 h-8 rounded-xl ring-1 ring-slate-200 dark:ring-white/15 flex-shrink-0 hidden sm:block" />
+                    : <div className="w-8 h-8 rounded-xl bg-cyan-500/15 dark:bg-cyan-400/15 border border-cyan-500/25 dark:border-cyan-300/20 hidden sm:flex items-center justify-center text-xs text-cyan-700 dark:text-cyan-200 font-bold flex-shrink-0">
                         {selectedGuild.name?.[0] || '?'}
                       </div>
                 ) : null}
                 <div className="min-w-0 flex-1">
-                  <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[11px] text-zinc-400 truncate">
+                  <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-zinc-400 truncate">
                     <span className="truncate max-w-[140px] sm:max-w-[220px]">{selectedGuild?.name || 'EB Dashboard'}</span>
-                    <span className="text-zinc-600 flex-shrink-0" aria-hidden="true">/</span>
-                    <span className="text-zinc-300 truncate">{t(`nav.${page}`, PAGE_TITLES[page] || 'Dashboard')}</span>
+                    <span className="text-slate-400 dark:text-zinc-600 flex-shrink-0" aria-hidden="true">/</span>
+                    <span className="text-slate-700 dark:text-zinc-300 truncate">{t(`nav.${page}`, PAGE_TITLES[page] || 'Dashboard')}</span>
                   </nav>
-                  <h2 className="text-sm sm:text-[15px] font-bold text-white truncate leading-tight tracking-tight">
+                  <h2 className="text-sm sm:text-[15px] font-bold text-slate-900 dark:text-white truncate leading-tight tracking-tight">
                     {t(`nav.${page}`, PAGE_TITLES[page] || 'Dashboard')}
                   </h2>
                 </div>
               </div>
 
-              <div className="flex items-center gap-2 flex-shrink-0">
+              <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
                 <button
+                  type="button"
                   onClick={() => setPaletteOpen(true)}
-                  className="hidden md:flex items-center gap-2 h-9 px-3 rounded-xl border border-white/10 bg-white/[0.03] text-zinc-400 hover:text-zinc-100 hover:border-cyan-300/35 transition-colors w-52 lg:w-64 group whitespace-nowrap shrink-0"
+                  className="hidden md:flex items-center gap-2 h-10 px-3 rounded-xl border border-slate-200/80 dark:border-white/10 bg-white/80 dark:bg-white/[0.03] text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100 hover:border-cyan-500/40 dark:hover:border-cyan-300/35 transition-colors w-52 lg:w-64 group whitespace-nowrap shrink-0"
                   aria-label={t('common.search', 'Search')}
                 >
-                  <Search size={14} className="text-zinc-400 group-hover:text-cyan-300 transition-colors flex-shrink-0" aria-hidden="true" />
+                  <Search size={14} className="text-slate-400 dark:text-zinc-400 group-hover:text-cyan-600 dark:group-hover:text-cyan-300 transition-colors flex-shrink-0" aria-hidden="true" />
                   <span className="text-xs flex-1 text-start truncate">{t('shell.searchPlaceholder', 'Search pages, members, music…')}</span>
                   <kbd className="kbd flex-shrink-0">{SEARCH_SHORTCUT}</kbd>
                 </button>
                 <button
+                  type="button"
                   onClick={() => setPaletteOpen(true)}
-                  className="md:hidden w-9 h-9 rounded-xl border border-white/10 bg-white/[0.04] flex items-center justify-center text-zinc-300"
+                  className="md:hidden w-9 h-9 rounded-xl border border-slate-200/80 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] hover:bg-slate-100 dark:hover:bg-white/[0.08] flex items-center justify-center text-slate-700 dark:text-zinc-300 transition-colors"
                   aria-label={t('common.search', 'Search')}
                 >
                   <Search size={15} aria-hidden="true" />
                 </button>
 
+                <ThemeToggle />
+
                 <LanguageMenu />
 
+                <button
+                  type="button"
+                  onClick={() => setDebugOpen(true)}
+                  aria-label={t('debug.title', 'API Debug Menu')}
+                  title={`${t('debug.title', 'API Debug Menu')} (Alt+Shift+D)`}
+                  className="hidden sm:flex w-10 h-10 rounded-xl border border-slate-200/80 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] hover:bg-slate-100 dark:hover:bg-white/[0.08] hover:border-cyan-500/40 dark:hover:border-cyan-300/35 items-center justify-center text-slate-700 dark:text-zinc-300 hover:text-cyan-700 dark:hover:text-cyan-200 transition-colors flex-shrink-0"
+                >
+                  <Terminal size={15} aria-hidden="true" />
+                </button>
+
                 <span
-                  className="hidden sm:inline-flex items-center gap-1.5 px-2.5 h-9 rounded-xl border border-white/[0.08] bg-white/[0.025] text-xs font-medium whitespace-nowrap shrink-0 tabular-nums"
+                  className="hidden sm:inline-flex items-center gap-1.5 px-2.5 h-10 rounded-xl border border-slate-200/80 dark:border-white/[0.08] bg-white/75 dark:bg-white/[0.025] text-xs font-medium whitespace-nowrap shrink-0 tabular-nums"
                   title={health?.uptime ? `Uptime ${formatUptime(health.uptime)} · ${health?.guilds ?? 0} servers` : undefined}
                 >
-                  <span className={`w-2 h-2 rounded-full flex-shrink-0 ${health?.botOnline ? 'bg-emerald-400' : 'bg-red-400'}`} aria-hidden="true" />
-                  <span className={health?.botOnline ? 'text-emerald-300' : 'text-red-300'}>
+                  <span className={`w-2 h-2 rounded-full flex-shrink-0 ${health?.botOnline ? 'bg-emerald-500 dark:bg-emerald-400' : 'bg-red-500 dark:bg-red-400'}`} aria-hidden="true" />
+                  <span className={health?.botOnline ? 'text-emerald-700 dark:text-emerald-300' : 'text-red-700 dark:text-red-300'}>
                     {health?.botOnline ? t('common.online', 'Online') : t('common.offline', 'Offline')}
                   </span>
-                  {health?.uptime ? <span className="hidden lg:inline text-zinc-400 font-normal">· {formatUptime(health.uptime)}</span> : null}
+                  {health?.uptime ? <span className="hidden lg:inline text-slate-500 dark:text-zinc-400 font-normal">· {formatUptime(health.uptime)}</span> : null}
                 </span>
                 <span
                   role="status"
@@ -790,60 +824,62 @@ export default function App() {
                   title={health?.botOnline ? t('common.online', 'Online') : t('common.offline', 'Offline')}
                   className={`sm:hidden inline-flex w-9 h-9 items-center justify-center rounded-xl border ${
                     health?.botOnline
-                      ? 'border-emerald-500/25 bg-emerald-500/10 text-emerald-300'
-                      : 'border-red-500/25 bg-red-500/10 text-red-300'
+                      ? 'border-emerald-500/30 dark:border-emerald-500/25 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+                      : 'border-red-500/30 dark:border-red-500/25 bg-red-500/10 text-red-700 dark:text-red-300'
                   }`}
                 >
                   {health?.botOnline
                     ? <Wifi size={14} aria-hidden="true" />
                     : <WifiOff size={14} aria-hidden="true" />}
                 </span>
+
+                <ProfileMenu onNavigate={navigate} />
               </div>
             </header>
 
-            {health?.maintenance && (
-              <div className="px-4 sm:px-6 py-2 text-xs text-fuchsia-200 bg-fuchsia-500/10 border-b border-fuchsia-500/20">
+              {health?.maintenance && (
+              <div className="px-4 sm:px-6 py-2 text-xs text-fuchsia-800 dark:text-fuchsia-200 bg-fuchsia-500/10 border-b border-fuchsia-500/20">
                 {t('shell.maintenance', 'Maintenance mode is on — slash commands are blocked for everyone except the owner.')}
               </div>
             )}
             {guildData?.degraded && (
-              <div className="px-4 sm:px-6 py-2 text-xs text-amber-200 bg-amber-500/10 border-b border-amber-500/20">
+              <div className="px-4 sm:px-6 py-2 text-xs text-amber-800 dark:text-amber-200 bg-amber-500/10 border-b border-amber-500/20">
                 {t('shell.dbDegraded', 'No database connected — everything works, but all data is temporary and lost on restart. Connect DATABASE_URL to persist.')}
               </div>
             )}
             {!browserOnline && (
-              <div className="px-4 sm:px-6 py-2 text-xs text-red-200 bg-red-500/10 border-b border-red-500/20 flex items-center justify-between gap-3" role="alert">
+              <div className="px-4 sm:px-6 py-2 text-xs text-red-800 dark:text-red-200 bg-red-500/10 border-b border-red-500/20 flex items-center justify-between gap-3" role="alert">
                 <span>{t('shell.browserOffline', 'You are offline. Changes will not be saved until your connection returns.')}</span>
                 <span className="flex-shrink-0 font-semibold">{t('shell.noConnection', 'No connection')}</span>
               </div>
             )}
             {browserOnline && apiReachable === false && (
-              <div className="px-4 sm:px-6 py-2 text-xs text-amber-200 bg-amber-500/10 border-b border-amber-500/20 flex items-center justify-between gap-3">
+              <div className="px-4 sm:px-6 py-2 text-xs text-amber-800 dark:text-amber-200 bg-amber-500/10 border-b border-amber-500/20 flex items-center justify-between gap-3">
                 <span>{t('shell.apiUnavailable', 'Dashboard API is unreachable. The service may be restarting.')}</span>
-                <button onClick={retryHealth} className="flex-shrink-0 min-h-[32px] px-3 py-1 rounded-lg border border-amber-400/25 hover:bg-amber-400/10 font-semibold">
+                <button onClick={retryHealth} className="flex-shrink-0 min-h-[32px] px-3 py-1 rounded-lg border border-amber-500/30 dark:border-amber-400/25 hover:bg-amber-400/15 font-semibold">
                   {t('common.retry', 'Retry')}
                 </button>
               </div>
             )}
             {apiReachable === true && health !== null && !health.botOnline && (
-              <div className="px-4 sm:px-6 py-2 text-xs text-amber-200 bg-amber-500/10 border-b border-amber-500/20">
+              <div className="px-4 sm:px-6 py-2 text-xs text-amber-800 dark:text-amber-200 bg-amber-500/10 border-b border-amber-500/20">
                 {t('shell.botOffline', 'Bot appears offline. Commands and live data may be delayed until it reconnects.')}
               </div>
             )}
 
             <main id="main" tabIndex={-1} className={`flex-1 min-w-0 outline-none ${isLive ? 'overflow-hidden' : 'overflow-auto'}`}>
               {auth.oauthEnabled && !auth.loggedIn && auth.redirectUri && !auth.redirectUri.includes('localhost') && (
-                <div className="mx-4 sm:mx-6 mt-4 px-4 py-3 rounded-xl bg-cyan-500/10 border border-cyan-500/25 text-xs text-cyan-200">
+                <div className="mx-4 sm:mx-6 mt-4 px-4 py-3 rounded-xl bg-cyan-500/10 border border-cyan-500/25 text-xs text-cyan-800 dark:text-cyan-200">
                   {t('shell.oauthRedirect', 'Add this Redirect URI in the Discord Developer Portal → OAuth2 → Redirects:')}
-                  <code className="block mt-1 text-[11px] text-cyan-300 break-all">{auth.redirectUri}</code>
+                  <code className="block mt-1 text-[11px] text-cyan-700 dark:text-cyan-300 break-all">{auth.redirectUri}</code>
                 </div>
               )}
               {systemPageDenied || musicPageDenied || botControlsDenied || settingsDenied ? (
                 <div className="min-h-full flex items-center justify-center p-8">
                   <div className="cyber-card max-w-sm p-7 text-center">
-                    <AlertTriangle size={28} className="mx-auto text-red-300 mb-3" aria-hidden="true" />
-                    <p className="text-white font-semibold">{t('denied.title', 'System access required')}</p>
-                    <p className="text-sm text-zinc-400 mt-2 leading-relaxed">{musicPageDenied
+                    <AlertTriangle size={28} className="mx-auto text-red-600 dark:text-red-300 mb-3" aria-hidden="true" />
+                    <p className="text-slate-900 dark:text-white font-semibold">{t('denied.title', 'System access required')}</p>
+                    <p className="text-sm text-slate-600 dark:text-zinc-400 mt-2 leading-relaxed">{musicPageDenied
                       ? t('denied.music', 'The Music desk is available only to configured DEVELOPER or SUPER_ADMIN identities.')
                       : botControlsDenied
                         ? t('denied.botcontrols', 'Bot Controls are available only to configured DEVELOPER or SUPER_ADMIN identities.')
@@ -865,24 +901,24 @@ export default function App() {
                 <div className="h-full animate-fade-in">
                   <PageErrorBoundary key={page}>
                     <Suspense fallback={<PageLoading />}>
-                      <PageComponent account={account} discord={discord} auth={auth} />
+                      <PageComponent account={account} discord={discord} auth={auth} onNavigate={navigate} />
                     </Suspense>
                   </PageErrorBoundary>
                 </div>
               ) : !selectedGuild ? (
                 <div className="min-h-full flex items-center justify-center p-4 sm:p-8">
                   <div className="text-center w-full max-w-md cyber-card p-6 sm:p-8 animate-slide-up" role={guildsLoading ? 'status' : undefined}>
-                    <div className="w-14 h-14 mx-auto mb-4 rounded-2xl bg-cyan-400/[0.08] border border-cyan-300/15 flex items-center justify-center">
+                    <div className="w-14 h-14 mx-auto mb-4 rounded-2xl bg-cyan-500/10 dark:bg-cyan-400/[0.08] border border-cyan-500/25 dark:border-cyan-300/15 flex items-center justify-center">
                       {guildsLoading
-                        ? <LoaderCircle size={24} className="text-cyan-200 animate-spin" aria-hidden="true" />
-                        : <Server size={24} className="text-cyan-200" aria-hidden="true" />}
+                        ? <LoaderCircle size={24} className="text-cyan-600 dark:text-cyan-200 animate-spin" aria-hidden="true" />
+                        : <Server size={24} className="text-cyan-600 dark:text-cyan-200" aria-hidden="true" />}
                     </div>
-                    <p className="text-white font-semibold mb-2">
+                    <p className="text-slate-900 dark:text-white font-semibold mb-2">
                       {guildsLoading
                         ? t('shell.loadingServers', 'Finding your Discord servers…')
                         : t('shell.noServer', 'No server selected')}
                     </p>
-                    <p className="text-sm text-zinc-400 mb-5 leading-relaxed">
+                    <p className="text-sm text-slate-600 dark:text-zinc-400 mb-5 leading-relaxed">
                       {guildsLoading
                         ? t('shell.loadingServersHint', 'This usually takes a few seconds.')
                         : guildsError
@@ -943,7 +979,7 @@ export default function App() {
         </div>
         )}
 
-        {!isHome && !mobileOpen && !paletteOpen && (
+        {!isHome && !mobileOpen && !paletteOpen && !debugOpen && (
           <MobileDock page={page} onNavigate={navigate} onSearch={() => setPaletteOpen(true)} canSeeMusicDesk={canSeeMusicDesk} />
         )}
 
@@ -951,12 +987,25 @@ export default function App() {
           open={paletteOpen}
           onClose={() => setPaletteOpen(false)}
           onNavigate={navigate}
+          onOpenDebug={() => setDebugOpen(true)}
           permLevel={permLevel}
           developerAccess={developerAccess}
           page={page}
           publicUrl={publicUrl}
         />
+
+        <ApiDebugMenu
+          open={debugOpen}
+          onClose={() => setDebugOpen(false)}
+        />
       </PermContext.Provider>
+  );
+}
+
+export default function App() {
+  return (
+    <ToastProvider>
+      <AppShell />
     </ToastProvider>
   );
 }

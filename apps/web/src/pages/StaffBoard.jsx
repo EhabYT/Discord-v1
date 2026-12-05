@@ -103,7 +103,7 @@ export default function StaffBoard({ guild, guildData, permLevel = 0 }) {
       <PageHeader icon={Megaphone} title="Staff Board" subtitle={`Announce, AFK and reminders · ${guild.name}`} />
 
       {!canAct && (
-        <p className="text-[11px] text-amber-300/80 flex items-center gap-1.5" role="note">Read-only access — Mod level or higher is required to post or remove items.</p>
+        <p className="text-[11px] text-amber-700 dark:text-amber-300/80 flex items-center gap-1.5" role="note">Read-only access — Mod level or higher is required to post or remove items.</p>
       )}
 
       <div className="grid grid-cols-3 gap-3">
@@ -140,14 +140,14 @@ export default function StaffBoard({ guild, guildData, permLevel = 0 }) {
               </div>
             </div>
             <textarea rows={4} value={form.message} onChange={(e) => setForm((f) => ({ ...f, message: e.target.value }))} placeholder="Announcement text…" aria-label="Announcement text" className="cyber-input resize-none text-xs" />
-            <label className="flex items-center gap-2 min-h-[32px] text-[11px] text-zinc-400 cursor-pointer select-none">
-              <input type="checkbox" checked={form.ping} onChange={(e) => setForm((f) => ({ ...f, ping: e.target.checked }))} className="w-4 h-4 accent-cyan-400 flex-shrink-0" /> Ping @everyone
+            <label className="flex items-center gap-2 min-h-[32px] text-[11px] text-slate-600 dark:text-zinc-400 cursor-pointer select-none">
+              <input type="checkbox" checked={form.ping} onChange={(e) => setForm((f) => ({ ...f, ping: e.target.checked }))} className="w-4 h-4 accent-cyan-500 dark:accent-cyan-400 flex-shrink-0" /> Ping @everyone
             </label>
             <button onClick={sendAnn} disabled={sending || !canAct} title={canAct ? undefined : 'Mod access required'} className="cyber-button-solid text-xs flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed">
               {sending ? <Loader size={12} className="animate-spin" aria-hidden="true" /> : <Send size={12} aria-hidden="true" />} Post
             </button>
-            <p className="text-[11px] text-zinc-500 inline-flex items-center gap-1.5">
-              <Info size={11} aria-hidden="true" /> Also works via <span className="font-mono text-cyan-200">/announce</span>
+            <p className="text-[11px] text-slate-500 dark:text-zinc-500 inline-flex items-center gap-1.5">
+              <Info size={11} aria-hidden="true" /> Also works via <span className="font-mono text-cyan-700 dark:text-cyan-200">/announce</span>
             </p>
           </div>
           {loading ? <div className="space-y-2">{[...Array(2)].map((_, i) => <div key={i} className="h-14 skeleton rounded-xl" />)}</div>
@@ -155,11 +155,11 @@ export default function StaffBoard({ guild, guildData, permLevel = 0 }) {
             : filteredAnn.map((x) => (
               <div key={x.id} className="cyber-card p-4 flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <p className="text-xs font-semibold text-white truncate">{x.title}</p>
-                  <p className="text-xs text-zinc-400 mt-1 line-clamp-3">{x.message}</p>
-                  <p className="text-[10px] text-zinc-500 mt-1">{new Date(x.createdAt).toLocaleString()} · {x.authorTag}</p>
+                  <p className="text-xs font-semibold text-slate-900 dark:text-white truncate">{x.title}</p>
+                  <p className="text-xs text-slate-600 dark:text-zinc-400 mt-1 line-clamp-3">{x.message}</p>
+                  <p className="text-[10px] text-slate-500 dark:text-zinc-500 mt-1">{new Date(x.createdAt).toLocaleString()} · {x.authorTag}</p>
                 </div>
-                <button onClick={() => setConfirm({ kind: 'ann', id: x.id })} disabled={!canAct} title={canAct ? 'Delete announcement' : 'Mod access required'} className="w-8 h-8 flex items-center justify-center rounded-lg text-zinc-500 hover:text-red-300 hover:bg-red-500/10 transition-colors flex-shrink-0 disabled:opacity-40 disabled:cursor-not-allowed" aria-label={`Delete announcement ${x.title || ''}`}>
+                <button onClick={() => setConfirm({ kind: 'ann', id: x.id })} disabled={!canAct} title={canAct ? 'Delete announcement' : 'Mod access required'} className="w-8 h-8 flex items-center justify-center rounded-lg text-slate-500 dark:text-zinc-500 hover:text-red-600 dark:hover:text-red-300 hover:bg-red-500/10 transition-colors flex-shrink-0 disabled:opacity-40 disabled:cursor-not-allowed" aria-label={`Delete announcement ${x.title || ''}`}>
                   <Trash2 size={13} aria-hidden="true" />
                 </button>
               </div>
@@ -170,17 +170,17 @@ export default function StaffBoard({ guild, guildData, permLevel = 0 }) {
       {tab === 'afk' && (
         <div className="space-y-3 animate-fade-in">
           <div className="cyber-info">
-            <Info size={14} className="text-cyan-300 flex-shrink-0 mt-0.5" aria-hidden="true" />
-            <p className="text-xs text-zinc-400">Members set AFK with <span className="font-mono text-cyan-200">/afk</span>. Clearing here removes the status.</p>
+            <Info size={14} className="text-cyan-700 dark:text-cyan-300 flex-shrink-0 mt-0.5" aria-hidden="true" />
+            <p className="text-xs text-slate-600 dark:text-zinc-400">Members set AFK with <span className="font-mono text-cyan-700 dark:text-cyan-200">/afk</span>. Clearing here removes the status.</p>
           </div>
           {loading ? <div className="space-y-2">{[...Array(2)].map((_, i) => <div key={i} className="h-12 skeleton rounded-xl" />)}</div>
             : filteredAfk.length === 0 ? <EmptyState icon={Moon} title="Nobody is AFK" />
             : filteredAfk.map((x) => (
               <div key={x.userId} className="cyber-card p-3 flex items-center gap-3">
-                {x.avatar ? <img src={x.avatar} alt="" className="w-8 h-8 rounded-full" /> : <div className="w-8 h-8 rounded-full bg-white/10" />}
+                {x.avatar ? <img src={x.avatar} alt="" className="w-8 h-8 rounded-full" /> : <div className="w-8 h-8 rounded-full bg-slate-200 dark:bg-white/10" />}
                 <div className="flex-1 min-w-0">
-                  <p className="text-xs font-semibold text-white truncate">{x.username}</p>
-                  <p className="text-[11px] text-zinc-500 truncate">{x.reason}</p>
+                  <p className="text-xs font-semibold text-slate-900 dark:text-white truncate">{x.username}</p>
+                  <p className="text-[11px] text-slate-500 dark:text-zinc-500 truncate">{x.reason}</p>
                 </div>
                 <button onClick={() => setConfirm({ kind: 'afk', id: x.userId })} disabled={!canAct} title={canAct ? undefined : 'Mod access required'} className="cyber-button text-[11px] min-h-[36px] disabled:opacity-50 disabled:cursor-not-allowed" aria-label={`Clear AFK status for ${x.username || ''}`}>Clear</button>
               </div>
@@ -191,7 +191,7 @@ export default function StaffBoard({ guild, guildData, permLevel = 0 }) {
       {tab === 'reminders' && (
         <div className="space-y-4 animate-fade-in">
           <div className="cyber-card p-5 space-y-3">
-            <p className="text-xs font-semibold text-white">Set a reminder</p>
+            <p className="text-xs font-semibold text-slate-900 dark:text-white">Set a reminder</p>
             <div className="grid md:grid-cols-3 gap-3">
               <select value={remForm.channelId} onChange={(e) => setRemForm((f) => ({ ...f, channelId: e.target.value }))} aria-label="Reminder channel" className="cyber-select">
                 <option value="">Channel</option>
@@ -209,10 +209,10 @@ export default function StaffBoard({ guild, guildData, permLevel = 0 }) {
             : filteredRem.map((x) => (
               <div key={`${x.userId}-${x.index}-${x.expiresAt}`} className="cyber-card p-3 flex items-center justify-between gap-2">
                 <div className="min-w-0">
-                  <p className="text-xs text-white truncate">{x.reason}</p>
-                  <p className="text-[10px] text-zinc-500 tabular-nums">{new Date(x.expiresAt).toLocaleString()}</p>
+                  <p className="text-xs text-slate-900 dark:text-white truncate">{x.reason}</p>
+                  <p className="text-[10px] text-slate-500 dark:text-zinc-500 tabular-nums">{new Date(x.expiresAt).toLocaleString()}</p>
                 </div>
-                <button onClick={() => setConfirm({ kind: 'rem', userId: x.userId, index: x.index })} disabled={!canAct} title={canAct ? 'Remove reminder' : 'Mod access required'} className="w-8 h-8 flex items-center justify-center rounded-lg text-zinc-500 hover:text-red-300 hover:bg-red-500/10 transition-colors flex-shrink-0 disabled:opacity-40 disabled:cursor-not-allowed" aria-label="Remove reminder">
+                <button onClick={() => setConfirm({ kind: 'rem', userId: x.userId, index: x.index })} disabled={!canAct} title={canAct ? 'Remove reminder' : 'Mod access required'} className="w-8 h-8 flex items-center justify-center rounded-lg text-slate-500 dark:text-zinc-500 hover:text-red-600 dark:hover:text-red-300 hover:bg-red-500/10 transition-colors flex-shrink-0 disabled:opacity-40 disabled:cursor-not-allowed" aria-label="Remove reminder">
                   <Trash2 size={13} aria-hidden="true" />
                 </button>
               </div>

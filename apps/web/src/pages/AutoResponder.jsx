@@ -10,10 +10,10 @@ function OwnerGate() {
     <div className="p-6 flex items-center justify-center min-h-[60vh]">
       <div className="text-center max-w-sm">
         <div className="w-16 h-16 rounded-2xl bg-yellow-500/10 border border-yellow-500/20 flex items-center justify-center mx-auto mb-4">
-          <Lock size={28} className="text-yellow-400" />
+          <Lock size={28} className="text-amber-600 dark:text-yellow-400" />
         </div>
-        <h2 className="text-lg font-bold text-white mb-2">Owner Only</h2>
-        <p className="text-sm text-gray-500">
+        <h2 className="text-lg font-bold text-slate-900 dark:text-white mb-2">Owner Only</h2>
+        <p className="text-sm text-slate-600 dark:text-gray-500">
           The Auto-Responder is restricted to server owners and admins. Contact a server admin to grant you access.
         </p>
       </div>
@@ -35,7 +35,7 @@ export default function AutoResponder({ guild, guildData, permLevel }) {
     if (guildData?.autoresponder) setTriggers(guildData.autoresponder);
   }, [guildData]);
 
-  if (!guild) return <div className="p-6 text-gray-500 text-sm">Select a server first.</div>;
+  if (!guild) return <div className="p-6 text-slate-500 dark:text-gray-500 text-sm">Select a server first.</div>;
   if (permLevel < 3) return <OwnerGate />;
 
   const add = async () => {
@@ -96,17 +96,17 @@ export default function AutoResponder({ guild, guildData, permLevel }) {
       />
 
       {/* How it works */}
-      <div className="flex items-start gap-3 px-4 py-3 rounded-xl bg-cyan-500/[0.04] border border-cyan-500/[0.12]">
-        <MessageSquare size={15} className="text-cyan-300 flex-shrink-0 mt-0.5" aria-hidden="true" />
-        <p className="text-xs text-zinc-300 leading-relaxed">
-          When a message contains a <span className="text-cyan-300 font-mono">trigger phrase</span>, the bot immediately replies with the configured response. Matching is case-insensitive and partial (trigger phrase anywhere in the message).
+      <div className="flex items-start gap-3 px-4 py-3 rounded-xl bg-cyan-500/[0.06] dark:bg-cyan-500/[0.04] border border-cyan-500/20 dark:border-cyan-500/[0.12]">
+        <MessageSquare size={15} className="text-cyan-700 dark:text-cyan-300 flex-shrink-0 mt-0.5" aria-hidden="true" />
+        <p className="text-xs text-slate-700 dark:text-zinc-300 leading-relaxed">
+          When a message contains a <span className="text-cyan-700 dark:text-cyan-300 font-mono">trigger phrase</span>, the bot immediately replies with the configured response. Matching is case-insensitive and partial (trigger phrase anywhere in the message).
         </p>
       </div>
 
       {/* Add trigger form */}
       <div className="cyber-card p-5 space-y-4">
-        <h2 className="text-xs font-semibold text-zinc-400 uppercase tracking-wide flex items-center gap-2">
-          <Plus size={12} className="text-cyan-300" aria-hidden="true" /> Add New Trigger
+        <h2 className="text-xs font-semibold text-slate-600 dark:text-zinc-400 uppercase tracking-wide flex items-center gap-2">
+          <Plus size={12} className="text-cyan-700 dark:text-cyan-300" aria-hidden="true" /> Add New Trigger
         </h2>
 
         <div className="grid grid-cols-2 gap-3">
@@ -138,12 +138,12 @@ export default function AutoResponder({ guild, guildData, permLevel }) {
 
         {/* Live mini preview */}
         {newTrigger && newResponse && (
-          <div className="rounded-xl bg-[#36393f] border border-white/[0.08] p-3 space-y-2">
+          <div className="discord-preview rounded-xl bg-[#36393f] border border-white/[0.08] p-3 space-y-2">
             <div className="flex items-start gap-2">
-              <div className="w-6 h-6 rounded-full bg-gray-600/40 flex items-center justify-center text-[10px] text-gray-400 font-bold flex-shrink-0">U</div>
+              <div className="w-6 h-6 rounded-full bg-gray-600/40 flex items-center justify-center text-[10px] text-gray-300 font-bold flex-shrink-0">U</div>
               <div className="flex-1 min-w-0">
-                <span className="text-xs text-gray-400 font-semibold">User </span>
-                <span className="text-[10px] text-gray-600">Today</span>
+                <span className="text-xs text-gray-300 font-semibold">User </span>
+                <span className="text-[10px] text-gray-400">Today</span>
                 <p className="text-xs text-gray-200 mt-0.5">
                   Hey, <span className="bg-cyan-500/20 text-cyan-300 px-1 rounded font-mono">{newTrigger}</span> anyone?
                 </p>
@@ -153,14 +153,14 @@ export default function AutoResponder({ guild, guildData, permLevel }) {
               <img src="/eb_logo.svg" alt="" className="w-6 h-6 rounded-full object-cover flex-shrink-0 ring-1 ring-white/10" />
               <div className="flex-1 min-w-0">
                 <span className="text-xs text-white font-semibold">EB </span>
-                <span className="text-[10px] text-gray-600">Today</span>
+                <span className="text-[10px] text-gray-400">Today</span>
                 <p className="text-xs text-gray-200 mt-0.5">{newResponse}</p>
               </div>
             </div>
           </div>
         )}
 
-        <label className="flex items-center gap-2 min-h-[32px] text-xs text-zinc-400 cursor-pointer select-none">
+        <label className="flex items-center gap-2 min-h-[32px] text-xs text-slate-600 dark:text-zinc-400 cursor-pointer select-none">
           <input type="checkbox" checked={exact} onChange={(e) => setExact(e.target.checked)} className="w-4 h-4 accent-cyan-400 flex-shrink-0" />
           Exact match only (whole message must equal the trigger)
         </label>
@@ -173,10 +173,10 @@ export default function AutoResponder({ guild, guildData, permLevel }) {
       {/* Trigger list */}
       <div className="cyber-card p-5">
         <div className="flex items-center justify-between mb-4 gap-3 flex-wrap">
-          <h2 className="text-xs font-semibold text-zinc-400 uppercase tracking-wide">Configured Triggers</h2>
+          <h2 className="text-xs font-semibold text-slate-600 dark:text-zinc-400 uppercase tracking-wide">Configured Triggers</h2>
           <div className="flex items-center gap-2">
             <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Filter…" aria-label="Filter triggers" className="cyber-input text-xs w-40 min-h-[40px]" />
-            <span className="text-xs text-zinc-400 tabular-nums">
+            <span className="text-xs text-slate-600 dark:text-zinc-400 tabular-nums">
               {triggers.length} {triggers.length === 1 ? 'trigger' : 'triggers'}
             </span>
           </div>
@@ -184,9 +184,9 @@ export default function AutoResponder({ guild, guildData, permLevel }) {
 
         {triggers.length === 0 ? (
           <div className="text-center py-10">
-            <Zap size={28} className="text-zinc-500 mx-auto mb-2" aria-hidden="true" />
-            <p className="text-sm text-zinc-300 font-medium">No triggers configured</p>
-            <p className="text-xs text-zinc-400 mt-1">Add a trigger above to get started.</p>
+            <Zap size={28} className="text-slate-400 dark:text-zinc-500 mx-auto mb-2" aria-hidden="true" />
+            <p className="text-sm text-slate-700 dark:text-zinc-300 font-medium">No triggers configured</p>
+            <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">Add a trigger above to get started.</p>
           </div>
         ) : (
           <div className="space-y-2">
@@ -198,26 +198,26 @@ export default function AutoResponder({ guild, guildData, permLevel }) {
               }
               return (
               <div key={i}
-                className="flex items-center gap-3 p-3 rounded-xl bg-white/[0.03] border border-white/[0.07] hover:border-white/[0.12] transition-all group animate-fade-in"
+                className="flex items-center gap-3 p-3 rounded-xl bg-slate-900/[0.03] dark:bg-white/[0.03] border border-slate-200 dark:border-white/[0.07] hover:border-slate-300 dark:hover:border-white/[0.12] transition-all group animate-fade-in"
                 style={{ animationDelay: `${i * 45}ms` }}>
-                <Zap size={13} className="text-cyan-500/50 flex-shrink-0" />
+                <Zap size={13} className="text-cyan-600/70 dark:text-cyan-500/50 flex-shrink-0" />
                 <div className="flex-1 min-w-0 grid grid-cols-2 gap-4">
                   <div className="min-w-0">
-                    <p className="text-[10px] text-gray-600 uppercase tracking-wide mb-0.5">Trigger</p>
-                    <p className="text-xs text-cyan-400 font-mono truncate">
-                      {item.trigger}{item.exact ? <span className="ml-1 text-[10px] text-zinc-400">exact</span> : null}
+                    <p className="text-[10px] text-slate-500 dark:text-gray-600 uppercase tracking-wide mb-0.5">Trigger</p>
+                    <p className="text-xs text-cyan-700 dark:text-cyan-400 font-mono truncate">
+                      {item.trigger}{item.exact ? <span className="ml-1 text-[10px] text-slate-500 dark:text-zinc-400">exact</span> : null}
                     </p>
                   </div>
                   <div className="min-w-0">
-                    <p className="text-[10px] text-gray-600 uppercase tracking-wide mb-0.5">Response</p>
-                    <p className="text-xs text-gray-300 truncate">{item.response}</p>
+                    <p className="text-[10px] text-slate-500 dark:text-gray-600 uppercase tracking-wide mb-0.5">Response</p>
+                    <p className="text-xs text-slate-700 dark:text-gray-300 truncate">{item.response}</p>
                   </div>
                 </div>
                 <button
                   onClick={() => setRemoveIndex(i)}
                   title={`Remove trigger ${item.trigger}`}
                   aria-label={`Remove trigger ${item.trigger}`}
-                  className="w-8 h-8 flex items-center justify-center rounded-lg text-zinc-500 hover:text-red-300 hover:bg-red-500/10 transition-colors flex-shrink-0 lg:opacity-0 lg:group-hover:opacity-100 lg:focus-visible:opacity-100">
+                  className="w-8 h-8 flex items-center justify-center rounded-lg text-slate-500 dark:text-zinc-500 hover:text-red-600 dark:hover:text-red-300 hover:bg-red-500/10 transition-colors flex-shrink-0 lg:opacity-0 lg:group-hover:opacity-100 lg:focus-visible:opacity-100">
                   <Trash2 size={14} aria-hidden="true" />
                 </button>
               </div>

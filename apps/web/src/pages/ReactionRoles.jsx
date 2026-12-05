@@ -129,7 +129,7 @@ export default function ReactionRoles({ guild, guildData, permLevel = 0 }) {
       />
 
       {!canEdit && (
-        <p className="text-[11px] text-amber-300/80 flex items-center gap-1.5" role="note">Read-only access — Admin level or higher is required to post panels or remove mappings.</p>
+        <p className="text-[11px] text-amber-700 dark:text-amber-300/80 flex items-center gap-1.5" role="note">Read-only access — Admin level or higher is required to post panels or remove mappings.</p>
       )}
 
       <div className="grid grid-cols-3 gap-3">
@@ -151,25 +151,25 @@ export default function ReactionRoles({ guild, guildData, permLevel = 0 }) {
       {tab === 'create' && (
         <div className="space-y-4 animate-fade-in">
           <div className="cyber-info">
-            <Info size={14} className="text-cyan-300 flex-shrink-0 mt-0.5" aria-hidden="true" />
-            <p className="text-xs text-zinc-400 leading-relaxed">
-              <strong className="text-zinc-200">Buttons</strong> are easier for members. <strong className="text-zinc-200">Reactions</strong> stay compatible with `/reactionrole`.
+            <Info size={14} className="text-cyan-700 dark:text-cyan-300 flex-shrink-0 mt-0.5" aria-hidden="true" />
+            <p className="text-xs text-slate-600 dark:text-zinc-400 leading-relaxed">
+              <strong className="text-slate-900 dark:text-zinc-200">Buttons</strong> are easier for members. <strong className="text-slate-900 dark:text-zinc-200">Reactions</strong> stay compatible with `/reactionrole`.
               Exclusive group = only one role from the set at a time (colors, platforms…).
             </p>
           </div>
 
           {botCanManage === false && (
-            <div className="rounded-xl border border-red-400/30 bg-red-400/10 p-3 flex gap-2" role="alert">
-              <AlertTriangle size={14} className="text-red-300 flex-shrink-0 mt-0.5" aria-hidden="true" />
-              <p className="text-xs text-red-200 leading-relaxed">
+            <div className="rounded-xl border border-red-500/30 dark:border-red-400/30 bg-red-500/10 dark:bg-red-400/10 p-3 flex gap-2" role="alert">
+              <AlertTriangle size={14} className="text-red-700 dark:text-red-300 flex-shrink-0 mt-0.5" aria-hidden="true" />
+              <p className="text-xs text-red-800 dark:text-red-200 leading-relaxed">
                 The bot does not have the <strong>Manage Roles</strong> permission, so no self-assignable role can be given out yet.
               </p>
             </div>
           )}
           {badRows.length > 0 && botTop != null && (
-            <div className="rounded-xl border border-amber-400/30 bg-amber-400/10 p-3 flex gap-2" role="alert">
-              <AlertTriangle size={14} className="text-amber-300 flex-shrink-0 mt-0.5" aria-hidden="true" />
-              <p className="text-xs text-amber-200 leading-relaxed">
+            <div className="rounded-xl border border-amber-500/30 dark:border-amber-400/30 bg-amber-500/10 dark:bg-amber-400/10 p-3 flex gap-2" role="alert">
+              <AlertTriangle size={14} className="text-amber-700 dark:text-amber-300 flex-shrink-0 mt-0.5" aria-hidden="true" />
+              <p className="text-xs text-amber-900 dark:text-amber-200 leading-relaxed">
                 {badRows.map((r) => roles.find((x) => x.id === r.roleId)?.name || 'A role').join(', ')} {badRows.length === 1 ? 'is' : 'are'} above the bot&apos;s highest role.
                 Move the bot role above {badRows.length === 1 ? 'it' : 'them'} in Server Settings → Roles, or members will see “I cannot manage…”.
               </p>
@@ -186,10 +186,10 @@ export default function ReactionRoles({ guild, guildData, permLevel = 0 }) {
                   key={s.id}
                   onClick={() => setStyle(s.id)}
                   aria-pressed={style === s.id}
-                  className={`text-left p-3 min-h-[56px] rounded-xl border transition-all ${style === s.id ? 'border-cyan-300/40 bg-cyan-400/10' : 'border-white/10 hover:border-white/20'}`}
+                  className={`text-left p-3 min-h-[56px] rounded-xl border transition-all ${style === s.id ? 'border-cyan-500/40 dark:border-cyan-300/40 bg-cyan-500/10 dark:bg-cyan-400/10' : 'border-slate-200 dark:border-white/10 hover:border-slate-300 dark:hover:border-white/20'}`}
                 >
-                  <p className="text-xs font-semibold text-white">{s.title}</p>
-                  <p className="text-[11px] text-zinc-400">{s.text}</p>
+                  <p className="text-xs font-semibold text-slate-900 dark:text-white">{s.title}</p>
+                  <p className="text-[11px] text-slate-600 dark:text-zinc-400">{s.text}</p>
                 </button>
               ))}
             </div>
@@ -233,7 +233,7 @@ export default function ReactionRoles({ guild, guildData, permLevel = 0 }) {
 
           <div className="cyber-card p-5 space-y-3">
             <div className="flex items-center justify-between">
-              <p className="text-xs font-semibold text-zinc-400 uppercase tracking-wide">Roles</p>
+              <p className="text-xs font-semibold text-slate-600 dark:text-zinc-400 uppercase tracking-wide">Roles</p>
               <button onClick={addRow} className="cyber-button text-[11px] inline-flex items-center gap-1"><Plus size={11} /> Add</button>
             </div>
             {rows.map((row, i) => (
@@ -248,7 +248,7 @@ export default function ReactionRoles({ guild, guildData, permLevel = 0 }) {
                   ))}
                 </select>
                 <input value={row.label} onChange={(e) => setRow(i, { label: e.target.value })} className="cyber-input text-xs" placeholder="Button label" />
-                <button onClick={() => delRow(i)} className="text-zinc-600 hover:text-red-400" disabled={rows.length <= 1}>
+                <button onClick={() => delRow(i)} className="text-slate-500 dark:text-zinc-600 hover:text-red-600 dark:hover:text-red-400" disabled={rows.length <= 1}>
                   <Trash2 size={14} />
                 </button>
               </div>
@@ -256,10 +256,10 @@ export default function ReactionRoles({ guild, guildData, permLevel = 0 }) {
           </div>
 
           <div className="cyber-card p-4">
-            <p className="text-[10px] uppercase tracking-wide text-zinc-500 mb-2">Preview</p>
-            <div className="rounded-r-lg p-3 bg-[#2f3136]" style={{ borderLeft: `4px solid ${color}` }}>
+            <p className="text-[10px] uppercase tracking-wide text-slate-600 dark:text-zinc-400 mb-2">Preview</p>
+            <div className="discord-preview rounded-r-lg p-3 bg-[#2f3136]" style={{ borderLeft: `4px solid ${color}` }}>
               <p className="text-sm font-bold text-white">{title}</p>
-              <p className="text-xs text-zinc-400 mt-1 whitespace-pre-wrap">{description}</p>
+              <p className="text-xs text-zinc-300 mt-1 whitespace-pre-wrap">{description}</p>
               <div className="flex flex-wrap gap-1.5 mt-3">
                 {rows.filter((r) => r.roleId).map((r, i) => (
                   <span key={i} className="inline-flex items-center gap-1 px-2 py-1 rounded bg-white/10 text-[11px] text-white">
@@ -280,7 +280,7 @@ export default function ReactionRoles({ guild, guildData, permLevel = 0 }) {
       {tab === 'list' && (
         <div className="space-y-4 animate-fade-in">
           <div className="relative">
-            <Search size={13} className="absolute start-3 top-1/2 -translate-y-1/2 text-zinc-500" aria-hidden="true" />
+            <Search size={13} className="absolute start-3 top-1/2 -translate-y-1/2 text-slate-500 dark:text-zinc-400" aria-hidden="true" />
             <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Filter role, emoji, group…" aria-label="Filter role mappings" className="cyber-input ps-9 text-xs" />
           </div>
           {loading ? (
@@ -293,19 +293,19 @@ export default function ReactionRoles({ guild, guildData, permLevel = 0 }) {
                 const role = roles.find((r) => r.id === m.roleId);
                 const stuck = botTop != null && role && typeof role.position === 'number' && role.position >= botTop;
                 return (
-                  <div key={m.id} className="flex items-center gap-3 p-2.5 rounded-xl bg-white/[0.03] border border-white/[0.06]">
+                  <div key={m.id} className="flex items-center gap-3 p-2.5 rounded-xl bg-slate-900/[0.03] dark:bg-white/[0.03] border border-slate-200 dark:border-white/[0.06]">
                     <span className="text-lg w-8 text-center">{m.emoji || '🔘'}</span>
                     <div className="flex-1 min-w-0">
-                      <p className="text-xs font-semibold text-white truncate">
+                      <p className="text-xs font-semibold text-slate-900 dark:text-white truncate">
                         {m.label || role?.name || m.roleId}
-                        {stuck && <span className="ml-1.5 inline-flex items-center gap-0.5 text-amber-300 font-normal" title="Above the bot role — move the bot role above it in Server Settings → Roles"><AlertTriangle size={11} aria-hidden="true" /> above bot</span>}
+                        {stuck && <span className="ml-1.5 inline-flex items-center gap-0.5 text-amber-700 dark:text-amber-300 font-normal" title="Above the bot role — move the bot role above it in Server Settings → Roles"><AlertTriangle size={11} aria-hidden="true" /> above bot</span>}
                       </p>
-                      <p className="text-[10px] text-zinc-500 tabular-nums">
+                      <p className="text-[10px] text-slate-500 dark:text-zinc-500 tabular-nums">
                         {m.style} · {m.mode}{m.group ? ` · group ${m.group}` : ''}
                         {m.channelId ? ` · #${channels.find((c) => c.id === m.channelId)?.name || m.channelId}` : ''}
                       </p>
                     </div>
-                    <button onClick={() => setConfirm(m.id)} disabled={!canEdit} title={canEdit ? 'Remove mapping' : 'Admin access required'} className="w-8 h-8 flex items-center justify-center rounded-lg text-zinc-500 hover:text-red-300 hover:bg-red-500/10 transition-colors flex-shrink-0 disabled:opacity-40 disabled:cursor-not-allowed" aria-label={`Remove role mapping ${m.label || m.roleId || ''}`}>
+                    <button onClick={() => setConfirm(m.id)} disabled={!canEdit} title={canEdit ? 'Remove mapping' : 'Admin access required'} className="w-8 h-8 flex items-center justify-center rounded-lg text-slate-500 dark:text-zinc-500 hover:text-red-600 dark:hover:text-red-300 hover:bg-red-500/10 transition-colors flex-shrink-0 disabled:opacity-40 disabled:cursor-not-allowed" aria-label={`Remove role mapping ${m.label || m.roleId || ''}`}>
                       <Trash2 size={14} aria-hidden="true" />
                     </button>
                   </div>

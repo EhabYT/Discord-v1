@@ -13,10 +13,10 @@ function OwnerGate() {
     <div className="p-6 flex items-center justify-center min-h-[60vh]">
       <div className="text-center max-w-sm">
         <div className="w-16 h-16 rounded-2xl bg-yellow-500/10 border border-yellow-500/20 flex items-center justify-center mx-auto mb-4">
-          <Lock size={28} className="text-yellow-400" />
+          <Lock size={28} className="text-amber-600 dark:text-yellow-400" />
         </div>
-        <h2 className="text-lg font-bold text-white mb-2">Owner Only</h2>
-        <p className="text-sm text-gray-500">The Embed Builder is restricted to server admins.</p>
+        <h2 className="text-lg font-bold text-slate-900 dark:text-white mb-2">Owner Only</h2>
+        <p className="text-sm text-slate-600 dark:text-gray-500">The Embed Builder is restricted to server admins.</p>
       </div>
     </div>
   );
@@ -66,7 +66,7 @@ export default function EmbedBuilder({ guild, guildData, permLevel }) {
 
   const channels = guildData?.guild?.channels?.filter(c => c.type === 0) || [];
 
-  if (!guild)        return <div className="p-6 text-gray-500 text-sm">Select a server first.</div>;
+  if (!guild)        return <div className="p-6 text-slate-500 dark:text-gray-500 text-sm">Select a server first.</div>;
   if (permLevel < 3) return <OwnerGate />;
 
   /* ── Field helpers ─────────────────────────────────────────────── */
@@ -155,18 +155,18 @@ export default function EmbedBuilder({ guild, guildData, permLevel }) {
       {showJson && (
         <div className="cyber-card p-4 animate-fade-in">
           <div className="flex items-center justify-between mb-3">
-            <span className="text-xs font-semibold text-zinc-300 uppercase tracking-wide">Embed JSON</span>
+            <span className="text-xs font-semibold text-slate-700 dark:text-zinc-300 uppercase tracking-wide">Embed JSON</span>
             <div className="flex gap-2">
               <button onClick={importJson} className="cyber-button flex items-center gap-1 text-xs">
                 <Upload size={11} aria-hidden="true" /> Import
               </button>
               <button onClick={exportJson} className="cyber-button flex items-center gap-1 text-xs">
-                {copied ? <Check size={11} className="text-green-300" aria-hidden="true" /> : <Copy size={11} aria-hidden="true" />}
+                {copied ? <Check size={11} className="text-emerald-600 dark:text-green-300" aria-hidden="true" /> : <Copy size={11} aria-hidden="true" />}
                 {copied ? 'Copied!' : 'Copy JSON'}
               </button>
             </div>
           </div>
-          <pre aria-label="Embed JSON source" className="text-[10px] text-cyan-300/80 font-mono leading-relaxed overflow-x-auto max-h-48 bg-black/20 rounded-xl p-3 tabular-nums">
+          <pre aria-label="Embed JSON source" className="text-[10px] text-cyan-800 dark:text-cyan-300/80 font-mono leading-relaxed overflow-x-auto max-h-48 bg-slate-900/[0.04] dark:bg-black/20 rounded-xl p-3 tabular-nums">
             {JSON.stringify(embed, null, 2)}
           </pre>
         </div>
@@ -175,7 +175,7 @@ export default function EmbedBuilder({ guild, guildData, permLevel }) {
       {/* Templates panel */}
       {showTpl && (
         <div className="cyber-card p-4 animate-fade-in space-y-3">
-          <span className="text-xs font-semibold text-zinc-300 uppercase tracking-wide">Saved Templates</span>
+          <span className="text-xs font-semibold text-slate-700 dark:text-zinc-300 uppercase tracking-wide">Saved Templates</span>
           <div className="flex gap-2">
             <input type="text" placeholder="Template name…" aria-label="Template name" value={tplName}
               onChange={e => setTplName(e.target.value)}
@@ -186,14 +186,14 @@ export default function EmbedBuilder({ guild, guildData, permLevel }) {
             </button>
           </div>
           {templates.length === 0 ? (
-            <p className="text-xs text-zinc-500 text-center py-3">No saved templates yet</p>
+            <p className="text-xs text-slate-500 dark:text-zinc-500 text-center py-3">No saved templates yet</p>
           ) : (
             <div className="space-y-1.5 max-h-40 overflow-y-auto">
               {templates.map(t => (
-                <div key={t.name} className="flex items-center gap-2 px-3 py-2 rounded-xl bg-white/[0.04] border border-white/[0.07]">
-                  <span className="text-xs text-gray-300 flex-1 truncate">{t.name}</span>
-                  <button onClick={() => loadTpl(t)} className="min-h-[32px] px-2 text-[10px] font-medium text-cyan-300 hover:text-cyan-200 transition-colors">Load</button>
-                  <button onClick={() => deleteTpl(t.name)} className="w-8 h-8 flex items-center justify-center rounded-lg text-zinc-500 hover:text-red-300 hover:bg-red-500/10 transition-colors flex-shrink-0" title={`Delete template ${t.name}`} aria-label={`Delete template ${t.name}`}><Trash2 size={12} aria-hidden="true" /></button>
+                <div key={t.name} className="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-900/[0.03] dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.07]">
+                  <span className="text-xs text-slate-800 dark:text-gray-300 flex-1 truncate">{t.name}</span>
+                  <button onClick={() => loadTpl(t)} className="min-h-[32px] px-2 text-[10px] font-medium text-cyan-700 dark:text-cyan-300 hover:text-cyan-800 dark:hover:text-cyan-200 transition-colors">Load</button>
+                  <button onClick={() => deleteTpl(t.name)} className="w-8 h-8 flex items-center justify-center rounded-lg text-slate-500 dark:text-zinc-500 hover:text-red-600 dark:hover:text-red-300 hover:bg-red-500/10 transition-colors flex-shrink-0" title={`Delete template ${t.name}`} aria-label={`Delete template ${t.name}`}><Trash2 size={12} aria-hidden="true" /></button>
                 </div>
               ))}
             </div>
@@ -206,7 +206,7 @@ export default function EmbedBuilder({ guild, guildData, permLevel }) {
         <p className="cyber-label mb-3 flex items-center gap-1.5">
           <span className="w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_5px_rgba(0,255,255,0.7)]" /> Live Preview
         </p>
-        <div className="rounded-xl overflow-hidden border border-white/[0.08] bg-[#36393f]">
+        <div className="discord-preview rounded-xl overflow-hidden border border-white/[0.08] bg-[#36393f]">
           <div className="flex">
             <div className="w-1 flex-shrink-0" style={{ background: pv }} />
             <div className="p-4 flex-1 space-y-1.5 min-w-0">
@@ -214,7 +214,7 @@ export default function EmbedBuilder({ guild, guildData, permLevel }) {
               {embed.title
                 ? <p className="text-sm font-bold text-white">{embed.title}</p>
                 : !embed.description && !embed.author && (
-                    <p className="text-xs text-gray-600 italic">Fill in the fields below…</p>
+                    <p className="text-xs text-gray-400 italic">Fill in the fields below…</p>
                   )
               }
               {embed.description && <p className="text-xs text-gray-300 leading-relaxed whitespace-pre-wrap">{embed.description}</p>}
@@ -233,9 +233,9 @@ export default function EmbedBuilder({ guild, guildData, permLevel }) {
               )}
               {(embed.footer || embed.addTimestamp) && (
                 <div className="flex items-center gap-2 pt-2 border-t border-white/10">
-                  {embed.footer && <p className="text-[10px] text-gray-600 flex-1">{embed.footer}</p>}
+                  {embed.footer && <p className="text-[10px] text-gray-400 flex-1">{embed.footer}</p>}
                   {embed.addTimestamp && (
-                    <p className="text-[10px] text-gray-600">
+                    <p className="text-[10px] text-gray-400">
                       {new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
                     </p>
                   )}
@@ -269,8 +269,8 @@ export default function EmbedBuilder({ guild, guildData, permLevel }) {
           <div className="flex flex-wrap gap-1.5 mb-2">
             {COLOR_PRESETS.map(p => (
               <button key={p.hex} type="button" title={p.label} aria-label={`Accent color ${p.label} ${p.hex}`} aria-pressed={embed.color === p.hex} onClick={() => setEmbed(em => ({ ...em, color: p.hex }))}
-                className="swatch-sm w-6 h-6 rounded-md border-2 transition-all hover:scale-110"
-                style={{ background: p.hex, borderColor: embed.color === p.hex ? '#fff' : 'transparent' }} />
+                className={`swatch-sm w-6 h-6 rounded-md border-2 transition-all hover:scale-110 ${embed.color === p.hex ? 'border-slate-900 dark:border-white scale-105' : 'border-slate-300/70 dark:border-white/10'}`}
+                style={{ background: p.hex }} />
             ))}
           </div>
           <div className="flex gap-2 items-center">
@@ -356,8 +356,8 @@ export default function EmbedBuilder({ guild, guildData, permLevel }) {
             className="w-4 h-4 rounded accent-cyan-500 flex-shrink-0"
           />
           <div className="flex items-center gap-1.5">
-            <Clock size={12} className="text-zinc-500" aria-hidden="true" />
-            <span className="text-sm text-zinc-300">Add current timestamp to footer</span>
+            <Clock size={12} className="text-slate-500 dark:text-zinc-500" aria-hidden="true" />
+            <span className="text-sm text-slate-700 dark:text-zinc-300">Add current timestamp to footer</span>
           </div>
         </label>
 
@@ -369,20 +369,20 @@ export default function EmbedBuilder({ guild, guildData, permLevel }) {
               <div key={i} className="flex items-center gap-2 animate-fade-in" style={{ animationDelay: `${i * 30}ms` }}>
                 <div className="flex flex-col gap-0.5 flex-shrink-0">
                   <button onClick={() => moveField(i, -1)} disabled={i === 0} aria-label={`Move field ${i + 1} up`}
-                    className="w-7 h-7 flex items-center justify-center rounded-md text-zinc-400 hover:text-zinc-200 hover:bg-white/[0.06] disabled:opacity-20 transition-colors"><ChevronUp size={12} aria-hidden="true" /></button>
+                    className="w-7 h-7 flex items-center justify-center rounded-md text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200 hover:bg-slate-900/[0.06] dark:hover:bg-white/[0.06] disabled:opacity-20 transition-colors"><ChevronUp size={12} aria-hidden="true" /></button>
                   <button onClick={() => moveField(i, 1)} disabled={i === embed.fields.length - 1} aria-label={`Move field ${i + 1} down`}
-                    className="w-7 h-7 flex items-center justify-center rounded-md text-zinc-400 hover:text-zinc-200 hover:bg-white/[0.06] disabled:opacity-20 transition-colors"><ChevronDown size={12} aria-hidden="true" /></button>
+                    className="w-7 h-7 flex items-center justify-center rounded-md text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200 hover:bg-slate-900/[0.06] dark:hover:bg-white/[0.06] disabled:opacity-20 transition-colors"><ChevronDown size={12} aria-hidden="true" /></button>
                 </div>
                 <input type="text" placeholder="Field name" aria-label={`Field ${i + 1} name`} value={field.name}
                   onChange={e => updField(i, 'name', e.target.value)} className="cyber-input text-xs flex-1" />
                 <input type="text" placeholder="Field value" aria-label={`Field ${i + 1} value`} value={field.value}
                   onChange={e => updField(i, 'value', e.target.value)} className="cyber-input text-xs flex-1" />
-                <label className="flex items-center gap-1.5 min-h-[32px] text-xs text-zinc-400 cursor-pointer whitespace-nowrap flex-shrink-0 select-none">
+                <label className="flex items-center gap-1.5 min-h-[32px] text-xs text-slate-600 dark:text-zinc-400 cursor-pointer whitespace-nowrap flex-shrink-0 select-none">
                   <input type="checkbox" checked={field.inline}
                     onChange={e => updField(i, 'inline', e.target.checked)} className="w-4 h-4 accent-cyan-400 flex-shrink-0" aria-label={`Field ${i + 1} inline`} />
                   Inline
                 </label>
-                <button onClick={() => delField(i)} className="w-8 h-8 flex items-center justify-center rounded-lg text-zinc-500 hover:text-red-300 hover:bg-red-500/10 transition-colors flex-shrink-0" title={`Delete field ${i + 1}`} aria-label={`Delete field ${i + 1}`}>
+                <button onClick={() => delField(i)} className="w-8 h-8 flex items-center justify-center rounded-lg text-slate-500 dark:text-zinc-500 hover:text-red-600 dark:hover:text-red-300 hover:bg-red-500/10 transition-colors flex-shrink-0" title={`Delete field ${i + 1}`} aria-label={`Delete field ${i + 1}`}>
                   <Trash2 size={13} aria-hidden="true" />
                 </button>
               </div>
@@ -396,7 +396,7 @@ export default function EmbedBuilder({ guild, guildData, permLevel }) {
             <Plus size={12} aria-hidden="true" /> Add Field
           </button>
           <button onClick={() => setEmbed({ ...BLANK, channelId: embed.channelId })}
-            className="cyber-button flex items-center gap-1.5 text-xs text-zinc-400 hover:text-zinc-200">
+            className="cyber-button flex items-center gap-1.5 text-xs text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200">
             Clear
           </button>
           <button onClick={send} disabled={sending}

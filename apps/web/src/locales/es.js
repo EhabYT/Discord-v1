@@ -195,6 +195,7 @@ export default {
   'profile.choosePhoto': 'Elegir una foto de perfil', 'profile.changePhoto': 'Cambiar foto', 'profile.removePhoto': 'Quitar',
   'profile.readyUpload': 'Listo para subir', 'profile.uploading': 'Subiendo…', 'profile.uploadAvatar': 'Subir avatar',
   'profile.photoHint': 'PNG, JPEG o WebP hasta 2 MiB. Recorte cuadrado en el servidor.',
+  'profile.photoInvalidType': 'Elige una imagen PNG, JPEG o WebP.', 'profile.photoTooLarge': 'La imagen debe pesar como máximo 2 MiB.',
   'profile.acctTitle': 'Información de la cuenta', 'profile.acctDesc': 'Cómo aparecen tu nombre, handle, correo y bio en el panel.',
   'profile.fullName': 'Nombre completo', 'profile.username': 'Nombre de usuario',
   'profile.usernameErrRequired': 'El nombre de usuario es obligatorio.', 'profile.usernameErrLength': 'Usa de 3 a 24 caracteres.',

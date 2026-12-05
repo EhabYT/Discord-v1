@@ -124,7 +124,7 @@ export default function Suggestions({ guild, guildData, permLevel = 0 }) {
       </PageHeader>
 
       {!canAct && (
-        <p className="text-[11px] text-amber-300/80 flex items-center gap-1.5" role="note">Read-only access — Mod level or higher is required (Admin for settings).</p>
+        <p className="text-[11px] text-amber-700 dark:text-amber-300/80 flex items-center gap-1.5" role="note">Read-only access — Mod level or higher is required (Admin for settings).</p>
       )}
 
       <div className="grid grid-cols-3 gap-3">
@@ -145,11 +145,11 @@ export default function Suggestions({ guild, guildData, permLevel = 0 }) {
       {tab === 'inbox' && (
         <div className="space-y-4 animate-fade-in">
           <div className="cyber-card p-4 space-y-3">
-            <p className="text-xs font-semibold text-white">Post as staff</p>
+            <p className="text-xs font-semibold text-slate-900 dark:text-white">Post as staff</p>
             <textarea rows={3} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Write a suggestion…" aria-label="Staff suggestion text" className="cyber-input resize-none text-xs" />
             <div className="flex items-center justify-between gap-2 flex-wrap">
-              <label className="flex items-center gap-2 min-h-[32px] text-[11px] text-zinc-400 cursor-pointer select-none">
-                <input type="checkbox" checked={anon} onChange={(e) => setAnon(e.target.checked)} className="w-4 h-4 accent-cyan-400 flex-shrink-0" /> Anonymous
+              <label className="flex items-center gap-2 min-h-[32px] text-[11px] text-slate-600 dark:text-zinc-400 cursor-pointer select-none">
+                <input type="checkbox" checked={anon} onChange={(e) => setAnon(e.target.checked)} className="w-4 h-4 accent-cyan-500 dark:accent-cyan-400 flex-shrink-0" /> Anonymous
               </label>
               <button onClick={post} disabled={posting || !draft.trim() || !canAct} title={canAct ? undefined : 'Mod access required'} className="cyber-button-solid text-xs flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed">
                 {posting ? <Loader size={12} className="animate-spin" aria-hidden="true" /> : <Send size={12} aria-hidden="true" />} Post
@@ -179,8 +179,8 @@ export default function Suggestions({ guild, guildData, permLevel = 0 }) {
                 <div key={s.id} className="cyber-card p-4 space-y-2">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="text-xs font-semibold text-white">#{s.id} · {s.anonymous ? 'Anonymous' : (s.authorTag || 'Member')}</p>
-                      <p className="text-xs text-zinc-400 mt-1 leading-relaxed whitespace-pre-wrap">{s.message}</p>
+                      <p className="text-xs font-semibold text-slate-900 dark:text-white">#{s.id} · {s.anonymous ? 'Anonymous' : (s.authorTag || 'Member')}</p>
+                      <p className="text-xs text-slate-600 dark:text-zinc-400 mt-1 leading-relaxed whitespace-pre-wrap">{s.message}</p>
                     </div>
                     <span className={s.status === 'approved' ? 'cyber-badge-green uppercase' : s.status === 'denied' ? 'cyber-badge-red uppercase' : 'cyber-badge-yellow uppercase'}>{s.status}</span>
                   </div>
@@ -191,10 +191,10 @@ export default function Suggestions({ guild, guildData, permLevel = 0 }) {
                         <button onClick={() => act(s.id, 'approve')} disabled={!!busy || !canAct} title={canAct ? undefined : 'Mod access required'} className="cyber-button-success text-xs flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed">
                           {busy === `approve-${s.id}` ? <Loader size={11} className="animate-spin" aria-hidden="true" /> : <Check size={11} aria-hidden="true" />} Approve
                         </button>
-                        <button onClick={() => act(s.id, 'deny')} disabled={!!busy || !canAct} title={canAct ? undefined : 'Mod access required'} className="cyber-button text-xs text-red-300 flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed">
+                        <button onClick={() => act(s.id, 'deny')} disabled={!!busy || !canAct} title={canAct ? undefined : 'Mod access required'} className="cyber-button text-xs !text-red-700 dark:!text-red-300 flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed">
                           {busy === `deny-${s.id}` ? <Loader size={11} className="animate-spin" aria-hidden="true" /> : <X size={11} aria-hidden="true" />} Deny
                         </button>
-                        <button onClick={() => setConfirm(s.id)} disabled={!canAct} title={canAct ? undefined : 'Mod access required'} className="cyber-button text-xs text-zinc-400 flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed" aria-label={`Delete suggestion ${s.id}`}>
+                        <button onClick={() => setConfirm(s.id)} disabled={!canAct} title={canAct ? undefined : 'Mod access required'} className="cyber-button text-xs text-slate-600 dark:text-zinc-400 flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed" aria-label={`Delete suggestion ${s.id}`}>
                           <Trash2 size={11} aria-hidden="true" /> Delete
                         </button>
                       </div>
@@ -202,7 +202,7 @@ export default function Suggestions({ guild, guildData, permLevel = 0 }) {
                   )}
                   {s.status !== 'pending' && (
                     <div className="flex justify-end">
-                      <button onClick={() => setConfirm(s.id)} disabled={!canAct} className="w-8 h-8 flex items-center justify-center rounded-lg text-zinc-500 hover:text-red-300 hover:bg-red-500/10 transition-colors disabled:opacity-40 disabled:cursor-not-allowed" title={canAct ? 'Delete suggestion' : 'Mod access required'} aria-label={`Delete suggestion ${s.id}`}>
+                      <button onClick={() => setConfirm(s.id)} disabled={!canAct} className="w-8 h-8 flex items-center justify-center rounded-lg text-slate-500 dark:text-zinc-500 hover:text-red-600 dark:hover:text-red-300 hover:bg-red-500/10 transition-colors disabled:opacity-40 disabled:cursor-not-allowed" title={canAct ? 'Delete suggestion' : 'Mod access required'} aria-label={`Delete suggestion ${s.id}`}>
                         <Trash2 size={13} aria-hidden="true" />
                       </button>
                     </div>
@@ -217,9 +217,9 @@ export default function Suggestions({ guild, guildData, permLevel = 0 }) {
       {tab === 'settings' && (
         <div className="space-y-4 animate-fade-in">
           <div className="cyber-info">
-            <Info size={14} className="text-cyan-400 flex-shrink-0 mt-0.5" />
-            <p className="text-xs text-zinc-400 leading-relaxed">
-              Members submit with <span className="font-mono text-cyan-200">/suggest create</span>. If a channel is set, posts go there instead of the command channel.
+            <Info size={14} className="text-cyan-700 dark:text-cyan-400 flex-shrink-0 mt-0.5" />
+            <p className="text-xs text-slate-600 dark:text-zinc-400 leading-relaxed">
+              Members submit with <span className="font-mono text-cyan-700 dark:text-cyan-200">/suggest create</span>. If a channel is set, posts go there instead of the command channel.
             </p>
           </div>
           <div className="cyber-card p-5 space-y-4">

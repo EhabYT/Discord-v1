@@ -64,9 +64,9 @@ const STYLES = ['Success', 'Primary', 'Secondary', 'Danger'];
 function Section({ title, icon: Icon, children, extra }) {
   return (
     <section className="eb-section p-5 space-y-4">
-      <div className="flex items-center gap-2.5 pb-3 border-b border-white/[0.06]">
+      <div className="flex items-center gap-2.5 pb-3 border-b border-slate-200 dark:border-white/[0.06]">
         {Icon && <span className="eb-section-icon !w-7 !h-7"><Icon size={13} /></span>}
-        <h2 className="text-[11px] font-bold text-zinc-300 uppercase tracking-[0.12em]">{title}</h2>
+        <h2 className="text-[11px] font-bold text-slate-700 dark:text-zinc-300 uppercase tracking-[0.12em]">{title}</h2>
         {extra && <div className="ml-auto">{extra}</div>}
       </div>
       {children}
@@ -80,9 +80,9 @@ function RoleMulti({ roles, value, onChange, exclude = [] }) {
     onChange(selected.includes(id) ? selected.filter((x) => x !== id) : [...selected, id].slice(0, 8));
   };
   return (
-    <div className="max-h-40 overflow-y-auto rounded-xl border border-white/[0.08] bg-white/[0.02] divide-y divide-white/[0.04]">
+    <div className="max-h-40 overflow-y-auto rounded-xl border border-slate-200 dark:border-white/[0.08] bg-slate-900/[0.02] dark:bg-white/[0.02] divide-y divide-slate-200/80 dark:divide-white/[0.04]">
       {roles.filter((r) => !exclude.includes(r.id)).map((r) => (
-        <label key={r.id} className="flex items-center gap-2 px-3 py-1.5 text-xs cursor-pointer hover:bg-white/[0.03]">
+        <label key={r.id} className="flex items-center gap-2 px-3 py-1.5 text-xs cursor-pointer hover:bg-slate-900/[0.03] dark:hover:bg-white/[0.03]">
           <input
             type="checkbox"
             checked={selected.includes(r.id)}
@@ -90,10 +90,10 @@ function RoleMulti({ roles, value, onChange, exclude = [] }) {
             className="accent-cyan-400"
           />
           <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: r.color && r.color !== '#000000' ? r.color : '#71717a' }} />
-          <span className="text-zinc-200 truncate">{r.name}</span>
+          <span className="text-slate-800 dark:text-zinc-200 truncate">{r.name}</span>
         </label>
       ))}
-      {roles.length === 0 && <p className="px-3 py-2 text-[11px] text-zinc-600">No roles</p>}
+      {roles.length === 0 && <p className="px-3 py-2 text-[11px] text-slate-500 dark:text-zinc-600">No roles</p>}
     </div>
   );
 }
@@ -116,13 +116,13 @@ function PanelPreview({ cfg, guildName }) {
   }[cfg.buttonStyle] || 'bg-emerald-500 text-black';
 
   return (
-    <div className="rounded-xl bg-[#36393f] border border-white/10 p-4">
+    <div className="discord-preview rounded-xl bg-[#36393f] border border-white/10 p-4">
       <div className="flex items-start gap-3">
         <img src="/eb_logo.svg" alt="" className="w-10 h-10 rounded-full object-cover ring-1 ring-white/10 flex-shrink-0" />
         <div className="flex-1 min-w-0">
           <div className="flex items-baseline gap-2 mb-2">
             <span className="text-sm font-semibold text-white">EB</span>
-            <span className="text-[10px] text-zinc-500">BOT</span>
+            <span className="text-[10px] text-zinc-400">BOT</span>
           </div>
           <div className="rounded-r-lg overflow-hidden" style={{ borderLeft: `4px solid ${cfg.embedColor || '#00fbff'}` }}>
             <div className="bg-[#2f3136] p-3 space-y-1.5">
@@ -139,7 +139,7 @@ function PanelPreview({ cfg, guildName }) {
                     </>
                   )}
                   {cfg.mode === 'captcha' && (
-                    <p className="text-[11px] text-zinc-500 italic mt-2">You will solve a short math check after clicking.</p>
+                    <p className="text-[11px] text-zinc-400 italic mt-2">You will solve a short math check after clicking.</p>
                   )}
                 </div>
                 {cfg.showGuildIcon && (
@@ -148,7 +148,7 @@ function PanelPreview({ cfg, guildName }) {
                   </div>
                 )}
               </div>
-              <p className="text-[10px] text-zinc-500 pt-1">{guildName}</p>
+              <p className="text-[10px] text-zinc-400 pt-1">{guildName}</p>
             </div>
           </div>
           <div className={`mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-bold ${styleClass}`}>
@@ -409,7 +409,7 @@ export default function Verification({ guild, guildData, permLevel = 0 }) {
       || (e.userId || '').includes(q));
   }, [log, logQuery]);
 
-  if (!guild) return <div className="p-6 text-zinc-500 text-sm">Select a server first.</div>;
+  if (!guild) return <div className="p-6 text-slate-600 dark:text-zinc-400 text-sm">Select a server first.</div>;
 
   return (
     <div className="page-shell-sm animate-fade-in">
@@ -430,9 +430,9 @@ export default function Verification({ guild, guildData, permLevel = 0 }) {
       </PageHeader>
 
       {!canEdit && (
-        <div className="rounded-xl border border-amber-400/30 bg-amber-400/10 p-3 flex gap-2" role="note">
-          <AlertTriangle size={14} className="text-amber-300 flex-shrink-0 mt-0.5" aria-hidden="true" />
-          <p className="text-xs text-amber-200 leading-relaxed">Read-only access — Admin level or higher is required to change verification.</p>
+        <div className="rounded-xl border border-amber-500/40 dark:border-amber-400/30 bg-amber-500/10 dark:bg-amber-400/10 p-3 flex gap-2" role="note">
+          <AlertTriangle size={14} className="text-amber-700 dark:text-amber-300 flex-shrink-0 mt-0.5" aria-hidden="true" />
+          <p className="text-xs text-amber-900 dark:text-amber-200 leading-relaxed">Read-only access — Admin level or higher is required to change verification.</p>
         </div>
       )}
 
@@ -444,18 +444,18 @@ export default function Verification({ guild, guildData, permLevel = 0 }) {
       </div>
 
       {botCanManage === false && (
-        <div className="rounded-xl border border-red-400/30 bg-red-400/10 p-3 flex gap-2" role="alert">
-          <AlertTriangle size={14} className="text-red-300 flex-shrink-0 mt-0.5" aria-hidden="true" />
-          <p className="text-xs text-red-200 leading-relaxed">
+        <div className="rounded-xl border border-red-500/40 dark:border-red-400/30 bg-red-500/10 dark:bg-red-400/10 p-3 flex gap-2" role="alert">
+          <AlertTriangle size={14} className="text-red-700 dark:text-red-300 flex-shrink-0 mt-0.5" aria-hidden="true" />
+          <p className="text-xs text-red-900 dark:text-red-200 leading-relaxed">
             The bot does not have the <strong>Manage Roles</strong> permission, so Verify clicks cannot assign any role.
           </p>
         </div>
       )}
       {verifiedAboveBot && (
-        <div className="rounded-xl border border-amber-400/30 bg-amber-400/10 p-3 flex gap-3 items-start" role="alert">
-          <AlertTriangle size={14} className="text-amber-300 flex-shrink-0 mt-0.5" aria-hidden="true" />
+        <div className="rounded-xl border border-amber-500/40 dark:border-amber-400/30 bg-amber-500/10 dark:bg-amber-400/10 p-3 flex gap-3 items-start" role="alert">
+          <AlertTriangle size={14} className="text-amber-700 dark:text-amber-300 flex-shrink-0 mt-0.5" aria-hidden="true" />
           <div className="flex-1 min-w-0 space-y-2">
-            <p className="text-xs text-amber-200 leading-relaxed">
+            <p className="text-xs text-amber-900 dark:text-amber-200 leading-relaxed">
               <strong>{verifiedRole.name}</strong> is above the bot&apos;s highest role. Move the bot role above it in Server Settings → Roles, or every Verify click will fail.
             </p>
             <div className="flex flex-wrap items-center gap-2">
@@ -466,16 +466,16 @@ export default function Verification({ guild, guildData, permLevel = 0 }) {
               >
                 {busyId === 'fix-hierarchy' ? 'Fixing…' : 'Try auto-fix'}
               </button>
-              <span className="text-[11px] text-amber-200/70">Tries to move it below the bot; if Discord blocks it, recreates it below the bot instead. Old role can be deleted manually.</span>
+              <span className="text-[11px] text-amber-800/80 dark:text-amber-200/70">Tries to move it below the bot; if Discord blocks it, recreates it below the bot instead. Old role can be deleted manually.</span>
             </div>
           </div>
         </div>
       )}
       {unverifiedAboveBot && (
-        <div className="rounded-xl border border-amber-400/30 bg-amber-400/10 p-3 flex gap-3 items-start" role="alert">
-          <AlertTriangle size={14} className="text-amber-300 flex-shrink-0 mt-0.5" aria-hidden="true" />
+        <div className="rounded-xl border border-amber-500/40 dark:border-amber-400/30 bg-amber-500/10 dark:bg-amber-400/10 p-3 flex gap-3 items-start" role="alert">
+          <AlertTriangle size={14} className="text-amber-700 dark:text-amber-300 flex-shrink-0 mt-0.5" aria-hidden="true" />
           <div className="flex-1 min-w-0 space-y-2">
-            <p className="text-xs text-amber-200 leading-relaxed">
+            <p className="text-xs text-amber-900 dark:text-amber-200 leading-relaxed">
               <strong>{unverifiedRole.name}</strong> (Unverified) is above the bot&apos;s highest role and the gate cannot hide channels from it. Move the bot role above it or every join will miss the Unverified role.
             </p>
             <button
@@ -489,25 +489,25 @@ export default function Verification({ guild, guildData, permLevel = 0 }) {
         </div>
       )}
       {verifiedRoleMissing && (
-        <div className="rounded-xl border border-amber-400/30 bg-amber-400/10 p-3 flex gap-2" role="alert">
-          <AlertTriangle size={14} className="text-amber-300 flex-shrink-0 mt-0.5" aria-hidden="true" />
-          <p className="text-xs text-amber-200 leading-relaxed">
+        <div className="rounded-xl border border-amber-500/40 dark:border-amber-400/30 bg-amber-500/10 dark:bg-amber-400/10 p-3 flex gap-2" role="alert">
+          <AlertTriangle size={14} className="text-amber-700 dark:text-amber-300 flex-shrink-0 mt-0.5" aria-hidden="true" />
+          <p className="text-xs text-amber-900 dark:text-amber-200 leading-relaxed">
             The saved verified role is no longer available (deleted or managed). Pick a new one below and re-post the panel — old Verify buttons will say “not set up” until then.
           </p>
         </div>
       )}
       {cfg.enabled && !cfg.roleId && (
-        <div className="rounded-xl border border-amber-400/30 bg-amber-400/10 p-3 flex gap-2" role="alert">
-          <AlertTriangle size={14} className="text-amber-300 flex-shrink-0 mt-0.5" aria-hidden="true" />
-          <p className="text-xs text-amber-200 leading-relaxed">
+        <div className="rounded-xl border border-amber-500/40 dark:border-amber-400/30 bg-amber-500/10 dark:bg-amber-400/10 p-3 flex gap-2" role="alert">
+          <AlertTriangle size={14} className="text-amber-700 dark:text-amber-300 flex-shrink-0 mt-0.5" aria-hidden="true" />
+          <p className="text-xs text-amber-900 dark:text-amber-200 leading-relaxed">
             Verification is on but no verified role is set. Pick one in Setup → Roles — Verify clicks reply “not set up” until then.
           </p>
         </div>
       )}
       {!cfg.enabled && cfg.roleId && (
-        <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3 flex gap-2">
-          <Info size={14} className="text-zinc-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
-          <p className="text-xs text-zinc-400 leading-relaxed">
+        <div className="rounded-xl border border-slate-200 dark:border-white/10 bg-slate-900/[0.03] dark:bg-white/[0.03] p-3 flex gap-2">
+          <Info size={14} className="text-slate-600 dark:text-zinc-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
+          <p className="text-xs text-slate-600 dark:text-zinc-400 leading-relaxed">
             Verification is disabled, so the Verify button replies that it is disabled. Enable it in Setup → Gate or use Quick → Go live.
           </p>
         </div>
@@ -527,9 +527,9 @@ export default function Verification({ guild, guildData, permLevel = 0 }) {
       {tab === 'quick' && (
         <div className="space-y-4 animate-fade-in">
           <div className="cyber-info">
-            <Info size={14} className="text-cyan-400 flex-shrink-0 mt-0.5" />
-            <p className="text-xs text-zinc-400 leading-relaxed">
-              <strong className="text-zinc-200">Schnellstart:</strong> Kanal wählen → Rollen anlegen → Setup starten.
+            <Info size={14} className="text-cyan-600 dark:text-cyan-400 flex-shrink-0 mt-0.5" />
+            <p className="text-xs text-slate-600 dark:text-zinc-400 leading-relaxed">
+              <strong className="text-slate-800 dark:text-zinc-200">Schnellstart:</strong> Kanal wählen → Rollen anlegen → Setup starten.
               Unverified sieht nur den Verify-Kanal, Verified schaltet den Rest frei. Rolle muss unter der Bot-Rolle liegen.
             </p>
           </div>
@@ -573,7 +573,7 @@ export default function Verification({ guild, guildData, permLevel = 0 }) {
             <button disabled={busyId.startsWith('role')} onClick={() => createRole('both')} className="cyber-button-solid w-full text-xs">
               {busyId === 'role-both' ? 'Creating…' : 'Create both roles'}
             </button>
-            <p className="text-[11px] text-zinc-600">
+            <p className="text-[11px] text-slate-500 dark:text-zinc-600">
               Verified: {cfg.roleId ? roles.find((r) => r.id === cfg.roleId)?.name || cfg.roleId : '—'}
               {' · '}Unverified: {cfg.unverifiedRoleId ? roles.find((r) => r.id === cfg.unverifiedRoleId)?.name || cfg.unverifiedRoleId : '—'}
               {' · '}Remember to Save before Go live if you picked existing roles.
@@ -589,10 +589,10 @@ export default function Verification({ guild, guildData, permLevel = 0 }) {
                 <button
                   key={m.id}
                   onClick={() => set({ mode: m.id })}
-                  className={`text-left p-3 rounded-xl border ${cfg.mode === m.id ? 'border-cyan-400/40 bg-cyan-400/10' : 'border-white/10'}`}
+                  className={`text-left p-3 rounded-xl border ${cfg.mode === m.id ? 'border-cyan-500/40 dark:border-cyan-400/40 bg-cyan-500/10 dark:bg-cyan-400/10' : 'border-slate-200 dark:border-white/10 hover:border-slate-300 dark:hover:border-white/20'}`}
                 >
-                  <p className="text-xs font-semibold text-white">{m.title}</p>
-                  <p className="text-[11px] text-zinc-500">{m.text}</p>
+                  <p className="text-xs font-semibold text-slate-900 dark:text-white">{m.title}</p>
+                  <p className="text-[11px] text-slate-500 dark:text-zinc-500">{m.text}</p>
                 </button>
               ))}
             </div>
@@ -607,7 +607,7 @@ export default function Verification({ guild, guildData, permLevel = 0 }) {
                 Enable + lock unverified
               </button>
             </div>
-            <p className="text-[11px] text-zinc-600">
+            <p className="text-[11px] text-slate-600 dark:text-zinc-400">
               Lock hides every other channel from the Unverified role. Unlock anytime below.
             </p>
             <div className="flex gap-2">
@@ -625,8 +625,8 @@ export default function Verification({ guild, guildData, permLevel = 0 }) {
       {tab === 'setup' && (
         <div className="space-y-4 animate-fade-in">
           <div className="cyber-info">
-            <Info size={14} className="text-cyan-400 flex-shrink-0 mt-0.5" />
-            <p className="text-xs text-zinc-400 leading-relaxed">
+            <Info size={14} className="text-cyan-600 dark:text-cyan-400 flex-shrink-0 mt-0.5" />
+            <p className="text-xs text-slate-600 dark:text-zinc-400 leading-relaxed">
               Give newcomers an <strong>Unverified</strong> role that cannot see the server, then grant the <strong>Verified</strong> role when they click the panel.
               Keep the unverified role below the bot’s highest role. Welcome auto-role should not skip this gate.
             </p>
@@ -651,12 +651,12 @@ export default function Verification({ guild, guildData, permLevel = 0 }) {
                     onClick={() => set({ mode: m.id })}
                     className={`text-left p-3 rounded-xl border transition-all ${
                       cfg.mode === m.id
-                        ? 'border-cyan-400/40 bg-cyan-400/10'
-                        : 'border-white/10 bg-white/[0.02] hover:border-white/20'
+                        ? 'border-cyan-500/40 dark:border-cyan-400/40 bg-cyan-500/10 dark:bg-cyan-400/10'
+                        : 'border-slate-200 dark:border-white/10 bg-slate-900/[0.02] dark:bg-white/[0.02] hover:border-slate-300 dark:hover:border-white/20'
                     }`}
                   >
-                    <p className="text-xs font-semibold text-white">{m.title}</p>
-                    <p className="text-[11px] text-zinc-500 mt-0.5">{m.text}</p>
+                    <p className="text-xs font-semibold text-slate-900 dark:text-white">{m.title}</p>
+                    <p className="text-[11px] text-slate-500 dark:text-zinc-500 mt-0.5">{m.text}</p>
                   </button>
                 ))}
               </div>
@@ -675,7 +675,7 @@ export default function Verification({ guild, guildData, permLevel = 0 }) {
                     </option>
                   ))}
                 </select>
-                <p className="text-[11px] text-zinc-600 mt-1">Granted when the member passes</p>
+                <p className="text-[11px] text-slate-600 dark:text-zinc-400 mt-1">Granted when the member passes</p>
               </div>
               <div>
                 <label className="cyber-label mb-1.5">Unverified / join role</label>
@@ -683,7 +683,7 @@ export default function Verification({ guild, guildData, permLevel = 0 }) {
                   <option value="">— None —</option>
                   {roles.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
                 </select>
-                <p className="text-[11px] text-zinc-600 mt-1">Assigned on join, removed after verify</p>
+                <p className="text-[11px] text-slate-600 dark:text-zinc-400 mt-1">Assigned on join, removed after verify</p>
               </div>
             </div>
             <CyanToggle
@@ -710,7 +710,7 @@ export default function Verification({ guild, guildData, permLevel = 0 }) {
                   onChange={(bypassRoleIds) => set({ bypassRoleIds })}
                   exclude={[cfg.unverifiedRoleId].filter(Boolean)}
                 />
-                <p className="text-[11px] text-zinc-600 mt-1">Staff / bots with these roles skip the gate</p>
+                <p className="text-[11px] text-slate-600 dark:text-zinc-400 mt-1">Staff / bots with these roles skip the gate</p>
               </div>
             </div>
           </Section>
@@ -766,7 +766,7 @@ export default function Verification({ guild, guildData, permLevel = 0 }) {
                   onChange={(e) => set({ minAccountAgeDays: parseInt(e.target.value, 10) || 0 })}
                   className="cyber-input"
                 />
-                <p className="text-[11px] text-zinc-600 mt-1">0 = off</p>
+                <p className="text-[11px] text-slate-600 dark:text-zinc-400 mt-1">0 = off</p>
               </div>
               <div>
                 <label className="cyber-label mb-1.5">Auto-kick unverified after (minutes)</label>
@@ -776,7 +776,7 @@ export default function Verification({ guild, guildData, permLevel = 0 }) {
                   onChange={(e) => set({ kickUnverifiedMinutes: parseInt(e.target.value, 10) || 0 })}
                   className="cyber-input"
                 />
-                <p className="text-[11px] text-zinc-600 mt-1">0 = never. Scheduler checks every minute.</p>
+                <p className="text-[11px] text-slate-600 dark:text-zinc-400 mt-1">0 = never. Scheduler checks every minute.</p>
               </div>
             </div>
             <CyanToggle
@@ -823,7 +823,7 @@ export default function Verification({ guild, guildData, permLevel = 0 }) {
                 <input value={cfg.failMessage} onChange={(e) => set({ failMessage: e.target.value })} className="cyber-input" />
               </div>
             </div>
-            <p className="text-[11px] text-zinc-600">Variables: {'{user}'} {'{userName}'} {'{guild}'} {'{count}'}</p>
+            <p className="text-[11px] text-slate-600 dark:text-zinc-400">Variables: {'{user}'} {'{userName}'} {'{guild}'} {'{count}'}</p>
           </Section>
 
           <button onClick={save} disabled={saving} className="cyber-button-solid flex items-center gap-2">
@@ -915,7 +915,7 @@ export default function Verification({ guild, guildData, permLevel = 0 }) {
         <div className="space-y-4 animate-fade-in">
           <Section title="Find a member" icon={Search}>
             <div className="relative">
-              <Search size={13} className="absolute start-3 top-1/2 -translate-y-1/2 text-zinc-500" aria-hidden="true" />
+              <Search size={13} className="absolute start-3 top-1/2 -translate-y-1/2 text-slate-500 dark:text-zinc-400" aria-hidden="true" />
               <input
                 value={memberQ}
                 onChange={(e) => setMemberQ(e.target.value)}
@@ -923,18 +923,18 @@ export default function Verification({ guild, guildData, permLevel = 0 }) {
                 aria-label="Search members to verify or unverify"
                 className="cyber-input ps-9 text-xs"
               />
-              {searching && <Loader size={13} className="absolute end-3 top-1/2 -translate-y-1/2 animate-spin text-cyan-300" aria-hidden="true" />}
+              {searching && <Loader size={13} className="absolute end-3 top-1/2 -translate-y-1/2 animate-spin text-cyan-600 dark:text-cyan-300" aria-hidden="true" />}
             </div>
             {found.length > 0 && (
               <div className="space-y-1.5">
                 {found.slice(0, 8).map((m) => (
-                  <div key={m.id} className="flex items-center gap-3 p-2.5 rounded-xl bg-white/[0.03] border border-white/[0.06]">
+                  <div key={m.id} className="flex items-center gap-3 p-2.5 rounded-xl bg-slate-900/[0.03] dark:bg-white/[0.03] border border-slate-200 dark:border-white/[0.06]">
                     {m.avatar
                       ? <img src={m.avatar} alt="" className="w-8 h-8 rounded-full object-cover" />
-                      : <div className="w-8 h-8 rounded-full bg-cyan-500/15 text-cyan-300 text-xs font-bold flex items-center justify-center">{(m.username || '?')[0]}</div>}
+                      : <div className="w-8 h-8 rounded-full bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 text-xs font-bold flex items-center justify-center">{(m.username || '?')[0]}</div>}
                     <div className="flex-1 min-w-0">
-                      <p className="text-xs font-semibold text-white truncate">{m.displayName || m.username}</p>
-                      <p className="text-[10px] text-zinc-600">@{m.username}</p>
+                      <p className="text-xs font-semibold text-slate-900 dark:text-white truncate">{m.displayName || m.username}</p>
+                      <p className="text-[10px] text-slate-500 dark:text-zinc-600">@{m.username}</p>
                     </div>
                     <button disabled={busyId.startsWith(m.id)} onClick={() => act(m.id, 'verify')} className="cyber-button-solid text-[11px] px-2 py-1">Verify</button>
                     <button disabled={busyId.startsWith(m.id)} onClick={() => act(m.id, 'unverify')} className="cyber-button text-[11px] px-2 py-1">Unverify</button>
@@ -967,7 +967,7 @@ export default function Verification({ guild, guildData, permLevel = 0 }) {
             }
           >
             <div className="relative">
-              <Search size={13} className="absolute start-3 top-1/2 -translate-y-1/2 text-zinc-500" aria-hidden="true" />
+              <Search size={13} className="absolute start-3 top-1/2 -translate-y-1/2 text-slate-500 dark:text-zinc-400" aria-hidden="true" />
               <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Filter pending…" aria-label="Filter pending members" className="cyber-input ps-9 text-xs" />
             </div>
             {filteredPending.length === 0 ? (
@@ -977,15 +977,15 @@ export default function Verification({ guild, guildData, permLevel = 0 }) {
                 {filteredPending.map((p) => {
                   const left = countdown(p.kickAt);
                   return (
-                    <div key={p.userId} className="flex items-center gap-3 p-2.5 rounded-xl bg-white/[0.03] border border-white/[0.06]">
+                    <div key={p.userId} className="flex items-center gap-3 p-2.5 rounded-xl bg-slate-900/[0.03] dark:bg-white/[0.03] border border-slate-200 dark:border-white/[0.06]">
                       {p.avatar
                         ? <img src={p.avatar} alt="" className="w-8 h-8 rounded-full object-cover" />
-                        : <div className="w-8 h-8 rounded-full bg-violet-500/15 text-violet-300 text-xs font-bold flex items-center justify-center">{(p.username || '?')[0]}</div>}
+                        : <div className="w-8 h-8 rounded-full bg-violet-500/15 text-violet-700 dark:text-violet-300 text-xs font-bold flex items-center justify-center">{(p.username || '?')[0]}</div>}
                       <div className="flex-1 min-w-0">
-                        <p className="text-xs font-semibold text-white truncate">{p.displayName || p.username}</p>
-                        <p className="text-[10px] text-zinc-500 tabular-nums" title={p.joinedAt ? new Date(p.joinedAt).toLocaleString() : undefined}>
+                        <p className="text-xs font-semibold text-slate-900 dark:text-white truncate">{p.displayName || p.username}</p>
+                        <p className="text-[10px] text-slate-500 dark:text-zinc-500 tabular-nums" title={p.joinedAt ? new Date(p.joinedAt).toLocaleString() : undefined}>
                           joined {timeAgo(p.joinedAt, t)}
-                          {left && <span className={left === 'overdue' ? ' text-red-300' : ' text-amber-200'}> · kick {left}</span>}
+                          {left && <span className={left === 'overdue' ? ' text-red-600 dark:text-red-300' : ' text-amber-700 dark:text-amber-200'}> · kick {left}</span>}
                         </p>
                       </div>
                       <button
@@ -1016,7 +1016,7 @@ export default function Verification({ guild, guildData, permLevel = 0 }) {
             }
           >
             <div className="relative">
-              <Search size={13} className="absolute start-3 top-1/2 -translate-y-1/2 text-zinc-500" aria-hidden="true" />
+              <Search size={13} className="absolute start-3 top-1/2 -translate-y-1/2 text-slate-500 dark:text-zinc-400" aria-hidden="true" />
               <input value={logQuery} onChange={(e) => setLogQuery(e.target.value)} placeholder="Search user, method, staff…" aria-label="Search verification log" className="cyber-input ps-9 text-xs" />
             </div>
             {filteredLog.length === 0 ? (
@@ -1024,19 +1024,19 @@ export default function Verification({ guild, guildData, permLevel = 0 }) {
             ) : (
               <div className="space-y-1.5">
                 {filteredLog.map((e, i) => (
-                  <div key={`${e.userId}-${e.at}-${i}`} className="flex items-center gap-3 p-2.5 rounded-xl bg-white/[0.03] border border-white/[0.06]">
+                  <div key={`${e.userId}-${e.at}-${i}`} className="flex items-center gap-3 p-2.5 rounded-xl bg-slate-900/[0.03] dark:bg-white/[0.03] border border-slate-200 dark:border-white/[0.06]">
                     {e.avatar
                       ? <img src={e.avatar} alt="" className="w-8 h-8 rounded-full object-cover" />
-                      : <div className="w-8 h-8 rounded-full bg-cyan-500/15 text-cyan-300 text-xs font-bold flex items-center justify-center">{(e.username || '?')[0]}</div>}
+                      : <div className="w-8 h-8 rounded-full bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 text-xs font-bold flex items-center justify-center">{(e.username || '?')[0]}</div>}
                     <div className="flex-1 min-w-0">
-                      <p className="text-xs font-semibold text-white truncate">{e.displayName || e.username}</p>
-                      <p className="text-[10px] text-zinc-500 tabular-nums" title={e.at ? new Date(e.at).toLocaleString() : undefined}>{e.by || 'self'} · {timeAgo(e.at, t)}</p>
+                      <p className="text-xs font-semibold text-slate-900 dark:text-white truncate">{e.displayName || e.username}</p>
+                      <p className="text-[10px] text-slate-500 dark:text-zinc-500 tabular-nums" title={e.at ? new Date(e.at).toLocaleString() : undefined}>{e.by || 'self'} · {timeAgo(e.at, t)}</p>
                     </div>
-                    <span className="text-[10px] px-2 py-0.5 rounded-full border border-cyan-500/25 text-cyan-300 capitalize">{e.method || 'button'}</span>
+                    <span className="text-[10px] px-2 py-0.5 rounded-full border border-cyan-500/25 text-cyan-700 dark:text-cyan-300 capitalize">{e.method || 'button'}</span>
                     <button
                       disabled={busyId.startsWith(e.userId)}
                       onClick={() => act(e.userId, 'unverify')}
-                      className="text-zinc-600 hover:text-red-400"
+                      className="text-slate-500 dark:text-zinc-600 hover:text-red-600 dark:hover:text-red-400"
                       title="Revoke"
                     >
                       <UserX size={14} />

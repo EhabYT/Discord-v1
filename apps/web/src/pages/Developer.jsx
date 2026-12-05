@@ -29,9 +29,9 @@ function bytes(n) {
 function Pill({ ok, label }) {
   return (
     <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border text-[11px] ${
-      ok ? 'border-emerald-500/25 text-emerald-300 bg-emerald-500/10' : 'border-red-500/25 text-red-300 bg-red-500/10'
+      ok ? 'border-emerald-500/30 dark:border-emerald-500/25 text-emerald-700 dark:text-emerald-300 bg-emerald-500/10' : 'border-red-500/30 dark:border-red-500/25 text-red-700 dark:text-red-300 bg-red-500/10'
     }`}>
-      <span className={`w-1.5 h-1.5 rounded-full ${ok ? 'bg-emerald-400' : 'bg-red-400'}`} />
+      <span className={`w-1.5 h-1.5 rounded-full ${ok ? 'bg-emerald-500 dark:bg-emerald-400' : 'bg-red-500 dark:bg-red-400'}`} />
       {label}
     </span>
   );
@@ -189,7 +189,7 @@ export default function Developer({ initialTab = 'overview' }) {
   };
 
   if (!who) {
-    return <div className="page-shell-sm text-zinc-500 text-sm">Checking developer access…</div>;
+    return <div className="page-shell-sm text-slate-600 dark:text-zinc-400 text-sm">Checking developer access…</div>;
   }
 
   if (!who.unlocked) {
@@ -197,7 +197,7 @@ export default function Developer({ initialTab = 'overview' }) {
       return (
         <div className="page-shell-sm animate-fade-in">
           <PageHeader icon={Lock} accentColor="red" title="Developer access denied" subtitle="This account has no system role." badge="forbidden" badgeColor="red" />
-          <div className="cyber-card p-6 text-sm text-zinc-400">
+          <div className="cyber-card p-6 text-sm text-slate-600 dark:text-zinc-400">
             Developer tools require OWNER_ID, DEVELOPER_IDS or SUPPORT_IDS authorization on the backend.
           </div>
         </div>
@@ -214,8 +214,8 @@ export default function Developer({ initialTab = 'overview' }) {
           badgeColor="red"
         />
         <form onSubmit={unlock} className="glass-panel gradient-border max-w-md p-6 space-y-4 relative overflow-hidden">
-          <span className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-fuchsia-300/50 to-transparent pointer-events-none" aria-hidden="true" />
-          <p className="text-xs text-zinc-400 leading-relaxed">
+          <span className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-fuchsia-400/50 dark:via-fuchsia-300/50 to-transparent pointer-events-none" aria-hidden="true" />
+          <p className="text-xs text-slate-600 dark:text-zinc-400 leading-relaxed">
             This internal panel provides system logs, processes, database diagnostics and command metadata.
             Secret values are never returned by the backend.
           </p>
@@ -234,7 +234,7 @@ export default function Developer({ initialTab = 'overview' }) {
             {busy === 'unlock' ? '…' : 'Unlock'}
           </button>
           {who.loggedIn && (
-            <p className="text-[11px] text-zinc-600">Signed-in owners are authorized automatically; listed developers require the second factor.</p>
+            <p className="text-[11px] text-slate-500 dark:text-zinc-500">Signed-in owners are authorized automatically; listed developers require the second factor.</p>
           )}
         </form>
       </div>
@@ -267,11 +267,11 @@ export default function Developer({ initialTab = 'overview' }) {
         badge={who.role || 'unlocked'}
         badgeColor="purple"
       >
-        <button onClick={refresh} className="cyber-button text-xs inline-flex items-center gap-1.5">
+        <button type="button" onClick={refresh} className="cyber-button text-xs inline-flex items-center gap-1.5">
           <RefreshCw size={12} className={busy === 'load' ? 'animate-spin' : ''} /> Refresh
         </button>
         {who.baseRole === 'DEVELOPER' && (
-          <button onClick={lock} className="cyber-button text-xs inline-flex items-center gap-1.5">
+          <button type="button" onClick={lock} className="cyber-button text-xs inline-flex items-center gap-1.5">
             <Lock size={12} /> Lock
           </button>
         )}
@@ -281,6 +281,7 @@ export default function Developer({ initialTab = 'overview' }) {
         {availableTabs.map(([id, label]) => (
           <button
             key={id}
+            type="button"
             role="tab"
             aria-selected={tab === id}
             onClick={() => setTab(id)}
@@ -296,35 +297,35 @@ export default function Developer({ initialTab = 'overview' }) {
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <div className="glass-panel p-4">
               <p className="eb-field-label !mb-1">Bot</p>
-              <p className="text-lg font-bold text-white mt-1 truncate tracking-tight">{ov.bot?.tag || '—'}</p>
+              <p className="text-lg font-bold text-slate-900 dark:text-white mt-1 truncate tracking-tight">{ov.bot?.tag || '—'}</p>
               <Pill ok={!!ov.bot?.online} label={ov.bot?.online ? `${ov.bot.ping}ms · ${ov.bot.guilds} guilds` : 'offline'} />
             </div>
             <div className="glass-panel p-4">
               <p className="eb-field-label !mb-1">Public URL</p>
-              <p className="text-xs text-cyan-200 break-all mt-1 font-mono">{ov.publicUrl || '—'}</p>
+              <p className="text-xs text-cyan-700 dark:text-cyan-200 break-all mt-1 font-mono">{ov.publicUrl || '—'}</p>
             </div>
             <div className="glass-panel p-4">
               <p className="eb-field-label !mb-1">Heap</p>
-              <p className="text-lg font-bold text-white mt-1 tabular-nums tracking-tight">{bytes(ov.memory?.heapUsed)}</p>
-              <p className="text-[11px] text-zinc-400 tabular-nums">{bytes(ov.memory?.rss)} rss · {ov.node}</p>
+              <p className="text-lg font-bold text-slate-900 dark:text-white mt-1 tabular-nums tracking-tight">{bytes(ov.memory?.heapUsed)}</p>
+              <p className="text-[11px] text-slate-500 dark:text-zinc-400 tabular-nums">{bytes(ov.memory?.rss)} rss · {ov.node}</p>
             </div>
             <div className="glass-panel p-4">
               <p className="eb-field-label !mb-1">Commands</p>
-              <p className="text-lg font-bold text-white mt-1 tabular-nums tracking-tight">{ov.bot?.commands ?? '—'}</p>
-              <p className="text-[11px] text-zinc-400">slash loaded</p>
+              <p className="text-lg font-bold text-slate-900 dark:text-white mt-1 tabular-nums tracking-tight">{ov.bot?.commands ?? '—'}</p>
+              <p className="text-[11px] text-slate-500 dark:text-zinc-400">slash loaded</p>
             </div>
           </div>
 
           <div className="cyber-card p-4 space-y-2">
-            <p className="text-xs font-semibold text-white flex items-center gap-1.5"><Cpu size={13} aria-hidden="true" /> Processes</p>
+            <p className="text-xs font-semibold text-slate-900 dark:text-white flex items-center gap-1.5"><Cpu size={13} aria-hidden="true" /> Processes</p>
             <div className="grid sm:grid-cols-3 gap-2">
               {p.map((x) => (
-                <div key={x.id} className="px-3 py-2 rounded-lg bg-white/[0.03] border border-white/[0.06]">
+                <div key={x.id} className="px-3 py-2 rounded-lg bg-slate-900/[0.03] dark:bg-white/[0.03] border border-slate-200 dark:border-white/[0.06]">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs text-zinc-300">{x.id}</span>
+                    <span className="text-xs text-slate-700 dark:text-zinc-300">{x.id}</span>
                     <Pill ok={x.running} label={x.running ? `pid ${x.pid}` : 'down'} />
                   </div>
-                  {x.running && <p className="text-[10px] text-zinc-500 mt-1 tabular-nums">{x.etime} · {bytes((x.rssKb || 0) * 1024)}</p>}
+                  {x.running && <p className="text-[10px] text-slate-500 dark:text-zinc-500 mt-1 tabular-nums">{x.etime} · {bytes((x.rssKb || 0) * 1024)}</p>}
                 </div>
               ))}
             </div>
@@ -332,14 +333,14 @@ export default function Developer({ initialTab = 'overview' }) {
 
           {systemLevel >= ROLE_LEVEL.SUPER_ADMIN && (
           <div className="cyber-card p-4 space-y-3">
-            <p className="text-xs font-semibold text-white flex items-center gap-1.5"><Shield size={13} aria-hidden="true" /> Feature flags & deployment</p>
-            <label className="flex items-center justify-between text-xs text-zinc-300">
+            <p className="text-xs font-semibold text-slate-900 dark:text-white flex items-center gap-1.5"><Shield size={13} aria-hidden="true" /> Feature flags & deployment</p>
+            <label className="flex items-center justify-between text-xs text-slate-700 dark:text-zinc-300">
               Maintenance
-              <input type="checkbox" className="accent-fuchsia-400" checked={!!ov.flags?.maintenance} onChange={(e) => setFlag('maintenance', e.target.checked)} />
+              <input type="checkbox" className="accent-fuchsia-500 dark:accent-fuchsia-400" checked={!!ov.flags?.maintenance} onChange={(e) => setFlag('maintenance', e.target.checked)} />
             </label>
-            <label className="flex items-center justify-between text-xs text-zinc-300">
+            <label className="flex items-center justify-between text-xs text-slate-700 dark:text-zinc-300">
               Verbose analytics
-              <input type="checkbox" className="accent-fuchsia-400" checked={!!ov.flags?.verbose} onChange={(e) => setFlag('verbose', e.target.checked)} />
+              <input type="checkbox" className="accent-fuchsia-500 dark:accent-fuchsia-400" checked={!!ov.flags?.verbose} onChange={(e) => setFlag('verbose', e.target.checked)} />
             </label>
             <div className="grid sm:grid-cols-[1fr_auto] gap-2">
               <input
@@ -369,8 +370,8 @@ export default function Developer({ initialTab = 'overview' }) {
           )}
           {!!ov.deadHosts?.length && (
             <div className="cyber-card p-4">
-              <p className="text-xs font-semibold text-white mb-2 flex items-center gap-1.5"><Radio size={13} aria-hidden="true" /> Dead hosts ({ov.deadHosts.length})</p>
-              <div className="max-h-36 overflow-auto font-mono text-[10px] text-zinc-500 space-y-0.5">
+              <p className="text-xs font-semibold text-slate-900 dark:text-white mb-2 flex items-center gap-1.5"><Radio size={13} aria-hidden="true" /> Dead hosts ({ov.deadHosts.length})</p>
+              <div className="max-h-36 overflow-auto font-mono text-[10px] text-slate-500 dark:text-zinc-500 space-y-0.5">
                 {ov.deadHosts.map((h) => <div key={h}>{h}</div>)}
               </div>
             </div>
@@ -381,15 +382,15 @@ export default function Developer({ initialTab = 'overview' }) {
       {tab === 'system-status' && (
         <div className="space-y-3">
           {!sysStatus ? (
-            <div className="cyber-card p-8 text-center text-sm text-zinc-500">Loading system status…</div>
+            <div className="cyber-card p-8 text-center text-sm text-slate-500 dark:text-zinc-500">Loading system status…</div>
           ) : (
             <>
               <div className="cyber-card-accent p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                   <p className="cyber-label">EB Dashboard V2 · API {sysStatus.apiVersion || 'v2'}</p>
-                  <h3 className="text-lg font-bold text-white mt-1">Release {sysStatus.release || '2.0.0'}</h3>
+                  <h3 className="text-lg font-bold text-slate-900 dark:text-white mt-1">Release {sysStatus.release || '2.0.0'}</h3>
                   {sysStatus.botBootstrap?.state && sysStatus.botBootstrap.state !== 'ready' && (
-                    <p className="text-[11px] text-zinc-500 mt-1">
+                    <p className="text-[11px] text-slate-500 dark:text-zinc-500 mt-1">
                       Bot recovery: {sysStatus.botBootstrap.state}
                       {sysStatus.botBootstrap.lastError ? ` · ${sysStatus.botBootstrap.lastError}` : ''}
                     </p>
@@ -399,14 +400,14 @@ export default function Developer({ initialTab = 'overview' }) {
               </div>
               <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2">
                 {Object.entries(sysStatus.checks || {}).map(([key, ok]) => (
-                  <div key={key} className="px-3 py-2 rounded-lg bg-white/[0.03] border border-white/[0.06] flex items-center justify-between gap-2">
-                    <span className="font-mono text-[11px] text-zinc-300">{key}</span>
+                  <div key={key} className="px-3 py-2 rounded-lg bg-slate-900/[0.03] dark:bg-white/[0.03] border border-slate-200 dark:border-white/[0.06] flex items-center justify-between gap-2">
+                    <span className="font-mono text-[11px] text-slate-700 dark:text-zinc-300">{key}</span>
                     <Pill ok={!!ok} label={ok ? 'ok' : 'not ready'} />
                   </div>
                 ))}
               </div>
               {sysStatus.databaseError && (
-                <div className="cyber-card p-4 text-xs text-amber-200/80 break-words">
+                <div className="cyber-card p-4 text-xs text-amber-700 dark:text-amber-200/80 break-words">
                   Database: {sysStatus.databaseError}
                 </div>
               )}
@@ -424,24 +425,24 @@ export default function Developer({ initialTab = 'overview' }) {
       {tab === 'flags' && (
         <div className="cyber-card p-4 space-y-3">
           {!flags ? (
-            <p className="text-sm text-zinc-500">Loading feature flags…</p>
+            <p className="text-sm text-slate-500 dark:text-zinc-500">Loading feature flags…</p>
           ) : (
             <>
-              <label className="flex items-center justify-between text-xs text-zinc-300">
+              <label className="flex items-center justify-between text-xs text-slate-700 dark:text-zinc-300">
                 Maintenance
                 <input
                   type="checkbox"
-                  className="accent-fuchsia-400"
+                  className="accent-fuchsia-500 dark:accent-fuchsia-400"
                   disabled={systemLevel < ROLE_LEVEL.SUPER_ADMIN}
                   checked={!!flags.maintenance}
                   onChange={(e) => setFlag('maintenance', e.target.checked)}
                 />
               </label>
-              <label className="flex items-center justify-between text-xs text-zinc-300">
+              <label className="flex items-center justify-between text-xs text-slate-700 dark:text-zinc-300">
                 Verbose analytics
                 <input
                   type="checkbox"
-                  className="accent-fuchsia-400"
+                  className="accent-fuchsia-500 dark:accent-fuchsia-400"
                   disabled={systemLevel < ROLE_LEVEL.SUPER_ADMIN}
                   checked={!!flags.verbose}
                   onChange={(e) => setFlag('verbose', e.target.checked)}
@@ -470,7 +471,7 @@ export default function Developer({ initialTab = 'overview' }) {
                   </button>
                 </>
               ) : (
-                <p className="text-[11px] text-zinc-500">Flag writes require SUPER_ADMIN — this view is read-only for your role.</p>
+                <p className="text-[11px] text-slate-500 dark:text-zinc-500">Flag writes require SUPER_ADMIN — this view is read-only for your role.</p>
               )}
             </>
           )}
@@ -486,31 +487,31 @@ export default function Developer({ initialTab = 'overview' }) {
                 onClick={() => setLogFile(f.id)}
                 aria-pressed={logFile === f.id}
                 className={`text-[11px] font-medium px-3 py-2 min-h-[32px] rounded-lg border transition-all ${
-                  logFile === f.id ? 'border-cyan-300/40 text-cyan-200 bg-cyan-400/10' : 'border-white/10 text-zinc-400 hover:text-zinc-200 hover:border-white/20'
+                  logFile === f.id ? 'border-cyan-500/40 dark:border-cyan-300/40 text-cyan-700 dark:text-cyan-200 bg-cyan-500/10 dark:bg-cyan-400/10' : 'border-slate-200 dark:border-white/10 text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200 hover:border-slate-300 dark:hover:border-white/20'
                 }`}
               >
-                <FileText size={10} className="inline mr-1" aria-hidden="true" />{f.label}
+                <FileText size={10} className="inline me-1" aria-hidden="true" />{f.label}
               </button>
             ))}
           </div>
-          <pre aria-label={`Backend log: ${logFile}`} className="max-h-[28rem] overflow-auto text-[10px] leading-relaxed text-zinc-400 bg-black/30 rounded-lg p-3 whitespace-pre-wrap break-all tabular-nums">{log || '—'}</pre>
+          <pre aria-label={`Backend log: ${logFile}`} className="max-h-[28rem] overflow-auto text-[10px] leading-relaxed text-slate-700 dark:text-zinc-400 bg-slate-900/[0.04] dark:bg-black/30 border border-slate-200/80 dark:border-transparent rounded-lg p-3 whitespace-pre-wrap break-all tabular-nums">{log || '—'}</pre>
         </div>
       )}
 
       {tab === 'env' && (
         <div className="cyber-card overflow-hidden">
           <div className="overflow-x-auto">
-          <table className="w-full min-w-[420px] text-left text-xs">
-            <thead className="text-[10px] uppercase tracking-wider text-zinc-500">
-              <tr><th className="px-3 py-2">Key</th><th>Value</th></tr>
+          <table className="w-full min-w-[420px] text-start text-xs">
+            <thead className="text-[10px] uppercase tracking-wider text-slate-500 dark:text-zinc-500">
+              <tr><th className="px-3 py-2">Key</th><th className="px-3 py-2">Value</th></tr>
             </thead>
             <tbody>
               {env.map((v) => (
-                <tr key={v.key} className="border-t border-white/[0.05]">
-                  <td className="px-3 py-2 font-mono text-cyan-300/90 break-all">{v.key}</td>
-                  <td className="px-3 py-2 font-mono text-zinc-400 break-all">
+                <tr key={v.key} className="border-t border-slate-200 dark:border-white/[0.05]">
+                  <td className="px-3 py-2 font-mono text-cyan-700 dark:text-cyan-300/90 break-all">{v.key}</td>
+                  <td className="px-3 py-2 font-mono text-slate-600 dark:text-zinc-400 break-all">
                     {v.secret
-                      ? <span className="text-amber-300">{v.set ? 'Configured' : 'Not configured'}</span>
+                      ? <span className="text-amber-700 dark:text-amber-300">{v.set ? 'Configured' : 'Not configured'}</span>
                       : (v.set ? v.preview : '—')}
                   </td>
                 </tr>
@@ -523,14 +524,14 @@ export default function Developer({ initialTab = 'overview' }) {
 
       {tab === 'commands' && cmds && (
         <div className="cyber-card p-4 space-y-2">
-          <p className="text-xs text-zinc-400">{cmds.total} loaded {cmds.overLimit ? '· OVER 100' : ''}</p>
+          <p className="text-xs text-slate-600 dark:text-zinc-400">{cmds.total} loaded {cmds.overLimit ? '· OVER 100' : ''}</p>
           <div className="max-h-[28rem] overflow-auto space-y-1">
             {cmds.commands.map((c) => (
-              <div key={c.name} className="flex items-baseline gap-2 px-2 py-1 rounded bg-white/[0.02]">
-                <span className="font-mono text-[11px] text-cyan-300">/{c.name}</span>
-                <span className="text-[10px] text-zinc-500 truncate flex-1">{c.description}</span>
-                <span className="text-[10px] text-zinc-500 tabular-nums">{c.size}b</span>
-                {c.subs?.length ? <span className="text-[10px] text-fuchsia-300/80">{c.subs.length} subs</span> : null}
+              <div key={c.name} className="flex items-baseline gap-2 px-2 py-1 rounded bg-slate-900/[0.03] dark:bg-white/[0.02]">
+                <span className="font-mono text-[11px] text-cyan-700 dark:text-cyan-300">/{c.name}</span>
+                <span className="text-[10px] text-slate-500 dark:text-zinc-500 truncate flex-1">{c.description}</span>
+                <span className="text-[10px] text-slate-500 dark:text-zinc-500 tabular-nums">{c.size}b</span>
+                {c.subs?.length ? <span className="text-[10px] text-fuchsia-700 dark:text-fuchsia-300/80">{c.subs.length} subs</span> : null}
               </div>
             ))}
           </div>
@@ -541,26 +542,26 @@ export default function Developer({ initialTab = 'overview' }) {
         <div className="space-y-3">
           <div className="cyber-card p-5">
             <p className="cyber-label">Schema V{botConfig.schemaVersion}</p>
-            <h3 className="text-lg font-bold text-white mt-1">{botConfig.identity?.product}</h3>
-            <p className="text-xs text-zinc-500 mt-1">{botConfig.identity?.name} · {botConfig.identity?.version} · {botConfig.identity?.defaultActivity}</p>
+            <h3 className="text-lg font-bold text-slate-900 dark:text-white mt-1">{botConfig.identity?.product}</h3>
+            <p className="text-xs text-slate-500 dark:text-zinc-500 mt-1">{botConfig.identity?.name} · {botConfig.identity?.version} · {botConfig.identity?.defaultActivity}</p>
           </div>
           <div className="grid sm:grid-cols-2 gap-3">
             <div className="cyber-card p-4">
-              <p className="text-xs font-semibold text-white mb-3">Embed palette</p>
+              <p className="text-xs font-semibold text-slate-900 dark:text-white mb-3">Embed palette</p>
               <div className="grid grid-cols-2 gap-2">
                 {Object.entries(botConfig.colors || {}).map(([name, color]) => (
-                  <div key={name} className="flex items-center gap-2 text-[11px] text-zinc-400">
-                    <span className="w-5 h-5 rounded-md border border-white/10" style={{ backgroundColor: color }} />
-                    <span>{name}</span><span className="font-mono text-zinc-600">{color}</span>
+                  <div key={name} className="flex items-center gap-2 text-[11px] text-slate-600 dark:text-zinc-400">
+                    <span className="w-5 h-5 rounded-md border border-slate-300 dark:border-white/10" style={{ backgroundColor: color }} />
+                    <span>{name}</span><span className="font-mono text-slate-500 dark:text-zinc-500">{color}</span>
                   </div>
                 ))}
               </div>
             </div>
             <div className="cyber-card p-4">
-              <p className="text-xs font-semibold text-white mb-3">Validated limits</p>
+              <p className="text-xs font-semibold text-slate-900 dark:text-white mb-3">Validated limits</p>
               <div className="space-y-1.5">
                 {Object.entries(botConfig.limits || {}).map(([name, value]) => (
-                  <div key={name} className="flex justify-between text-[11px]"><span className="text-zinc-500">{name}</span><span className="font-mono text-cyan-200">{value}</span></div>
+                  <div key={name} className="flex justify-between text-[11px]"><span className="text-slate-500 dark:text-zinc-500">{name}</span><span className="font-mono text-cyan-700 dark:text-cyan-200">{value}</span></div>
                 ))}
               </div>
             </div>
@@ -575,14 +576,14 @@ export default function Developer({ initialTab = 'overview' }) {
 
       {tab === 'db' && dbInfo && (
         <div className="cyber-card p-4 space-y-3">
-          <p className="text-xs text-zinc-400 flex items-center gap-1.5">
+          <p className="text-xs text-slate-600 dark:text-zinc-400 flex items-center gap-1.5">
             <Database size={12} /> {dbInfo.keys} keys · {dbInfo.provider || 'supabase-postgresql'}
           </p>
           <div className="grid sm:grid-cols-2 gap-1.5">
             {(dbInfo.prefixes || []).map((p) => (
-              <div key={p.prefix} className="flex justify-between px-2 py-1 rounded bg-white/[0.03] text-[11px]">
-                <span className="font-mono text-cyan-200">{p.prefix}_*</span>
-                <span className="text-zinc-500">{p.count}</span>
+              <div key={p.prefix} className="flex justify-between px-2 py-1 rounded bg-slate-900/[0.03] dark:bg-white/[0.03] text-[11px]">
+                <span className="font-mono text-cyan-700 dark:text-cyan-200">{p.prefix}_*</span>
+                <span className="text-slate-500 dark:text-zinc-500">{p.count}</span>
               </div>
             ))}
           </div>
@@ -591,28 +592,30 @@ export default function Developer({ initialTab = 'overview' }) {
 
       {tab === 'guilds' && (
         <div className="cyber-card overflow-hidden">
-          <table className="w-full text-left text-xs">
-            <thead className="text-[10px] uppercase tracking-wider text-zinc-600">
+          <div className="overflow-x-auto">
+          <table className="w-full min-w-[520px] text-start text-xs">
+            <thead className="text-[10px] uppercase tracking-wider text-slate-500 dark:text-zinc-400">
               <tr>
                 <th className="px-3 py-2">Server</th>
-                <th>Members</th>
-                <th>Channels</th>
-                <th>Roles</th>
-                <th>ID</th>
+                <th className="px-3 py-2 text-end">Members</th>
+                <th className="px-3 py-2 text-end">Channels</th>
+                <th className="px-3 py-2 text-end">Roles</th>
+                <th className="px-3 py-2 text-end">ID</th>
               </tr>
             </thead>
             <tbody>
               {guilds.map((g) => (
-                <tr key={g.id} className="border-t border-white/[0.05]">
-                  <td className="px-3 py-1.5 text-white">{g.name}</td>
-                  <td className="px-3 py-1.5 text-zinc-400">{g.members}</td>
-                  <td className="px-3 py-1.5 text-zinc-400">{g.channels}</td>
-                  <td className="px-3 py-1.5 text-zinc-400">{g.roles}</td>
-                  <td className="px-3 py-1.5 font-mono text-[10px] text-zinc-500">{g.id}</td>
+                <tr key={g.id} className="border-t border-slate-200 dark:border-white/[0.05]">
+                  <td className="px-3 py-2 text-slate-900 dark:text-white font-medium">{g.name}</td>
+                  <td className="px-3 py-2 text-slate-600 dark:text-zinc-400 text-end tabular-nums">{g.members}</td>
+                  <td className="px-3 py-2 text-slate-600 dark:text-zinc-400 text-end tabular-nums">{g.channels}</td>
+                  <td className="px-3 py-2 text-slate-600 dark:text-zinc-400 text-end tabular-nums">{g.roles}</td>
+                  <td className="px-3 py-2 font-mono text-[10px] text-slate-500 dark:text-zinc-400 text-end tabular-nums">{g.id}</td>
                 </tr>
               ))}
             </tbody>
           </table>
+          </div>
         </div>
       )}
 
@@ -626,25 +629,25 @@ export default function Developer({ initialTab = 'overview' }) {
               ['Event loop P95', `${(metrics.process?.eventLoopP95Ms || 0).toFixed(1)} ms`, `max ${(metrics.process?.eventLoopMaxMs || 0).toFixed(1)} ms`],
             ].map(([label, value, sub]) => (
               <div key={label} className="cyber-card p-4">
-                <p className="text-[10px] uppercase tracking-widest text-zinc-600">{label}</p>
-                <p className="text-lg font-bold text-white mt-1">{value}</p>
-                <p className="text-[11px] text-zinc-600">{sub}</p>
+                <p className="text-[10px] uppercase tracking-widest text-slate-500 dark:text-zinc-500">{label}</p>
+                <p className="text-lg font-bold text-slate-900 dark:text-white mt-1">{value}</p>
+                <p className="text-[11px] text-slate-500 dark:text-zinc-500">{sub}</p>
               </div>
             ))}
           </div>
           <div className="cyber-card p-4">
-            <p className="text-xs font-semibold text-white mb-3 flex items-center gap-1.5"><Activity size={13} /> Top API paths</p>
+            <p className="text-xs font-semibold text-slate-900 dark:text-white mb-3 flex items-center gap-1.5"><Activity size={13} /> Top API paths</p>
             <div className="max-h-80 overflow-auto space-y-1">
               {(metrics.requests?.paths || []).map((row) => (
-                <div key={row.path} className="grid grid-cols-[1fr_auto_auto] gap-3 px-2 py-1.5 rounded bg-white/[0.025] text-[11px]">
-                  <span className="font-mono text-cyan-200 truncate">{row.path}</span>
-                  <span className="text-zinc-500">{row.requests} req</span>
-                  <span className="text-zinc-500">{row.avgLatencyMs.toFixed(1)} ms</span>
+                <div key={row.path} className="grid grid-cols-[1fr_auto_auto] gap-3 px-2 py-1.5 rounded bg-slate-900/[0.03] dark:bg-white/[0.025] text-[11px]">
+                  <span className="font-mono text-cyan-700 dark:text-cyan-200 truncate">{row.path}</span>
+                  <span className="text-slate-500 dark:text-zinc-500">{row.requests} req</span>
+                  <span className="text-slate-500 dark:text-zinc-500">{row.avgLatencyMs.toFixed(1)} ms</span>
                 </div>
               ))}
             </div>
           </div>
-          <div className="cyber-card p-4 text-xs text-zinc-400 grid sm:grid-cols-3 gap-2">
+          <div className="cyber-card p-4 text-xs text-slate-600 dark:text-zinc-400 grid sm:grid-cols-3 gap-2">
             <span>RSS: {bytes(metrics.process?.rss)}</span>
             <span>Heap: {bytes(metrics.process?.heapUsed)}</span>
             <span>401 / 403 / 429: {metrics.requests?.authFailures || 0} / {metrics.requests?.forbidden || 0} / {metrics.requests?.rateLimited || 0}</span>
@@ -655,24 +658,24 @@ export default function Developer({ initialTab = 'overview' }) {
       {tab === 'jobs' && (
         <div className="space-y-2">
           {jobs.length === 0 ? (
-            <div className="cyber-card p-8 text-center text-sm text-zinc-500">No scheduler jobs are registered while the bot is offline.</div>
+            <div className="cyber-card p-8 text-center text-sm text-slate-500 dark:text-zinc-500">No scheduler jobs are registered while the bot is offline.</div>
           ) : jobs.map((job) => (
             <div key={job.name} className="cyber-card p-4 flex flex-col lg:flex-row lg:items-center gap-3">
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2">
-                  <span className="font-mono text-sm text-cyan-200 truncate">{job.name}</span>
+                  <span className="font-mono text-sm text-cyan-700 dark:text-cyan-200 truncate">{job.name}</span>
                   <span className={job.status === 'running' ? 'cyber-badge-green' : 'cyber-badge-yellow'}>{job.status}</span>
                   {job.running && <span className="cyber-badge-purple">executing</span>}
                 </div>
-                <p className="text-[11px] text-zinc-500 mt-1">
+                <p className="text-[11px] text-slate-500 dark:text-zinc-500 mt-1">
                   Every {Math.round(job.intervalMs / 1000)}s · {job.runCount} runs · {job.errorCount} consecutive errors
                 </p>
-                <p className="text-[10px] text-zinc-500 mt-1" title={job.lastRunAt ? new Date(job.lastRunAt).toLocaleString() : undefined}>
+                <p className="text-[10px] text-slate-500 dark:text-zinc-500 mt-1" title={job.lastRunAt ? new Date(job.lastRunAt).toLocaleString() : undefined}>
                   Last: {job.lastRunAt ? new Date(job.lastRunAt).toLocaleString() : 'never'}
                   {job.lastDurationMs != null ? ` · ${job.lastDurationMs.toFixed(1)} ms` : ''}
                   {job.nextRunAt ? ` · next ${new Date(job.nextRunAt).toLocaleTimeString()}` : ''}
                 </p>
-                {job.lastError && <p className="text-[10px] text-red-400 mt-1 truncate">{job.lastError}</p>}
+                {job.lastError && <p className="text-[10px] text-red-600 dark:text-red-400 mt-1 truncate">{job.lastError}</p>}
               </div>
               {systemLevel >= ROLE_LEVEL.SUPER_ADMIN && (
                 <div className="flex gap-2 flex-wrap">
@@ -691,17 +694,17 @@ export default function Developer({ initialTab = 'overview' }) {
         <div className="cyber-card overflow-hidden">
           <div className="max-h-[32rem] overflow-auto">
             {audit.length === 0 ? (
-              <p className="p-8 text-center text-sm text-zinc-500">No developer actions recorded yet.</p>
+              <p className="p-8 text-center text-sm text-slate-500 dark:text-zinc-500">No developer actions recorded yet.</p>
             ) : audit.map((event, index) => (
-              <div key={`${event.timestamp}-${index}`} className="px-4 py-3 border-b border-white/[0.05] last:border-0">
+              <div key={`${event.timestamp}-${index}`} className="px-4 py-3 border-b border-slate-200 dark:border-white/[0.05] last:border-0">
                 <div className="flex items-center justify-between gap-3">
-                  <span className="font-mono text-xs text-fuchsia-200">{event.action}</span>
+                  <span className="font-mono text-xs text-fuchsia-700 dark:text-fuchsia-200">{event.action}</span>
                   <span className={event.result === 'success' ? 'cyber-badge-green' : 'cyber-badge-red'}>{event.result}</span>
                 </div>
-                <p className="text-[11px] text-zinc-500 mt-1">
+                <p className="text-[11px] text-slate-500 dark:text-zinc-500 mt-1">
                   {event.systemRole || 'UNKNOWN'} · {event.userId || 'local'} · {event.target}
                 </p>
-                <p className="text-[10px] text-zinc-500 mt-1 font-mono">
+                <p className="text-[10px] text-slate-500 dark:text-zinc-500 mt-1 font-mono">
                   {new Date(event.timestamp).toLocaleString()} · request {event.requestId || '—'}
                 </p>
               </div>
@@ -710,7 +713,7 @@ export default function Developer({ initialTab = 'overview' }) {
         </div>
       )}
 
-      <p className="text-[10px] text-zinc-500 flex items-center gap-1">
+      <p className="text-[10px] text-slate-500 dark:text-zinc-400 flex items-center gap-1">
         <Server size={10} aria-hidden="true" /> Role-enforced API · /api/developer/* · no raw secrets
       </p>
 

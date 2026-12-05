@@ -13,6 +13,7 @@ import PasswordField, { PasswordStrength } from '../auth/PasswordField.jsx';
 import { useAuth } from '../auth/AuthContext.jsx';
 import { useToast } from '../components/Toast.jsx';
 import { useI18n, LOCALES } from '../i18n.jsx';
+import { useTheme } from '../theme.jsx';
 import { timeAgo } from '../lib/time.js';
 import api from '../api.js';
 
@@ -47,6 +48,8 @@ function prefsFromAccount(account) {
 }
 
 const BIO_MAX = 160;
+const AVATAR_MAX_BYTES = 2 * 1024 * 1024;
+const AVATAR_MIME_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp']);
 const USERNAME_RE = /^[A-Za-z][A-Za-z0-9_]{2,23}$/;
 const TIMEZONES = (() => {
   try {
@@ -79,22 +82,56 @@ function formatInZone(iso, timeZone) {
 }
 
 function Modal({ open, title, subtitle, onClose, children, wide = false }) {
+  const dialogRef = useRef(null);
+  const previousFocusRef = useRef(null);
+
   useEffect(() => {
     if (!open) return undefined;
-    const onKey = (e) => { if (e.key === 'Escape') onClose?.(); };
+    previousFocusRef.current = document.activeElement;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const onKey = (e) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onClose?.();
+      }
+      if (e.key === 'Tab' && dialogRef.current) {
+        const focusable = dialogRef.current.querySelectorAll(
+          'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        );
+        if (!focusable.length) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = prevOverflow;
+      if (previousFocusRef.current instanceof HTMLElement && document.contains(previousFocusRef.current)) {
+        previousFocusRef.current.focus();
+      }
+    };
   }, [open, onClose]);
+
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-[90] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={title}>
-      <div className="absolute inset-0 bg-black/70 backdrop-blur-md animate-fade-in" onClick={onClose} />
-      <div className={`palette-glass gradient-border relative p-6 w-full ${wide ? 'max-w-lg' : 'max-w-md'} max-h-[90vh] overflow-y-auto animate-palette-in`}>
-        <button onClick={onClose} aria-label="Close dialog" className="absolute top-3 end-3 w-8 h-8 flex items-center justify-center rounded-xl text-zinc-500 hover:text-zinc-100 hover:bg-white/[0.07] transition-all">
-          <X size={14} />
+      <div className="absolute inset-0 bg-slate-950/45 dark:bg-black/70 backdrop-blur-md animate-fade-in" onClick={onClose} />
+      <div ref={dialogRef} className={`palette-glass gradient-border relative p-6 w-full ${wide ? 'max-w-lg' : 'max-w-md'} max-h-[90vh] overflow-y-auto animate-palette-in`}>
+        <button type="button" onClick={onClose} aria-label="Close dialog" className="absolute top-3 end-3 w-8 h-8 flex items-center justify-center rounded-xl text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100 hover:bg-slate-900/[0.06] dark:hover:bg-white/[0.07] transition-all">
+          <X size={14} aria-hidden="true" />
         </button>
-        <h2 className="text-base font-bold text-white tracking-tight pe-8">{title}</h2>
-        {subtitle && <p className="text-xs text-zinc-500 mt-1 leading-relaxed">{subtitle}</p>}
+        <h2 className="text-base font-bold text-slate-900 dark:text-white tracking-tight pe-8">{title}</h2>
+        {subtitle && <p className="text-xs text-slate-600 dark:text-zinc-400 mt-1 leading-relaxed">{subtitle}</p>}
         <div className="mt-5">{children}</div>
       </div>
     </div>
@@ -108,8 +145,8 @@ function Section({ id, icon: Icon, title, description, children, action }) {
         <div className="eb-section-head">
           <span className="eb-section-icon"><Icon size={15} /></span>
           <div className="min-w-0 flex-1">
-            <h2 className="text-[15px] font-bold text-white tracking-tight">{title}</h2>
-            <p className="text-xs text-zinc-500 mt-0.5 leading-relaxed">{description}</p>
+            <h2 className="text-[15px] font-bold text-slate-900 dark:text-white tracking-tight">{title}</h2>
+            <p className="text-xs text-slate-600 dark:text-zinc-400 mt-0.5 leading-relaxed">{description}</p>
           </div>
           {action}
         </div>
@@ -165,7 +202,7 @@ export default function Profile({ account, discord, auth }) {
     try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch { return 'UTC'; }
   }, []);
   const serverPrefs = useMemo(() => prefsFromAccount(account), [account]);
-  const [theme, setTheme] = useState(() => serverPrefs.theme);
+  const { theme, setTheme, hydrateAccountTheme } = useTheme();
   const [timeZone, setTimeZone] = useState(() => serverPrefs.timeZone);
   const [notifications, setNotifications] = useState(() => serverPrefs.notifications);
 
@@ -191,7 +228,7 @@ export default function Profile({ account, discord, auth }) {
     setBio(account?.bio || '');
     setGithub(readText(`eb.linked.github:${account?.id || 'anonymous'}`, ''));
     const prefs = prefsFromAccount(account);
-    setTheme(prefs.theme);
+    hydrateAccountTheme(prefs.theme);
     setTimeZone(prefs.timeZone);
     setNotifications(prefs.notifications);
     // A language saved on another device wins over this browser's stored one.
@@ -254,34 +291,51 @@ export default function Profile({ account, discord, auth }) {
     return () => window.removeEventListener('hashchange', jump);
   }, [account]);
 
-  // Apply theme preference to the document so the choice is visible now and
-  // ready when a light theme ships: dark (default glass), system (follows OS),
-  // light (opt-in preview flag consumed by future styles). Persistence happens
-  // in the event handlers below via PUT /api/account/preferences.
-  useEffect(() => {
-    try {
-      const root = document.documentElement;
-      const systemDark = window.matchMedia?.('(prefers-color-scheme: dark)').matches !== false;
-      const effective = theme === 'system' ? (systemDark ? 'dark' : 'light') : theme;
-      root.dataset.theme = effective;
-    } catch { /* ignore */ }
-  }, [theme]);
+  const [avatarFailed, setAvatarFailed] = useState(false);
+  const rawAvatar = preview || account?.avatarUrl || discord?.avatar;
+  useEffect(() => { setAvatarFailed(false); }, [rawAvatar]);
 
   if (!auth?.loggedIn) {
     return (
       <div className="min-h-full flex items-center justify-center p-5">
         <div className="cyber-card max-w-md w-full p-7 text-center animate-slide-up">
-          <img src="/eb_logo.svg" alt="EB BOT" className="w-14 h-14 rounded-2xl mx-auto ring-1 ring-white/10" />
-          <h1 className="text-xl font-bold text-white mt-4">{t('profile.signinTitle', 'Sign in to view your profile')}</h1>
-          <p className="text-sm text-zinc-500 mt-2">{t('profile.signinSub', 'Your account is protected by the existing server session.')}</p>
+          <img src="/eb_logo.svg" alt="EB BOT" className="w-14 h-14 rounded-2xl mx-auto ring-1 ring-slate-200 dark:ring-white/10" />
+          <h1 className="text-xl font-bold text-slate-900 dark:text-white mt-4 [text-wrap:balance]">{t('profile.signinTitle', 'Sign in to view your profile')}</h1>
+          <p className="text-sm text-slate-600 dark:text-zinc-400 mt-2">{t('profile.signinSub', 'Your account is protected by the existing server session.')}</p>
           <a href="/login" className="cyber-button-solid inline-flex mt-5">{t('profile.signinBtn', 'Sign in')}</a>
         </div>
       </div>
     );
   }
-  if (!account) return <div className="page-shell-sm"><div className="cyber-warning">{t('profile.storagePending', 'Account storage is not ready.')}</div></div>;
+  if (!account) {
+    return (
+      <div className="page-shell-sm space-y-4 animate-fade-in">
+        {discord && (
+          <div className="cyber-card p-5 flex items-center gap-4">
+            {discord.avatar ? (
+              <img src={discord.avatar} alt="" referrerPolicy="no-referrer" className="w-14 h-14 rounded-2xl object-cover ring-2 ring-cyan-500/35 dark:ring-cyan-300/30 flex-shrink-0" />
+            ) : (
+              <div className="w-14 h-14 rounded-2xl bg-cyan-500/15 border border-cyan-500/25 flex items-center justify-center text-lg font-bold text-cyan-700 dark:text-cyan-200 flex-shrink-0">
+                {(discord.username || '?')[0]?.toUpperCase()}
+              </div>
+            )}
+            <div className="min-w-0 flex-1">
+              <p className="text-base font-bold text-slate-900 dark:text-white truncate">{discord.username}</p>
+              {discord.tag && <p className="text-xs text-cyan-700 dark:text-cyan-300 truncate">{discord.tag}</p>}
+              {discord.id && <p className="text-[11px] text-slate-500 dark:text-zinc-400 font-mono mt-0.5 tabular-nums">{discord.id}</p>}
+            </div>
+            <span className="cyber-badge-cyan flex-shrink-0">{t('profile.badgeDcLinked', 'Discord linked')}</span>
+          </div>
+        )}
+        <div className="cyber-warning text-sm">{t('profile.storagePending', 'Account storage is not ready.')}</div>
+      </div>
+    );
+  }
 
-  const avatar = preview || account.avatarUrl || discord?.avatar;
+  const avatar = !avatarFailed ? rawAvatar : '';
+  const hasCustomAvatar = typeof account.hasCustomAvatar === 'boolean'
+    ? account.hasCustomAvatar
+    : Boolean(account.avatarUrl && account.avatarUrl !== discord?.avatar);
   const initial = (profile.displayName || account.displayName || account.username || '?')[0]?.toUpperCase();
   const usernameError = usernameTouched ? validateUsername(profile.username.trim()) : '';
   const effectiveZone = timeZone || detectedZone;
@@ -342,24 +396,43 @@ export default function Profile({ account, discord, auth }) {
     catch (err) { toast.error(err.message); }
   };
 
-  const uploadAvatar = async () => {
-    if (!avatarFile) return; setBusy('avatar');
+  const uploadAvatar = async (selectedFile = avatarFile) => {
+    if (!selectedFile) return;
+    setBusy('avatar');
     try {
       const data = new FormData();
-      data.append('avatar', avatarFile);
+      data.append('avatar', selectedFile);
       const result = await api.upload('/api/account/avatar', data);
-      applyAccount(result.account);
+      if (result?.account) applyAccount(result.account);
       setAvatarFile(null);
       toast.success(t('profile.toastAvatar', 'Avatar updated'));
-    } catch (err) { toast.error(err.message); }
-    finally { setBusy(''); }
+    } catch (err) {
+      setAvatarFile(null);
+      toast.error(err.message);
+    } finally { setBusy(''); }
+  };
+
+  const handleAvatarSelect = async (event) => {
+    const file = event.target.files?.[0] || null;
+    event.target.value = '';
+    if (!file) return;
+    if (!AVATAR_MIME_TYPES.has(file.type)) {
+      toast.error(t('profile.photoInvalidType', 'Choose a PNG, JPEG, or WebP image.'));
+      return;
+    }
+    if (file.size > AVATAR_MAX_BYTES) {
+      toast.error(t('profile.photoTooLarge', 'Image must be at most 2 MiB.'));
+      return;
+    }
+    setAvatarFile(file);
+    await uploadAvatar(file);
   };
 
   const removeAvatar = async () => {
     setBusy('avatar');
     try {
       const result = await api.delete('/api/account/avatar');
-      applyAccount(result.account);
+      if (result?.account) applyAccount(result.account);
       setAvatarFile(null);
       toast.success(t('profile.toastAvatarRemoved', 'Custom avatar removed'));
     } catch (err) { toast.error(err.message); }
@@ -526,11 +599,12 @@ export default function Profile({ account, discord, auth }) {
         {SECTIONS.map(({ id, icon: Icon }) => (
           <button
             key={id}
+            type="button"
             onClick={() => scrollTo(id)}
             aria-current={activeSection === id ? 'true' : undefined}
             className={activeSection === id ? 'seg-tab-active' : 'seg-tab'}
           >
-            <Icon size={14} />
+            <Icon size={14} aria-hidden="true" />
             {SECTION_LABELS[id]}
           </button>
         ))}
@@ -540,31 +614,32 @@ export default function Profile({ account, discord, auth }) {
         {/* Identity rail */}
         <aside className="cyber-card p-5 text-center lg:sticky lg:top-[72px]">
           <div
-            className="group relative w-24 h-24 mx-auto rounded-full overflow-hidden ring-2 ring-cyan-300/30 shadow-[0_0_28px_rgba(34,211,238,0.18)] bg-gradient-to-br from-cyan-400/20 to-indigo-400/20"
+            className="group relative w-24 h-24 mx-auto rounded-full overflow-hidden ring-2 ring-cyan-500/35 dark:ring-cyan-300/30 shadow-[0_0_28px_rgba(34,211,238,0.18)] bg-gradient-to-br from-cyan-400/20 to-indigo-400/20"
             title={avatar ? t('profile.photoHas', 'Profile photo') : t('profile.photoNone', 'No photo yet')}
           >
             {avatar
-              ? <img src={avatar} alt={t('profile.photoAlt', 'Profile avatar')} className="w-full h-full object-cover" />
-              : <span className="w-full h-full flex items-center justify-center text-3xl font-bold text-cyan-200">{initial}</span>}
+              ? <img src={avatar} alt={t('profile.photoAlt', 'Profile avatar')} referrerPolicy="no-referrer" onError={() => setAvatarFailed(true)} className="w-full h-full object-cover" />
+              : <span className="w-full h-full flex items-center justify-center text-3xl font-bold text-cyan-700 dark:text-cyan-200">{initial}</span>}
             <button
+              type="button"
               onClick={() => fileRef.current?.click()}
               aria-label={t('profile.editPhotoAria', 'Change profile photo')}
               className="absolute inset-0 flex items-center justify-center bg-black/55 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus:opacity-100 transition-opacity text-white"
             >
               <span className="flex flex-col items-center gap-1 text-[10px] font-semibold uppercase tracking-wider">
-                <Camera size={18} />
+                <Camera size={18} aria-hidden="true" />
                 {t('profile.editPhoto', 'Edit')}
               </span>
             </button>
           </div>
-          <h2 className="text-base font-bold text-white mt-3 truncate">{account.displayName}</h2>
-          <p className="text-xs text-cyan-300">@{account.username}</p>
-          {bio ? <p className="text-xs text-zinc-400 mt-2 leading-relaxed break-words">{bio}</p> : null}
+          <h2 className="text-base font-bold text-slate-900 dark:text-white mt-3 truncate">{account.displayName}</h2>
+          <p className="text-xs text-cyan-700 dark:text-cyan-300">@{account.username}</p>
+          {bio ? <p className="text-xs text-slate-600 dark:text-zinc-400 mt-2 leading-relaxed break-words">{bio}</p> : null}
           <div className="flex flex-wrap justify-center gap-1.5 mt-3">
             <span className={account.emailVerified ? 'cyber-badge-green' : 'cyber-badge-yellow'}>
               {account.emailVerified ? t('profile.badgeVerifiedShort', 'Verified') : t('profile.badgeUnverifiedShort', 'Unverified')}
             </span>
-            <span className={account.mfaEnabled ? 'cyber-badge-green' : 'cyber-badge'}>
+            <span className={account.mfaEnabled ? 'cyber-badge-green' : 'cyber-badge border-slate-200 dark:border-white/10 text-slate-600 dark:text-zinc-300'}>
               2FA {account.mfaEnabled ? t('profile.on', 'on') : t('profile.off', 'off')}
             </span>
             <span className={discord ? 'cyber-badge-cyan' : 'cyber-badge-yellow'}>
@@ -577,21 +652,15 @@ export default function Profile({ account, discord, auth }) {
             accept="image/png,image/jpeg,image/webp"
             className="sr-only"
             aria-label={t('profile.choosePhoto', 'Choose a profile photo')}
-            onChange={(e) => setAvatarFile(e.target.files?.[0] || null)}
+            onChange={handleAvatarSelect}
           />
           <div className="grid grid-cols-2 gap-2 mt-4">
-            <button onClick={() => fileRef.current?.click()} className="cyber-button text-xs">{t('profile.changePhoto', 'Change Photo')}</button>
-            <button onClick={removeAvatar} disabled={!account.avatarUrl || busy === 'avatar'} className="cyber-button-danger text-xs disabled:opacity-40 disabled:cursor-not-allowed">{t('profile.removePhoto', 'Remove')}</button>
+            <button type="button" onClick={() => fileRef.current?.click()} disabled={busy === 'avatar'} className="cyber-button text-xs whitespace-nowrap inline-flex items-center justify-center gap-1 disabled:opacity-50">
+              {busy === 'avatar' ? t('profile.uploading', 'Uploading…') : t('profile.changePhoto', 'Change Photo')}
+            </button>
+            <button type="button" onClick={removeAvatar} disabled={!hasCustomAvatar || busy === 'avatar'} className="cyber-button-danger text-xs whitespace-nowrap disabled:opacity-40 disabled:cursor-not-allowed">{t('profile.removePhoto', 'Remove')}</button>
           </div>
-          {avatarFile && (
-            <div className="mt-3 rounded-xl border border-cyan-300/25 bg-cyan-400/[0.06] p-2.5 text-start animate-fade-in">
-              <p className="text-[11px] text-cyan-100 truncate">{t('profile.readyUpload', 'Ready to upload')}: {avatarFile.name}</p>
-              <button onClick={uploadAvatar} disabled={busy === 'avatar'} className="cyber-button-solid w-full mt-2 text-xs inline-flex items-center justify-center gap-1.5 disabled:opacity-50">
-                <Upload size={13} /> {busy === 'avatar' ? t('profile.uploading', 'Uploading…') : t('profile.uploadAvatar', 'Upload avatar')}
-              </button>
-            </div>
-          )}
-          <p className="text-[10px] text-zinc-500 mt-3 leading-relaxed">{t('profile.photoHint', 'PNG, JPEG or WebP up to 2 MiB. Square-cropped server-side.')}</p>
+          <p className="text-[10px] text-slate-500 dark:text-zinc-400 mt-3 leading-relaxed">{t('profile.photoHint', 'PNG, JPEG or WebP up to 2 MiB. Square-cropped server-side.')}</p>
         </aside>
 
         {/* Main column */}
@@ -603,6 +672,45 @@ export default function Profile({ account, discord, auth }) {
             title={t('profile.acctTitle', 'Account information')}
             description={t('profile.acctDesc', 'How your name, handle, email and bio appear across the dashboard.')}
           >
+            <div className="rounded-2xl border border-slate-200 dark:border-white/[0.07] bg-slate-900/[0.025] dark:bg-white/[0.02] p-4 flex flex-wrap items-center justify-between gap-4">
+              <div className="flex items-center gap-3.5 min-w-0">
+                <div
+                  className="relative w-16 h-16 rounded-2xl overflow-hidden ring-2 ring-cyan-500/35 dark:ring-cyan-300/30 bg-gradient-to-br from-cyan-400/20 to-indigo-400/20 flex-shrink-0"
+                  title={avatar ? t('profile.photoHas', 'Profile photo') : t('profile.photoNone', 'No photo yet')}
+                >
+                  {avatar
+                    ? <img src={avatar} alt={t('profile.photoAlt', 'Profile avatar')} referrerPolicy="no-referrer" onError={() => setAvatarFailed(true)} className="w-full h-full object-cover" />
+                    : <span className="w-full h-full flex items-center justify-center text-xl font-bold text-cyan-700 dark:text-cyan-200">{initial}</span>}
+                </div>
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-slate-900 dark:text-white">{t('profile.photoHas', 'Profile photo')}</p>
+                  <p className="text-xs text-slate-600 dark:text-zinc-400 mt-0.5 leading-relaxed">{t('profile.photoHint', 'PNG, JPEG or WebP up to 2 MiB. Square-cropped server-side.')}</p>
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => fileRef.current?.click()}
+                  disabled={busy === 'avatar'}
+                  className="cyber-button-solid text-xs inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {busy === 'avatar'
+                    ? <><Upload size={13} className="animate-pulse" aria-hidden="true" /> {t('profile.uploading', 'Uploading…')}</>
+                    : <><Camera size={13} aria-hidden="true" /> {t('profile.changePhoto', 'Change Photo')}</>}
+                </button>
+                {hasCustomAvatar && (
+                  <button
+                    type="button"
+                    onClick={removeAvatar}
+                    disabled={busy === 'avatar'}
+                    className="cyber-button-danger text-xs whitespace-nowrap shrink-0 disabled:opacity-40 disabled:cursor-not-allowed"
+                  >
+                    {t('profile.removePhoto', 'Remove')}
+                  </button>
+                )}
+              </div>
+            </div>
+
             <form onSubmit={saveProfile} className="grid sm:grid-cols-2 gap-3">
               <label className="block">
                 <span className="eb-field-label">{t('profile.fullName', 'Full name')}</span>
@@ -634,11 +742,11 @@ export default function Profile({ account, discord, auth }) {
                     className={`cyber-input font-mono ${usernameError ? '!border-red-400/60' : profile.username && !usernameError ? '!border-emerald-400/50' : ''}`}
                   />
                 </label>
-                <p id="profile-username-hint" className={`text-[11px] mt-1.5 flex items-center gap-1 ${usernameError ? 'text-red-300' : 'text-zinc-500'}`}>
+                <p id="profile-username-hint" className={`text-[11px] mt-1.5 flex items-center gap-1 ${usernameError ? 'text-red-600 dark:text-red-300' : 'text-slate-600 dark:text-zinc-500'}`}>
                   {usernameError
                     ? <><X size={11} /> {usernameErrorText(usernameError, t)}</>
                     : profile.username
-                      ? <><Check size={11} className="text-emerald-300" /> {t('profile.usernameFormatOk', 'Available format — uniqueness is checked on save.')}</>
+                      ? <><Check size={11} className="text-emerald-600 dark:text-emerald-300" /> {t('profile.usernameFormatOk', 'Available format — uniqueness is checked on save.')}</>
                       : t('profile.usernameHint', '3–24 chars, start with a letter. Changeable once every 30 days.')}
                 </p>
               </div>
@@ -646,22 +754,22 @@ export default function Profile({ account, discord, auth }) {
                 <button disabled={busy === 'profile' || Boolean(usernameError)} className="cyber-button-solid inline-flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
                   <Save size={14} /> {busy === 'profile' ? t('profile.saving', 'Saving…') : t('profile.saveChanges', 'Save changes')}
                 </button>
-                <span className="text-[11px] text-zinc-500">{t('profile.cooldownNote', 'Username cooldown: once every 30 days.')}</span>
+                <span className="text-[11px] text-slate-600 dark:text-zinc-500">{t('profile.cooldownNote', 'Username cooldown: once every 30 days.')}</span>
               </div>
             </form>
 
-            <div className="rounded-2xl border border-white/[0.07] bg-white/[0.02] p-4">
+            <div className="rounded-2xl border border-slate-200 dark:border-white/[0.07] bg-slate-900/[0.025] dark:bg-white/[0.02] p-4">
               <div className="flex items-center justify-between gap-3 flex-wrap">
                 <div className="min-w-0">
                   <p className="eb-field-label !mb-0 flex items-center gap-1.5"><Mail size={11} /> {t('profile.emailAddr', 'Email address')}</p>
-                  <p className="text-sm text-zinc-200 mt-1 truncate">{account.email || t('profile.noEmail', 'No email set')}</p>
+                  <p className="text-sm text-slate-800 dark:text-zinc-200 mt-1 truncate">{account.email || t('profile.noEmail', 'No email set')}</p>
                 </div>
                 <span className="inline-flex items-center gap-1.5">
                   {account.emailVerified
                     ? <span className="cyber-badge-green inline-flex items-center gap-1"><BadgeCheck size={11} /> {t('profile.verified', 'Verified')}</span>
                     : <span className="cyber-badge-yellow inline-flex items-center gap-1"><AlertTriangle size={11} /> {t('profile.verifyBadge', 'Verify')}</span>}
                   {!account.emailVerified && (
-                    <button onClick={resendVerification} className="cyber-button text-xs !py-1.5">{t('profile.resend', 'Resend email')}</button>
+                    <button type="button" onClick={resendVerification} className="cyber-button text-xs !py-1.5">{t('profile.resend', 'Resend email')}</button>
                   )}
                 </span>
               </div>
@@ -675,7 +783,7 @@ export default function Profile({ account, discord, auth }) {
                   <button disabled={busy === 'email'} className="cyber-button text-xs inline-flex items-center gap-1.5 disabled:opacity-50">
                     <Mail size={13} /> {busy === 'email' ? t('profile.requesting', 'Requesting…') : t('profile.verifyNewEmail', 'Verify new email')}
                   </button>
-                  <p className="text-[11px] text-zinc-500 mt-1.5">{t('profile.emailHint', 'The new address replaces the current one only after verification.')}</p>
+                  <p className="text-[11px] text-slate-600 dark:text-zinc-400 mt-1.5">{t('profile.emailHint', 'The new address replaces the current one only after verification.')}</p>
                 </div>
               </form>
             </div>
@@ -694,10 +802,10 @@ export default function Profile({ account, discord, auth }) {
                 />
               </label>
               <div className="flex items-center justify-between gap-3 mt-1.5">
-                <p className={`text-[11px] tabular-nums ${bio.length >= BIO_MAX ? 'text-amber-300' : 'text-zinc-500'}`}>
+                <p className={`text-[11px] tabular-nums ${bio.length >= BIO_MAX ? 'text-amber-700 dark:text-amber-300' : 'text-slate-600 dark:text-zinc-400'}`}>
                   {bio.length}/{BIO_MAX}
                 </p>
-                <button onClick={saveBio} disabled={busy === 'bio'} className="cyber-button text-xs disabled:opacity-50">{busy === 'bio' ? t('profile.saving', 'Saving…') : t('profile.saveBio', 'Save bio')}</button>
+                <button type="button" onClick={saveBio} disabled={busy === 'bio'} className="cyber-button text-xs disabled:opacity-50">{busy === 'bio' ? t('profile.saving', 'Saving…') : t('profile.saveBio', 'Save bio')}</button>
               </div>
             </div>
           </Section>
@@ -711,15 +819,15 @@ export default function Profile({ account, discord, auth }) {
             action={<span className={account.mfaEnabled ? 'cyber-badge-green' : 'cyber-badge-yellow'}>{account.mfaEnabled ? t('profile.tfaEnabled', '2FA enabled') : t('profile.tfaDisabled', '2FA disabled')}</span>}
           >
             <div className="grid sm:grid-cols-2 gap-3">
-              <div className="rounded-2xl border border-white/[0.07] bg-white/[0.02] p-4">
-                <p className="text-sm font-semibold text-white flex items-center gap-2"><LockKeyhole size={14} className="text-cyan-300" /> {t('profile.pwTitle', 'Password')}</p>
-                <p className="text-xs text-zinc-500 mt-1 leading-relaxed">{t('profile.pwDesc', 'Minimum 15 characters. Changing it can sign out other devices.')}</p>
-                <button onClick={() => setPasswordModal(true)} className="cyber-button-solid text-xs mt-3">{t('profile.changePw', 'Change Password')}</button>
+              <div className="rounded-2xl border border-slate-200 dark:border-white/[0.07] bg-slate-900/[0.025] dark:bg-white/[0.02] p-4">
+                <p className="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-2"><LockKeyhole size={14} className="text-cyan-600 dark:text-cyan-300" /> {t('profile.pwTitle', 'Password')}</p>
+                <p className="text-xs text-slate-600 dark:text-zinc-500 mt-1 leading-relaxed">{t('profile.pwDesc', 'Minimum 15 characters. Changing it can sign out other devices.')}</p>
+                <button type="button" onClick={() => setPasswordModal(true)} className="cyber-button-solid text-xs mt-3">{t('profile.changePw', 'Change Password')}</button>
               </div>
-              <div className="rounded-2xl border border-white/[0.07] bg-white/[0.02] p-4">
-                <p className="text-sm font-semibold text-white flex items-center gap-2"><Smartphone size={14} className="text-cyan-300" /> {t('profile.tfaTitle', 'Two-factor authentication')}</p>
-                <p className="text-xs text-zinc-500 mt-1 leading-relaxed">{t('profile.tfaDesc', 'Authenticator-app TOTP codes after your password.')}</p>
-                <div className="mt-3 rounded-xl border border-white/[0.06] bg-black/20 p-3">
+              <div className="rounded-2xl border border-slate-200 dark:border-white/[0.07] bg-slate-900/[0.025] dark:bg-white/[0.02] p-4">
+                <p className="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-2"><Smartphone size={14} className="text-cyan-600 dark:text-cyan-300" /> {t('profile.tfaTitle', 'Two-factor authentication')}</p>
+                <p className="text-xs text-slate-600 dark:text-zinc-400 mt-1 leading-relaxed">{t('profile.tfaDesc', 'Authenticator-app TOTP codes after your password.')}</p>
+                <div className="mt-3 rounded-xl border border-slate-200 dark:border-white/[0.06] bg-slate-900/[0.03] dark:bg-black/20 p-3">
                   <CyanToggle
                     enabled={Boolean(account.mfaEnabled)}
                     onChange={(next) => { if (next) setMfaSetupOpen(true); else setMfaDisableOpen(true); }}
@@ -727,7 +835,7 @@ export default function Profile({ account, discord, auth }) {
                     description={account.mfaEnabled ? t('profile.tfaOnDesc', 'Codes are required at sign-in.') : t('profile.tfaOffDesc', 'Enable for phishing-resistant sign-in.')}
                   />
                 </div>
-                <button onClick={() => setMfaSetupOpen(true)} className="cyber-button text-xs mt-3 inline-flex items-center gap-1.5">
+                <button type="button" onClick={() => setMfaSetupOpen(true)} className="cyber-button text-xs mt-3 inline-flex items-center gap-1.5">
                   <QrCode size={13} /> {account.mfaEnabled ? t('profile.viewSetup', 'View setup / codes') : t('profile.setup2fa', 'Setup 2FA')}
                 </button>
               </div>
@@ -735,23 +843,23 @@ export default function Profile({ account, discord, auth }) {
 
             {recoveryCodes.length > 0 && (
               <div className="cyber-card-accent p-4 space-y-3 animate-fade-in">
-                <p className="text-sm font-semibold text-white">{t('profile.recTitle', 'Save your recovery codes now')}</p>
-                <p className="text-xs text-zinc-400">{t('profile.recDesc', 'Displayed once. Each code works once.')}</p>
+                <p className="text-sm font-semibold text-slate-900 dark:text-white">{t('profile.recTitle', 'Save your recovery codes now')}</p>
+                <p className="text-xs text-slate-600 dark:text-zinc-400">{t('profile.recDesc', 'Displayed once. Each code works once.')}</p>
                 <div className="grid sm:grid-cols-2 gap-2">
-                  {recoveryCodes.map((item) => <code key={item} className="p-2 rounded-lg bg-black/30 text-cyan-100 text-xs text-center font-mono">{item}</code>)}
+                  {recoveryCodes.map((item) => <code key={item} className="p-2 rounded-lg bg-slate-900/[0.06] dark:bg-black/30 text-cyan-800 dark:text-cyan-100 text-xs text-center font-mono">{item}</code>)}
                 </div>
                 <div className="flex gap-2 flex-wrap">
-                  <button onClick={downloadRecoveryCodes} className="cyber-button text-xs">{t('profile.download', 'Download')}</button>
-                  <button onClick={() => setRecoveryCodes([])} className="cyber-button text-xs">{t('profile.savedThem', 'I saved them')}</button>
+                  <button type="button" onClick={downloadRecoveryCodes} className="cyber-button text-xs">{t('profile.download', 'Download')}</button>
+                  <button type="button" onClick={() => setRecoveryCodes([])} className="cyber-button text-xs">{t('profile.savedThem', 'I saved them')}</button>
                 </div>
               </div>
             )}
 
             <div>
               <div className="flex items-center justify-between gap-3 mb-2">
-                <p className="text-sm font-semibold text-white flex items-center gap-2"><Monitor size={14} className="text-cyan-300" /> {t('profile.sessTitle', 'Active sessions')}</p>
+                <p className="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-2"><Monitor size={14} className="text-cyan-600 dark:text-cyan-300" /> {t('profile.sessTitle', 'Active sessions')}</p>
                 <div className="flex gap-1.5">
-                  <button onClick={refreshSessions} className="cyber-icon-button !w-8 !h-8" aria-label={t('profile.refreshSess', 'Refresh sessions')}><RefreshCw size={13} /></button>
+                  <button type="button" onClick={refreshSessions} className="cyber-icon-button !w-8 !h-8" aria-label={t('profile.refreshSess', 'Refresh sessions')}><RefreshCw size={13} /></button>
                 </div>
               </div>
               {sessions.length === 0 ? (
@@ -759,21 +867,21 @@ export default function Profile({ account, discord, auth }) {
                   icon={Monitor}
                   title={t('profile.noSess', 'No active sessions found')}
                   subtitle={t('profile.noSessSub', 'Session metadata appears after your next sign-in. If you expected devices here, refresh — the list may still be loading.')}
-                  action={<button onClick={refreshSessions} className="cyber-button text-xs">{t('profile.refreshSess', 'Refresh sessions')}</button>}
+                  action={<button type="button" onClick={refreshSessions} className="cyber-button text-xs">{t('profile.refreshSess', 'Refresh sessions')}</button>}
                 />
               ) : (
                 <ul className="space-y-2">
                   {sessions.map((item) => (
-                    <li key={item.id} className="rounded-2xl border border-white/[0.07] bg-white/[0.03] hover:border-cyan-300/25 transition-colors p-3.5 flex items-start gap-3">
-                      <span className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 bg-cyan-400/10 border border-cyan-400/20 text-cyan-200">
+                    <li key={item.id} className="rounded-2xl border border-slate-200 dark:border-white/[0.07] bg-slate-900/[0.03] dark:bg-white/[0.03] hover:border-cyan-500/35 dark:hover:border-cyan-300/25 transition-colors p-3.5 flex items-start gap-3">
+                      <span className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 bg-cyan-500/10 border border-cyan-500/25 dark:border-cyan-400/20 text-cyan-700 dark:text-cyan-200">
                         <Monitor size={15} />
                       </span>
                       <div className="min-w-0 flex-1">
-                        <p className="text-[13px] text-zinc-100 font-medium truncate">
+                        <p className="text-[13px] text-slate-900 dark:text-zinc-100 font-medium truncate">
                           {item.device || t('profile.unknownBrowser', 'Unknown browser')}
                           {item.current && <span className="cyber-badge-cyan ms-2">{t('profile.thisDevice', 'This device')}</span>}
                         </p>
-                        <p className="text-[11px] text-zinc-500 mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5">
+                        <p className="text-[11px] text-slate-600 dark:text-zinc-500 mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5">
                           <span className="inline-flex items-center gap-1"><MapPin size={11} /> {t('profile.unknownLoc', 'Unknown location')}</span>
                           <span className="inline-flex items-center gap-1" title={formatInZone(item.lastActiveAt, effectiveZone)}>
                             <Clock size={11} /> {ago(item.lastActiveAt)} · {formatInZone(item.lastActiveAt, effectiveZone)}
@@ -781,8 +889,9 @@ export default function Profile({ account, discord, auth }) {
                         </p>
                       </div>
                       <button
+                        type="button"
                         onClick={() => revokeSession(item.id)}
-                        className="text-[11px] font-semibold px-2.5 py-1.5 rounded-lg text-red-400 hover:text-red-200 hover:bg-red-500/10 border border-transparent hover:border-red-500/25 transition-all flex-shrink-0 disabled:opacity-40"
+                        className="text-[11px] font-semibold px-2.5 py-1.5 rounded-lg text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-200 hover:bg-red-500/10 border border-transparent hover:border-red-500/25 transition-all flex-shrink-0 disabled:opacity-40"
                       >
                         {t('profile.revokeAccess', 'Revoke Access')}
                       </button>
@@ -792,17 +901,17 @@ export default function Profile({ account, discord, auth }) {
               )}
               {sessions.length > 0 && (
                 <div className="flex flex-wrap gap-2 mt-3">
-                  <button onClick={revokeOthers} className="cyber-button text-xs inline-flex items-center gap-1.5"><LogOut size={13} /> {t('profile.logoutOthers', 'Log out other sessions')}</button>
+                  <button type="button" onClick={revokeOthers} className="cyber-button text-xs inline-flex items-center gap-1.5"><LogOut size={13} /> {t('profile.logoutOthers', 'Log out other sessions')}</button>
                 </div>
               )}
               {activity.length > 0 && (
-                <details className="mt-3 rounded-2xl border border-white/[0.06] bg-black/20 px-4 py-3">
-                  <summary className="text-xs font-semibold text-zinc-300 cursor-pointer">{t('profile.recentActivity', 'Recent security activity')} ({activity.length})</summary>
+                <details className="mt-3 rounded-2xl border border-slate-200 dark:border-white/[0.06] bg-slate-900/[0.025] dark:bg-black/20 px-4 py-3">
+                  <summary className="text-xs font-semibold text-slate-700 dark:text-zinc-300 cursor-pointer">{t('profile.recentActivity', 'Recent security activity')} ({activity.length})</summary>
                   <ul className="mt-2 space-y-1.5 max-h-44 overflow-y-auto">
                     {activity.slice(0, 20).map((item, i) => (
-                      <li key={`${item.at}-${i}`} className="flex items-center justify-between gap-3 text-[11px] border-b border-white/[0.05] pb-1.5">
-                        <span className="text-zinc-400">{String(item.event).replaceAll('_', ' ')}</span>
-                        <time className="text-zinc-500 tabular-nums">{formatInZone(item.at, effectiveZone)}</time>
+                      <li key={`${item.at}-${i}`} className="flex items-center justify-between gap-3 text-[11px] border-b border-slate-200 dark:border-white/[0.05] pb-1.5">
+                        <span className="text-slate-600 dark:text-zinc-400">{String(item.event).replaceAll('_', ' ')}</span>
+                        <time className="text-slate-500 dark:text-zinc-400 tabular-nums">{formatInZone(item.at, effectiveZone)}</time>
                       </li>
                     ))}
                   </ul>
@@ -819,20 +928,20 @@ export default function Profile({ account, discord, auth }) {
             description={t('profile.linkedDesc', 'Discord authorizes your servers. GitHub links are stored on this device until backend support lands.')}
           >
             <ul className="space-y-2.5">
-              <li className="rounded-2xl border border-cyan-300/20 bg-cyan-400/[0.04] p-4 flex items-center gap-3.5">
-                <span className="w-11 h-11 rounded-2xl flex items-center justify-center flex-shrink-0 bg-gradient-to-br from-indigo-400/30 to-cyan-400/20 border border-white/10 text-indigo-100">
+              <li className="rounded-2xl border border-cyan-500/25 dark:border-cyan-300/20 bg-cyan-500/[0.06] dark:bg-cyan-400/[0.04] p-4 flex items-center gap-3.5">
+                <span className="w-11 h-11 rounded-2xl flex items-center justify-center flex-shrink-0 bg-gradient-to-br from-indigo-500/25 to-cyan-500/20 border border-slate-200 dark:border-white/10 text-indigo-700 dark:text-indigo-100">
                   <Gamepad2 size={19} />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-semibold text-white">Discord</p>
+                  <p className="text-sm font-semibold text-slate-900 dark:text-white">Discord</p>
                   {discord
-                    ? <p className="text-xs text-zinc-400 truncate mt-0.5">@{discord.username || discord.tag}{discord.id ? <span className="text-zinc-500 font-mono"> · {discord.id}</span> : null}</p>
-                    : <p className="text-xs text-zinc-500 mt-0.5">{t('profile.discordNc', 'Not connected — Link Discord for server access to manage your servers.')}</p>}
+                    ? <p className="text-xs text-slate-600 dark:text-zinc-400 truncate mt-0.5">@{discord.username || discord.tag}{discord.id ? <span className="text-slate-500 dark:text-zinc-400 font-mono"> · {discord.id}</span> : null}</p>
+                    : <p className="text-xs text-slate-600 dark:text-zinc-400 mt-0.5">{t('profile.discordNc', 'Not connected — Link Discord for server access to manage your servers.')}</p>}
                 </div>
                 {discord
                   ? <>
                       <span className="cyber-badge-cyan hidden sm:inline-flex">{t('profile.connected', 'Connected')}</span>
-                      <button onClick={() => setUnlinkTarget('discord')} className="cyber-button-danger text-xs flex-shrink-0">{t('profile.disconnect', 'Disconnect')}</button>
+                      <button type="button" onClick={() => setUnlinkTarget('discord')} className="cyber-button-danger text-xs flex-shrink-0">{t('profile.disconnect', 'Disconnect')}</button>
                     </>
                   : <a href="/api/auth/discord" className="cyber-button-solid text-xs flex-shrink-0">{t('profile.linkAccount', 'Link Account')}</a>}
               </li>
@@ -840,23 +949,23 @@ export default function Profile({ account, discord, auth }) {
               {[
                 { provider: 'github', name: 'GitHub', icon: Code2, value: github, hint: t('profile.githubHint', 'Stars, gists and releases in your profile.') },
               ].map(({ provider, name, icon: Icon, value, hint }) => (
-                <li key={provider} className="rounded-2xl border border-white/[0.07] bg-white/[0.03] hover:border-white/[0.14] transition-colors p-4 flex items-center gap-3.5">
-                  <span className="w-11 h-11 rounded-2xl flex items-center justify-center flex-shrink-0 bg-white/[0.05] border border-white/10 text-zinc-200">
+                <li key={provider} className="rounded-2xl border border-slate-200 dark:border-white/[0.07] bg-slate-900/[0.025] dark:bg-white/[0.03] hover:border-slate-300 dark:hover:border-white/[0.14] transition-colors p-4 flex items-center gap-3.5">
+                  <span className="w-11 h-11 rounded-2xl flex items-center justify-center flex-shrink-0 bg-slate-900/[0.05] dark:bg-white/[0.05] border border-slate-200 dark:border-white/10 text-slate-700 dark:text-zinc-200">
                     <Icon size={19} />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-semibold text-white flex items-center gap-2">
+                    <p className="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-2">
                       {name}
-                      <span className="cyber-badge !text-[9px]">{t('profile.onDevice', 'On this device')}</span>
+                      <span className="cyber-badge border-slate-200 dark:border-white/10 text-slate-600 dark:text-zinc-300 !text-[9px]">{t('profile.onDevice', 'On this device')}</span>
                     </p>
-                    <p className="text-xs text-zinc-500 truncate mt-0.5">{value ? `@${value}` : hint}</p>
+                    <p className="text-xs text-slate-600 dark:text-zinc-400 truncate mt-0.5">{value ? `@${value}` : hint}</p>
                   </div>
                   {value
                     ? <>
                         <span className="cyber-badge-green hidden sm:inline-flex">{t('profile.connected', 'Connected')}</span>
-                        <button onClick={() => setUnlinkTarget(provider)} className="cyber-button text-xs flex-shrink-0">{t('profile.disconnect', 'Disconnect')}</button>
+                        <button type="button" onClick={() => setUnlinkTarget(provider)} className="cyber-button text-xs flex-shrink-0">{t('profile.disconnect', 'Disconnect')}</button>
                       </>
-                    : <button onClick={() => setLinkDraft({ provider, username: '' })} className="cyber-button text-xs flex-shrink-0">{t('profile.linkAccount', 'Link Account')}</button>}
+                    : <button type="button" onClick={() => setLinkDraft({ provider, username: '' })} className="cyber-button text-xs flex-shrink-0">{t('profile.linkAccount', 'Link Account')}</button>}
                 </li>
               ))}
             </ul>
@@ -879,6 +988,7 @@ export default function Profile({ account, discord, auth }) {
                 ].map(({ id, label, icon: Icon }) => (
                   <button
                     key={id}
+                    type="button"
                     role="radio"
                     aria-checked={theme === id}
                     onClick={async () => {
@@ -887,7 +997,7 @@ export default function Profile({ account, discord, auth }) {
                     }}
                     className={theme === id ? 'seg-tab-active' : 'seg-tab'}
                   >
-                    <Icon size={14} /> {label}
+                    <Icon size={14} aria-hidden="true" /> {label}
                   </button>
                 ))}
               </div>
@@ -918,7 +1028,7 @@ export default function Profile({ account, discord, auth }) {
               </label>
             </div>
 
-            <div className="rounded-2xl border border-white/[0.07] bg-white/[0.02] px-4 py-1">
+            <div className="rounded-2xl border border-slate-200 dark:border-white/[0.07] bg-slate-900/[0.025] dark:bg-white/[0.02] px-4 py-1">
               <div className="eb-switch-row">
                 <CyanToggle enabled={notifications.email} onChange={(v) => setNotif('email', v)} label={t('profile.emailNotif', 'Email notifications')} description={t('profile.emailNotifDesc', 'Security alerts, mentions and ticket updates.')} />
               </div>
@@ -929,7 +1039,7 @@ export default function Profile({ account, discord, auth }) {
                 <CyanToggle enabled={notifications.marketing} onChange={(v) => setNotif('marketing', v)} label={t('profile.mktNotif', 'Marketing emails')} description={t('profile.mktNotifDesc', 'Feature drops and community spotlights. Off by default.')} />
               </div>
             </div>
-            <p className="text-[11px] text-zinc-500 flex items-center gap-1.5"><Bell size={11} aria-hidden="true" /> {t('profile.prefsSync', 'Preferences sync to your account and follow you across devices.')}</p>
+            <p className="text-[11px] text-slate-600 dark:text-zinc-500 flex items-center gap-1.5"><Bell size={11} aria-hidden="true" /> {t('profile.prefsSync', 'Preferences sync to your account and follow you across devices.')}</p>
           </Section>
 
           {/* 5 — Danger zone */}
@@ -939,22 +1049,22 @@ export default function Profile({ account, discord, auth }) {
             title={t('profile.dangerTitle', 'Danger Zone')}
             description={t('profile.dangerDesc', 'Irreversible account actions. Everything here requires recent reauthentication.')}
           >
-            <div className="rounded-2xl border border-red-500/25 bg-red-500/[0.05] p-4 sm:p-5">
+            <div className="rounded-2xl border border-red-500/30 dark:border-red-500/25 bg-red-500/[0.05] p-4 sm:p-5">
               <div className="flex items-start justify-between gap-4 flex-wrap">
                 <div className="min-w-0">
-                  <p className="text-sm font-bold text-red-200">{t('profile.delTitle', 'Delete account')}</p>
-                  <p className="text-xs text-zinc-400 mt-1 leading-relaxed max-w-lg">
+                  <p className="text-sm font-bold text-red-700 dark:text-red-200">{t('profile.delTitle', 'Delete account')}</p>
+                  <p className="text-xs text-slate-600 dark:text-zinc-400 mt-1 leading-relaxed max-w-lg">
                     {t('profile.delDesc', 'Deactivation signs out every session immediately. Security and moderation records are retained per policy.')}
                     {' '}{account.mfaEnabled ? t('profile.delHowMfa', 'Type DELETE plus your password and a 2FA code to confirm.') : t('profile.delHow', 'Type DELETE plus your password to confirm.')}
                   </p>
                 </div>
-                <button onClick={() => setDeleteOpen(true)} className="cyber-button-danger font-semibold shadow-[0_0_20px_rgba(239,68,68,0.15)]">{t('profile.deleteAccount', 'Delete Account')}</button>
+                <button type="button" onClick={() => setDeleteOpen(true)} className="cyber-button-danger font-semibold shadow-[0_0_20px_rgba(239,68,68,0.15)]">{t('profile.deleteAccount', 'Delete Account')}</button>
               </div>
               <div className="mt-3 flex items-center gap-2 text-[11px]">
                 <span className={reauthenticated ? 'cyber-badge-green' : 'cyber-badge-yellow'}>
                   {reauthenticated ? t('profile.reauthOk', 'Identity confirmed (10 min)') : t('profile.reauthNeeded', 'Reauthentication required')}
                 </span>
-                <a href="/settings/security" className="text-cyan-300 hover:text-cyan-100 inline-flex items-center gap-1">
+                <a href="/settings/security" className="text-cyan-700 dark:text-cyan-300 hover:text-cyan-800 dark:hover:text-cyan-100 inline-flex items-center gap-1">
                   {t('profile.manageSec', 'Manage in Security')} <ChevronRight size={11} className="rtl:rotate-180" />
                 </a>
               </div>
@@ -978,8 +1088,8 @@ export default function Profile({ account, discord, auth }) {
             <PasswordStrength password={passwordForm.newPassword} />
           </div>
           <PasswordField label={t('profile.confirmPw', 'Confirm new password')} required minLength={15} autoComplete="new-password" value={passwordForm.confirmPassword} onChange={(e) => setPasswordForm({ ...passwordForm, confirmPassword: e.target.value })} />
-          <label className="flex items-center gap-2 text-xs text-zinc-300 cursor-pointer">
-            <input type="checkbox" checked={passwordForm.revokeOtherSessions} onChange={(e) => setPasswordForm({ ...passwordForm, revokeOtherSessions: e.target.checked })} className="accent-cyan-300 w-4 h-4" />
+          <label className="flex items-center gap-2 text-xs text-slate-700 dark:text-zinc-300 cursor-pointer">
+            <input type="checkbox" checked={passwordForm.revokeOtherSessions} onChange={(e) => setPasswordForm({ ...passwordForm, revokeOtherSessions: e.target.checked })} className="accent-cyan-500 dark:accent-cyan-300 w-4 h-4" />
             {t('profile.signOutOthers', 'Sign out all other sessions')}
           </label>
           <div className="flex gap-2">
@@ -993,7 +1103,7 @@ export default function Profile({ account, discord, auth }) {
       <Modal open={mfaSetupOpen} wide title={t('profile.mfaTitle', 'Set up two-factor authentication')} subtitle={t('profile.mfaSub', 'Scan the QR code with any TOTP authenticator app, then confirm with a 6-digit code.')} onClose={() => { setMfaSetupOpen(false); setEnrollment(null); }}>
         {!account.mfaEnabled && !enrollment && (
           <form onSubmit={beginMfaEnroll} className="space-y-4">
-            <p className="text-xs text-zinc-400 leading-relaxed">{t('profile.enrollHint', 'Re-enter your password to begin enrollment. The QR code expires after ten minutes.')}</p>
+            <p className="text-xs text-slate-600 dark:text-zinc-400 leading-relaxed">{t('profile.enrollHint', 'Re-enter your password to begin enrollment. The QR code expires after ten minutes.')}</p>
             <PasswordField label={t('profile.currentPw', 'Current password')} required value={mfaPassword} onChange={(e) => setMfaPassword(e.target.value)} />
             <button disabled={busy === 'enroll'} className="cyber-button-solid w-full disabled:opacity-50">{busy === 'enroll' ? t('profile.preparing', 'Preparing…') : t('profile.toQr', 'Continue to QR code')}</button>
           </form>
@@ -1001,11 +1111,11 @@ export default function Profile({ account, discord, auth }) {
         {enrollment && (
           <form onSubmit={confirmMfaEnroll} className="space-y-4">
             <div className="flex justify-center">
-              <img src={enrollment.qrDataUrl} alt={t('profile.qrAlt', 'Authenticator QR code')} className="w-52 h-52 rounded-2xl bg-white p-2 shadow-[0_0_32px_rgba(34,211,238,0.2)]" />
+              <img src={enrollment.qrDataUrl} alt={t('profile.qrAlt', 'Authenticator QR code')} className="w-52 h-52 rounded-2xl bg-white p-2 border border-slate-200 dark:border-transparent shadow-[0_0_32px_rgba(34,211,238,0.2)]" />
             </div>
             <div>
               <p className="cyber-label">{t('profile.manualKey', 'Manual setup key')}</p>
-              <code className="block mt-1.5 p-3 rounded-xl bg-black/40 border border-white/10 text-cyan-200 break-all text-xs font-mono">{enrollment.secret}</code>
+              <code className="block mt-1.5 p-3 rounded-xl bg-slate-900/[0.06] dark:bg-black/40 border border-slate-200 dark:border-white/10 text-cyan-800 dark:text-cyan-200 break-all text-xs font-mono">{enrollment.secret}</code>
             </div>
             <label className="block">
               <span className="cyber-label">{t('profile.firstCode', 'First 6-digit code')}</span>
@@ -1016,8 +1126,8 @@ export default function Profile({ account, discord, auth }) {
         )}
         {account.mfaEnabled && !enrollment && (
           <div className="space-y-3">
-            <p className="text-sm text-emerald-300 flex items-center gap-2"><CheckCircle2 size={15} /> {t('profile.mfaProtecting', '2FA is protecting this account.')}</p>
-            <p className="text-xs text-zinc-500 leading-relaxed">{t('profile.lostCodes', 'Lost your codes? Regenerate recovery codes — your password plus a current code is required, and other sessions are signed out.')}</p>
+            <p className="text-sm text-emerald-700 dark:text-emerald-300 flex items-center gap-2"><CheckCircle2 size={15} /> {t('profile.mfaProtecting', '2FA is protecting this account.')}</p>
+            <p className="text-xs text-slate-600 dark:text-zinc-500 leading-relaxed">{t('profile.lostCodes', 'Lost your codes? Regenerate recovery codes — your password plus a current code is required, and other sessions are signed out.')}</p>
             <PasswordField label={t('profile.currentPw', 'Current password')} required value={mfaPassword} onChange={(e) => setMfaPassword(e.target.value)} />
             <label className="block">
               <span className="cyber-label">{t('profile.currentCode', 'Current code')}</span>
@@ -1025,6 +1135,7 @@ export default function Profile({ account, discord, auth }) {
             </label>
             <div className="flex flex-wrap gap-2">
               <button
+                type="button"
                 onClick={async () => {
                   try {
                     const result = await api.post('/api/account/recovery-codes/regenerate', { currentPassword: mfaPassword, code: mfaCode });
@@ -1037,7 +1148,7 @@ export default function Profile({ account, discord, auth }) {
               >
                 <KeyRound size={13} /> {t('profile.regenCodes', 'Regenerate recovery codes')}
               </button>
-              <button onClick={() => { setMfaSetupOpen(false); setMfaDisableOpen(true); }} className="cyber-button-danger text-xs">{t('profile.disable2fa', 'Disable 2FA')}</button>
+              <button type="button" onClick={() => { setMfaSetupOpen(false); setMfaDisableOpen(true); }} className="cyber-button-danger text-xs">{t('profile.disable2fa', 'Disable 2FA')}</button>
             </div>
           </div>
         )}
@@ -1066,8 +1177,8 @@ export default function Profile({ account, discord, auth }) {
             <input value={linkDraft.username} onChange={(e) => setLinkDraft({ ...linkDraft, username: e.target.value })} placeholder="octocat" className="cyber-input mt-1.5" />
           </label>
           <div className="flex gap-2">
-            <button onClick={() => setLinkDraft({ provider: null, username: '' })} className="cyber-button flex-1">{t('profile.cancel', 'Cancel')}</button>
-            <button onClick={confirmLink} className="cyber-button-solid flex-1">{t('profile.linkAccount', 'Link Account')}</button>
+            <button type="button" onClick={() => setLinkDraft({ provider: null, username: '' })} className="cyber-button flex-1">{t('profile.cancel', 'Cancel')}</button>
+            <button type="button" onClick={confirmLink} className="cyber-button-solid flex-1">{t('profile.linkAccount', 'Link Account')}</button>
           </div>
         </div>
       </Modal>
@@ -1090,8 +1201,8 @@ export default function Profile({ account, discord, auth }) {
       <Modal open={deleteOpen} title={t('profile.delModalTitle', 'Delete account?')} subtitle={t('profile.delModalSub', 'This permanently deactivates your EB account and signs out every session.')} onClose={() => setDeleteOpen(false)}>
         <div className="space-y-4">
           <div className="cyber-warning text-xs">
-            <AlertTriangle size={14} className="text-amber-300 flex-shrink-0 mt-0.5" />
-            <p className="text-amber-100/90 leading-relaxed">{t('profile.delWarn', 'Security and moderation records are retained per policy. This cannot be undone from the dashboard.')}</p>
+            <AlertTriangle size={14} className="text-amber-600 dark:text-amber-300 flex-shrink-0 mt-0.5" />
+            <p className="text-amber-900 dark:text-amber-100/90 leading-relaxed">{t('profile.delWarn', 'Security and moderation records are retained per policy. This cannot be undone from the dashboard.')}</p>
           </div>
           {!reauthenticated ? (
             <form onSubmit={performReauth} className="space-y-4">
@@ -1106,14 +1217,14 @@ export default function Profile({ account, discord, auth }) {
             </form>
           ) : (
             <div className="space-y-4">
-              <p className="text-xs text-emerald-300 flex items-center gap-1.5"><Check size={13} /> {t('profile.identityOkStep', 'Identity confirmed — final step below.')}</p>
+              <p className="text-xs text-emerald-700 dark:text-emerald-300 flex items-center gap-1.5"><Check size={13} /> {t('profile.identityOkStep', 'Identity confirmed — final step below.')}</p>
               <label className="block">
                 <span className="cyber-label">{t('profile.typeDelete', 'Type DELETE to confirm')}</span>
                 <input value={reauth.confirmation} onChange={(e) => setReauth({ ...reauth, confirmation: e.target.value })} placeholder="DELETE" autoComplete="off" className="cyber-input mt-1.5 font-mono tracking-widest" />
               </label>
               <div className="flex gap-2">
-                <button onClick={() => setDeleteOpen(false)} className="cyber-button flex-1">{t('profile.keepAccount', 'Keep my account')}</button>
-                <button onClick={() => setDeleteOpenConfirm(true)} disabled={reauth.confirmation !== 'DELETE'} className="cyber-button-danger flex-1 disabled:opacity-40 disabled:cursor-not-allowed">{t('profile.continueBtn', 'Continue')}</button>
+                <button type="button" onClick={() => setDeleteOpen(false)} className="cyber-button flex-1">{t('profile.keepAccount', 'Keep my account')}</button>
+                <button type="button" onClick={() => setDeleteOpenConfirm(true)} disabled={reauth.confirmation !== 'DELETE'} className="cyber-button-danger flex-1 disabled:opacity-40 disabled:cursor-not-allowed">{t('profile.continueBtn', 'Continue')}</button>
               </div>
             </div>
           )}

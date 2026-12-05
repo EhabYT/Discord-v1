@@ -97,22 +97,22 @@ export default function Commands({ guild, permLevel = 0 }) {
 
       <div className="grid grid-cols-3 gap-3">
         <div className="cyber-card p-3 text-center">
-          <p className="text-xl font-bold text-white">{commands.length}</p>
-          <p className="text-[10px] text-zinc-600">Top-level</p>
+          <p className="text-xl font-bold text-slate-900 dark:text-white">{commands.length}</p>
+          <p className="text-[10px] text-slate-500 dark:text-zinc-600">Top-level</p>
         </div>
         <div className="cyber-card p-3 text-center">
-          <p className="text-xl font-bold text-cyan-300">{subCount}</p>
-          <p className="text-[10px] text-zinc-600">Subcommands</p>
+          <p className="text-xl font-bold text-cyan-700 dark:text-cyan-300">{subCount}</p>
+          <p className="text-[10px] text-slate-500 dark:text-zinc-600">Subcommands</p>
         </div>
         <div className="cyber-card p-3 text-center">
-          <p className="text-xl font-bold text-yellow-300">{disabled}</p>
-          <p className="text-[10px] text-zinc-600">Disabled here</p>
+          <p className="text-xl font-bold text-amber-600 dark:text-yellow-300">{disabled}</p>
+          <p className="text-[10px] text-slate-500 dark:text-zinc-600">Disabled here</p>
         </div>
       </div>
 
       <div className="cyber-card p-4 space-y-3">
         <div className="relative">
-          <Search size={13} className="absolute start-3 top-1/2 -translate-y-1/2 text-zinc-500" aria-hidden="true" />
+          <Search size={13} className="absolute start-3 top-1/2 -translate-y-1/2 text-slate-500 dark:text-zinc-400" aria-hidden="true" />
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -129,8 +129,8 @@ export default function Commands({ guild, permLevel = 0 }) {
               aria-pressed={tab === g.id}
               className={`text-[11px] font-medium px-3 py-2 min-h-[32px] rounded-lg border transition-all ${
                 tab === g.id
-                  ? 'border-cyan-300/40 bg-cyan-400/10 text-cyan-200'
-                  : 'border-white/10 text-zinc-400 hover:text-zinc-200 hover:border-white/20'
+                  ? 'border-cyan-500/40 dark:border-cyan-300/40 bg-cyan-500/10 dark:bg-cyan-400/10 text-cyan-700 dark:text-cyan-200'
+                  : 'border-slate-200 dark:border-white/10 text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200 hover:border-slate-300 dark:hover:border-white/20'
               }`}
             >
               {g.label}
@@ -155,13 +155,13 @@ export default function Commands({ guild, permLevel = 0 }) {
                   className="flex-1 min-w-0 text-start"
                 >
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-xs text-cyan-300">/{c.name}</span>
+                    <span className="font-mono text-xs text-cyan-700 dark:text-cyan-300">/{c.name}</span>
                     {hasSubs ? (
-                      <span className="text-[10px] text-zinc-500 tabular-nums">{subs.length} subs</span>
+                      <span className="text-[10px] text-slate-500 dark:text-zinc-500 tabular-nums">{subs.length} subs</span>
                     ) : null}
-                    <ChevronDown size={12} className={`text-zinc-500 transition ${expanded ? 'rotate-180' : ''}`} aria-hidden="true" />
+                    <ChevronDown size={12} className={`text-slate-500 dark:text-zinc-500 transition ${expanded ? 'rotate-180' : ''}`} aria-hidden="true" />
                   </div>
-                  {c.description && <p className="text-[11px] text-zinc-400 truncate mt-0.5">{c.description}</p>}
+                  {c.description && <p className="text-[11px] text-slate-600 dark:text-zinc-400 truncate mt-0.5">{c.description}</p>}
                 </button>
                 <button
                   type="button"
@@ -180,8 +180,8 @@ export default function Commands({ guild, permLevel = 0 }) {
                   aria-label={`Turn /${c.name} ${c.enabled ? 'off' : 'on'} in this server`}
                   className={`text-[11px] font-medium px-3 py-2 min-h-[32px] rounded-lg border transition-all disabled:opacity-50 disabled:cursor-not-allowed ${
                     c.enabled
-                      ? 'border-emerald-500/25 text-emerald-300'
-                      : 'border-yellow-500/25 text-yellow-300'
+                      ? 'border-emerald-500/35 dark:border-emerald-500/25 text-emerald-700 dark:text-emerald-300'
+                      : 'border-amber-500/35 dark:border-yellow-500/25 text-amber-700 dark:text-yellow-300'
                   }`}
                   title={canToggle ? 'Toggle in this server' : 'Admin only'}
                 >
@@ -190,15 +190,15 @@ export default function Commands({ guild, permLevel = 0 }) {
                 </button>
               </div>
               {expanded && hasSubs && (
-                <div className="mt-2 ps-2 border-s border-white/10 space-y-1">
+                <div className="mt-2 ps-2 border-s border-slate-200 dark:border-white/10 space-y-1">
                   {(c.groups || []).map((g) => (
                     <div key={`g-${g.name}`}>
-                      <p className="font-mono text-[11px] text-indigo-300/90">{g.name}</p>
+                      <p className="font-mono text-[11px] text-indigo-700 dark:text-indigo-300/90">{g.name}</p>
                       <div className="ms-2 space-y-1">
                         {(g.subs || []).map((s) => (
                           <div key={s.name} className="flex items-baseline gap-2">
-                            <span className="font-mono text-[11px] text-cyan-200/80">{s.name}</span>
-                            <span className="text-[11px] text-zinc-500 truncate">{s.description}</span>
+                            <span className="font-mono text-[11px] text-cyan-700 dark:text-cyan-200/80">{s.name}</span>
+                            <span className="text-[11px] text-slate-500 dark:text-zinc-500 truncate">{s.description}</span>
                           </div>
                         ))}
                       </div>
@@ -206,8 +206,8 @@ export default function Commands({ guild, permLevel = 0 }) {
                   ))}
                   {(c.subs || []).map((s) => (
                     <div key={s.name} className="flex items-baseline gap-2">
-                      <span className="font-mono text-[11px] text-cyan-200/80">{s.name}</span>
-                      <span className="text-[11px] text-zinc-500 truncate">{s.description}</span>
+                      <span className="font-mono text-[11px] text-cyan-700 dark:text-cyan-200/80">{s.name}</span>
+                      <span className="text-[11px] text-slate-500 dark:text-zinc-500 truncate">{s.description}</span>
                     </div>
                   ))}
                 </div>
@@ -216,7 +216,7 @@ export default function Commands({ guild, permLevel = 0 }) {
           );
         })}
         {filtered.length === 0 && (
-          <p className="text-xs text-zinc-500 text-center py-8">No commands match.</p>
+          <p className="text-xs text-slate-600 dark:text-zinc-400 text-center py-8">No commands match.</p>
         )}
       </div>
     </div>

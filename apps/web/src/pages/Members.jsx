@@ -14,21 +14,21 @@ import api from '../api.js';
 function MemberAvatar({ member }) {
   return member?.avatar
     ? <img src={member.avatar} alt="" className="w-10 h-10 rounded-full object-cover ring-2 ring-cyan-500/30 flex-shrink-0" />
-    : <div className="w-10 h-10 rounded-full bg-cyan-500/10 flex items-center justify-center text-sm font-bold text-cyan-400 ring-2 ring-cyan-500/20 flex-shrink-0">
+    : <div className="w-10 h-10 rounded-full bg-cyan-500/10 flex items-center justify-center text-sm font-bold text-cyan-700 dark:text-cyan-400 ring-2 ring-cyan-500/20 flex-shrink-0">
         {(member?.username || member?.displayName || '?')[0]?.toUpperCase()}
       </div>;
 }
 
 const ACTIONS = [
-  { id: 'note',       label: 'Note',       icon: StickyNote,    color: 'text-cyan-300 bg-cyan-500/10 border-cyan-500/30' },
-  { id: 'warn',       label: 'Warn',       icon: AlertTriangle, color: 'text-blue-300 bg-blue-500/10 border-blue-500/30' },
-  { id: 'clearwarns', label: 'Del warns',  icon: Trash2,        color: 'text-red-300 bg-red-500/10 border-red-500/30' },
-  { id: 'timeout',    label: 'Timeout',    icon: Clock,         color: 'text-yellow-300 bg-yellow-500/10 border-yellow-500/30' },
-  { id: 'untimeout',  label: 'Unmute',     icon: TimerReset,    color: 'text-emerald-300 bg-emerald-500/10 border-emerald-500/30' },
-  { id: 'nickname',   label: 'Nick',       icon: Type,          color: 'text-violet-300 bg-violet-500/10 border-violet-500/30' },
-  { id: 'kick',       label: 'Kick',       icon: UserX,         color: 'text-orange-300 bg-orange-500/10 border-orange-500/30' },
-  { id: 'softban',    label: 'Softban',    icon: ShieldOff,     color: 'text-rose-300 bg-rose-500/10 border-rose-500/30' },
-  { id: 'ban',        label: 'Ban',        icon: Ban,           color: 'text-red-300 bg-red-500/10 border-red-500/30' },
+  { id: 'note',       label: 'Note',       icon: StickyNote,    color: 'text-cyan-700 dark:text-cyan-300 bg-cyan-500/10 border-cyan-500/30' },
+  { id: 'warn',       label: 'Warn',       icon: AlertTriangle, color: 'text-blue-700 dark:text-blue-300 bg-blue-500/10 border-blue-500/30' },
+  { id: 'clearwarns', label: 'Del warns',  icon: Trash2,        color: 'text-red-700 dark:text-red-300 bg-red-500/10 border-red-500/30' },
+  { id: 'timeout',    label: 'Timeout',    icon: Clock,         color: 'text-amber-700 dark:text-yellow-300 bg-yellow-500/10 border-yellow-500/30' },
+  { id: 'untimeout',  label: 'Unmute',     icon: TimerReset,    color: 'text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 border-emerald-500/30' },
+  { id: 'nickname',   label: 'Nick',       icon: Type,          color: 'text-violet-700 dark:text-violet-300 bg-violet-500/10 border-violet-500/30' },
+  { id: 'kick',       label: 'Kick',       icon: UserX,         color: 'text-orange-700 dark:text-orange-300 bg-orange-500/10 border-orange-500/30' },
+  { id: 'softban',    label: 'Softban',    icon: ShieldOff,     color: 'text-rose-700 dark:text-rose-300 bg-rose-500/10 border-rose-500/30' },
+  { id: 'ban',        label: 'Ban',        icon: Ban,           color: 'text-red-700 dark:text-red-300 bg-red-500/10 border-red-500/30' },
 ];
 
 function ActionMenu({ member, guildId, onAction, onOpenNotes, canMod = true }) {
@@ -91,7 +91,7 @@ function ActionMenu({ member, guildId, onAction, onOpenNotes, canMod = true }) {
                     setAction(action === a.id ? '' : a.id);
                   }}
                   className={`flex items-center gap-1 px-2.5 py-2 min-h-[32px] rounded-lg text-xs border font-medium transition-all ${
-                    action === a.id ? a.color : 'text-zinc-400 border-white/10 hover:border-white/20'
+                    action === a.id ? a.color : 'text-slate-600 dark:text-zinc-400 border-slate-200 dark:border-white/10 hover:border-slate-300 dark:hover:border-white/20'
                   }`}
                 >
                   <Icon size={10} aria-hidden="true" />{a.label}
@@ -159,7 +159,7 @@ function DeleteConfirm({ onConfirm, title = 'Delete', confirmLabel = 'Confirm de
       aria-live="polite"
       className={`${armed
         ? 'cyber-button-danger text-[11px] px-3 min-h-[36px]'
-        : 'w-8 h-8 flex items-center justify-center rounded-lg text-zinc-500 hover:text-red-300 hover:bg-red-500/10 transition-colors'} ${className}`}
+        : 'w-8 h-8 flex items-center justify-center rounded-lg text-slate-500 dark:text-zinc-500 hover:text-red-600 dark:hover:text-red-300 hover:bg-red-500/10 transition-colors'} ${className}`}
     >
       {pending ? <Loader2 size={12} className="animate-spin" aria-hidden="true" /> : armed ? confirmLabel : <Trash2 size={13} aria-hidden="true" />}
     </button>
@@ -168,9 +168,9 @@ function DeleteConfirm({ onConfirm, title = 'Delete', confirmLabel = 'Confirm de
 
 function WarnCount({ count }) {
   if (!count) return null;
-  const color = count >= 5 ? 'bg-red-500/15 text-red-400 border-red-500/25'
-              : count >= 3 ? 'bg-orange-500/15 text-orange-400 border-orange-500/25'
-              : 'bg-yellow-500/15 text-yellow-400 border-yellow-500/25';
+  const color = count >= 5 ? 'bg-red-500/15 text-red-700 dark:text-red-400 border-red-500/25'
+              : count >= 3 ? 'bg-orange-500/15 text-orange-700 dark:text-orange-400 border-orange-500/25'
+              : 'bg-yellow-500/15 text-amber-700 dark:text-yellow-400 border-yellow-500/25';
   return (
     <span className={`flex items-center gap-0.5 text-[10px] px-1.5 py-0.5 rounded border font-semibold ${color}`}>
       <AlertTriangle size={8} /> {count}
@@ -181,7 +181,7 @@ function WarnCount({ count }) {
 function NoteCount({ count }) {
   if (!count) return null;
   return (
-    <span className="flex items-center gap-0.5 text-[10px] px-1.5 py-0.5 rounded border font-semibold bg-cyan-500/15 text-cyan-300 border-cyan-500/25">
+    <span className="flex items-center gap-0.5 text-[10px] px-1.5 py-0.5 rounded border font-semibold bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border-cyan-500/25">
       <StickyNote size={8} /> {count}
     </span>
   );
@@ -205,17 +205,44 @@ function NotesPanel({ guild, member, onClose, onChanged, canMod = true }) {
 
   useEffect(() => { load(); }, [load]);
 
-  // Match MemberProfile: Escape closes, body scroll locks behind the drawer.
+  const drawerRef = useRef(null);
+  const previousFocusRef = useRef(null);
+
+  // Match MemberProfile: Escape closes (unless confirm dialog is open), body scroll locks, focus restores.
   useEffect(() => {
-    const onKey = (e) => { if (e.key === 'Escape') onClose?.(); };
+    previousFocusRef.current = document.activeElement;
+    const onKey = (e) => {
+      if (e.key === 'Escape' && !confirmClear) {
+        e.preventDefault();
+        onClose?.();
+      }
+      if (e.key === 'Tab' && !confirmClear && drawerRef.current) {
+        const focusable = drawerRef.current.querySelectorAll(
+          'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        );
+        if (!focusable.length) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
     window.addEventListener('keydown', onKey);
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => {
       window.removeEventListener('keydown', onKey);
       document.body.style.overflow = prevOverflow;
+      if (previousFocusRef.current instanceof HTMLElement && document.contains(previousFocusRef.current)) {
+        previousFocusRef.current.focus();
+      }
     };
-  }, [onClose]);
+  }, [onClose, confirmClear]);
 
   const add = async () => {
     if (!canMod) { toast.error('Mod access required.'); return; }
@@ -254,23 +281,24 @@ function NotesPanel({ guild, member, onClose, onChanged, canMod = true }) {
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
-      <div className="absolute inset-0 bg-black/55 backdrop-blur-sm" onClick={onClose} />
+      <div className="absolute inset-0 bg-slate-950/45 dark:bg-black/65 backdrop-blur-sm" onClick={onClose} />
       <aside
+        ref={drawerRef}
         role="dialog"
         aria-modal="true"
         aria-label={`Staff notes for ${member.displayName || member.username || ''}`}
-        className="relative z-10 w-full max-w-md h-full bg-[#070A0F] border-l border-white/10 flex flex-col animate-slide-in"
+        className="relative z-10 w-full max-w-md h-full bg-white dark:bg-[#070A0F] border-s border-slate-200 dark:border-white/10 flex flex-col animate-slide-in"
       >
-        <div className="flex items-center gap-3 px-5 py-4 border-b border-white/[0.06]">
+        <div className="flex items-center gap-3 px-5 py-4 border-b border-slate-200 dark:border-white/[0.06]">
           <MemberAvatar member={member} />
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-semibold text-white truncate">{member.displayName || member.username}</p>
-            <p className="text-[11px] text-zinc-400">Staff notes · @{member.username}</p>
+            <p className="text-sm font-semibold text-slate-900 dark:text-white truncate">{member.displayName || member.username}</p>
+            <p className="text-[11px] text-slate-600 dark:text-zinc-400">Staff notes · @{member.username}</p>
           </div>
-          <button onClick={onClose} className="cyber-icon-button" aria-label="Close notes" autoFocus><X size={16} aria-hidden="true" /></button>
+          <button type="button" onClick={onClose} className="cyber-icon-button" aria-label="Close notes" autoFocus><X size={16} aria-hidden="true" /></button>
         </div>
 
-        <div className="p-4 border-b border-white/[0.06] space-y-2">
+        <div className="p-4 border-b border-slate-200 dark:border-white/[0.06] space-y-2">
           <textarea
             value={text}
             onChange={(e) => setText(e.target.value)}
@@ -282,8 +310,8 @@ function NotesPanel({ guild, member, onClose, onChanged, canMod = true }) {
             className="cyber-textarea"
           />
           <div className="flex items-center justify-between">
-            <span className="text-[10px] text-zinc-500 tabular-nums">{text.length}/500</span>
-            <button onClick={add} disabled={saving || !text.trim() || !canMod} title={canMod ? undefined : 'Mod access required'} className="cyber-button-solid flex items-center gap-1.5 text-xs disabled:opacity-50 disabled:cursor-not-allowed">
+            <span className="text-[10px] text-slate-500 dark:text-zinc-400 tabular-nums">{text.length}/500</span>
+            <button type="button" onClick={add} disabled={saving || !text.trim() || !canMod} title={canMod ? undefined : 'Mod access required'} className="cyber-button-solid flex items-center gap-1.5 text-xs disabled:opacity-50 disabled:cursor-not-allowed">
               {saving ? <Loader2 size={12} className="animate-spin" aria-hidden="true" /> : <Plus size={12} aria-hidden="true" />} Add note
             </button>
           </div>
@@ -296,10 +324,10 @@ function NotesPanel({ guild, member, onClose, onChanged, canMod = true }) {
             <EmptyState icon={StickyNote} title="No notes yet" subtitle="Private staff notes about this member." />
           ) : notes.map((n) => (
             <div key={n.id} className="cyber-card p-3 space-y-2">
-              <p className="text-sm text-zinc-100 whitespace-pre-wrap">{n.text}</p>
+              <p className="text-sm text-slate-800 dark:text-zinc-100 whitespace-pre-wrap">{n.text}</p>
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] text-zinc-500">{n.mod} · {n.ts ? new Date(n.ts).toLocaleString() : '—'}</span>
-                <button onClick={() => remove(n.id)} disabled={!canMod} title={canMod ? 'Delete note' : 'Mod access required'} className="w-8 h-8 flex items-center justify-center rounded-lg text-zinc-500 hover:text-red-300 hover:bg-red-500/10 transition-colors flex-shrink-0 disabled:opacity-40 disabled:cursor-not-allowed" aria-label="Delete note">
+                <span className="text-[11px] text-slate-500 dark:text-zinc-500">{n.mod} · {n.ts ? new Date(n.ts).toLocaleString() : '—'}</span>
+                <button onClick={() => remove(n.id)} disabled={!canMod} title={canMod ? 'Delete note' : 'Mod access required'} className="w-8 h-8 flex items-center justify-center rounded-lg text-slate-500 dark:text-zinc-500 hover:text-red-600 dark:hover:text-red-300 hover:bg-red-500/10 transition-colors flex-shrink-0 disabled:opacity-40 disabled:cursor-not-allowed" aria-label="Delete note">
                   <Trash2 size={13} aria-hidden="true" />
                 </button>
               </div>
@@ -308,7 +336,7 @@ function NotesPanel({ guild, member, onClose, onChanged, canMod = true }) {
         </div>
 
         {notes.length > 0 && (
-          <div className="p-4 border-t border-white/[0.06]">
+          <div className="p-4 border-t border-slate-200 dark:border-white/[0.06]">
             <button onClick={() => setConfirmClear(true)} disabled={!canMod} title={canMod ? undefined : 'Mod access required'} className="cyber-button-danger w-full text-xs flex items-center justify-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed">
               <Trash2 size={12} aria-hidden="true" /> Clear all notes
             </button>
@@ -354,7 +382,7 @@ function GroupedLog({ items, members, emptyTitle, emptySub, accent = 'yellow', o
     <div className="space-y-4">
       <div className="cyber-card p-3">
         <div className="relative">
-          <Search size={14} className="absolute start-3 top-1/2 -translate-y-1/2 text-zinc-500" aria-hidden="true" />
+          <Search size={14} className="absolute start-3 top-1/2 -translate-y-1/2 text-slate-500 dark:text-zinc-400 pointer-events-none" aria-hidden="true" />
           <input type="text" placeholder="Filter by username or user ID..." aria-label="Filter by username or user ID" value={filter}
             onChange={(e) => setFilter(e.target.value)} className="cyber-input ps-9" />
         </div>
@@ -364,7 +392,7 @@ function GroupedLog({ items, members, emptyTitle, emptySub, accent = 'yellow', o
           <EmptyState icon={ScrollText} title={filter ? 'Nothing matches that filter.' : emptyTitle} subtitle={emptySub} />
         </div>
       ) : (
-        <div className="cyber-card overflow-hidden divide-y divide-white/[0.04]">
+        <div className="cyber-card overflow-hidden divide-y divide-slate-200/80 dark:divide-white/[0.04]">
           {grouped.map(([userId, rows]) => {
             const member = members.find((m) => m.id === userId);
             const name = member?.displayName || member?.username || userId;
@@ -377,36 +405,36 @@ function GroupedLog({ items, members, emptyTitle, emptySub, accent = 'yellow', o
                     next.has(userId) ? next.delete(userId) : next.add(userId);
                     return next;
                   })}
-                  className="w-full flex items-center gap-3 px-4 py-3 hover:bg-white/[0.02] transition-colors text-start"
+                  className="w-full flex items-center gap-3 px-4 py-3 hover:bg-slate-900/[0.03] dark:hover:bg-white/[0.02] transition-colors text-start"
                 >
                   <MemberAvatar member={member || { username: userId }} />
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
-                      <p className="text-sm font-semibold text-white truncate">{name}</p>
+                      <p className="text-sm font-semibold text-slate-900 dark:text-white truncate">{name}</p>
                       {accent === 'yellow' ? <WarnCount count={rows.length} /> : <NoteCount count={rows.length} />}
                     </div>
-                    <p className="text-[11px] text-zinc-600 mt-0.5">{member?.username ? `@${member.username} · ` : ''}{userId}</p>
+                    <p className="text-[11px] text-slate-500 dark:text-zinc-600 mt-0.5">{member?.username ? `@${member.username} · ` : ''}{userId}</p>
                   </div>
-                  <ChevronDown size={14} className={`text-zinc-600 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+                  <ChevronDown size={14} className={`text-slate-500 dark:text-zinc-600 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
                 </button>
                 {isOpen && (
-                  <div className="bg-white/[0.015] border-t border-white/[0.04]">
+                  <div className="bg-slate-900/[0.02] dark:bg-white/[0.015] border-t border-slate-200/80 dark:border-white/[0.04]">
                     {rows.map((row, i) => {
                       const id = row.id || String(row.timestamp || row.ts || i);
                       return (
-                        <div key={id} className="flex items-start gap-3 px-6 py-3 border-b border-white/[0.03] last:border-0">
+                        <div key={id} className="flex items-start gap-3 px-6 py-3 border-b border-slate-200/70 dark:border-white/[0.03] last:border-0">
                           <div className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold flex-shrink-0 mt-0.5 ${
-                            accent === 'yellow' ? 'bg-yellow-500/10 border border-yellow-500/20 text-yellow-400' : 'bg-cyan-500/10 border border-cyan-500/20 text-cyan-300'
+                            accent === 'yellow' ? 'bg-yellow-500/10 border border-yellow-500/20 text-amber-700 dark:text-yellow-400' : 'bg-cyan-500/10 border border-cyan-500/20 text-cyan-700 dark:text-cyan-300'
                           }`}>{i + 1}</div>
                           <div className="flex-1 min-w-0">
-                            <p className="text-sm text-white">{row.text || row.reason || <span className="text-zinc-600 italic">No text</span>}</p>
+                            <p className="text-sm text-slate-900 dark:text-white">{row.text || row.reason || <span className="text-slate-500 dark:text-zinc-600 italic">No text</span>}</p>
                             <div className="flex items-center gap-3 mt-1 flex-wrap">
-                              <span className="flex items-center gap-1 text-[11px] text-zinc-600"><User size={9} />{row.mod || row.moderator || 'Unknown'}</span>
-                              <span className="flex items-center gap-1 text-[11px] text-zinc-600"><Clock size={9} />{new Date(row.ts || row.timestamp || 0).toLocaleString()}</span>
+                              <span className="flex items-center gap-1 text-[11px] text-slate-500 dark:text-zinc-600"><User size={9} />{row.mod || row.moderator || 'Unknown'}</span>
+                              <span className="flex items-center gap-1 text-[11px] text-slate-500 dark:text-zinc-600"><Clock size={9} />{new Date(row.ts || row.timestamp || 0).toLocaleString()}</span>
                             </div>
                           </div>
                           {onDelete && (
-                            <button onClick={() => onDelete(userId, id)} className="w-8 h-8 flex items-center justify-center rounded-lg text-zinc-500 hover:text-red-300 hover:bg-red-500/10 transition-colors flex-shrink-0" title="Delete entry" aria-label={`Delete entry for ${name}`}>
+                            <button onClick={() => onDelete(userId, id)} className="w-8 h-8 flex items-center justify-center rounded-lg text-slate-500 dark:text-zinc-500 hover:text-red-600 dark:hover:text-red-300 hover:bg-red-500/10 transition-colors flex-shrink-0" title="Delete entry" aria-label={`Delete entry for ${name}`}>
                               <Trash2 size={13} aria-hidden="true" />
                             </button>
                           )}
@@ -479,27 +507,27 @@ function WarningActions({ guildId, userId, warning, member, onDeleted, onEdited,
             </div>
           ) : (
             <>
-              <button role="menuitem" className="w-full flex items-center gap-2 px-2 py-2 min-h-[40px] rounded-lg text-xs text-zinc-300 hover:bg-white/[0.06]"
+              <button role="menuitem" className="w-full flex items-center gap-2 px-2 py-2 min-h-[40px] rounded-lg text-xs text-slate-700 dark:text-zinc-300 hover:bg-slate-900/[0.05] dark:hover:bg-white/[0.06]"
                 onClick={() => { setReason(warning.reason || ''); setEditing(true); }}>
-                <Pencil size={12} className="text-violet-300 flex-shrink-0" aria-hidden="true" /> Edit reason
+                <Pencil size={12} className="text-violet-600 dark:text-violet-300 flex-shrink-0" aria-hidden="true" /> Edit reason
               </button>
-              <button role="menuitem" className="w-full flex items-center gap-2 px-2 py-2 min-h-[40px] rounded-lg text-xs text-zinc-300 hover:bg-white/[0.06]"
+              <button role="menuitem" className="w-full flex items-center gap-2 px-2 py-2 min-h-[40px] rounded-lg text-xs text-slate-700 dark:text-zinc-300 hover:bg-slate-900/[0.05] dark:hover:bg-white/[0.06]"
                 onClick={() => run('note', async () => {
                   const text = warning.reason ? `From warning: ${warning.reason}` : 'Note from warning';
                   await api.post(`/api/guild/${guildId}/members/${userId}/notes`, { text });
                   toast.success('Note created from warning');
                   onOpenNotes?.(member || { id: userId, username: userId });
                 })}>
-                <StickyNote size={12} className="text-cyan-300 flex-shrink-0" aria-hidden="true" /> Add as note
+                <StickyNote size={12} className="text-cyan-600 dark:text-cyan-300 flex-shrink-0" aria-hidden="true" /> Add as note
               </button>
-              <button role="menuitem" className="w-full flex items-center gap-2 px-2 py-2 min-h-[40px] rounded-lg text-xs text-zinc-300 hover:bg-white/[0.06]"
+              <button role="menuitem" className="w-full flex items-center gap-2 px-2 py-2 min-h-[40px] rounded-lg text-xs text-slate-700 dark:text-zinc-300 hover:bg-slate-900/[0.05] dark:hover:bg-white/[0.06]"
                 onClick={() => {
                   navigator.clipboard?.writeText(id).then(() => toast.success('Warning ID copied')).catch(() => {});
                   setOpen(false);
                 }}>
-                <Copy size={12} className="text-zinc-400 flex-shrink-0" aria-hidden="true" /> Copy ID
+                <Copy size={12} className="text-slate-500 dark:text-zinc-400 flex-shrink-0" aria-hidden="true" /> Copy ID
               </button>
-              <button role="menuitem" className="w-full flex items-center gap-2 px-2 py-2 min-h-[40px] rounded-lg text-xs text-zinc-300 hover:bg-white/[0.06]"
+              <button role="menuitem" className="w-full flex items-center gap-2 px-2 py-2 min-h-[40px] rounded-lg text-xs text-slate-700 dark:text-zinc-300 hover:bg-slate-900/[0.05] dark:hover:bg-white/[0.06]"
                 disabled={pending === 'timeout'}
                 onClick={() => run('timeout', async () => {
                   await api.post(`/api/guild/${guildId}/members/${userId}/action`, {
@@ -507,10 +535,10 @@ function WarningActions({ guildId, userId, warning, member, onDeleted, onEdited,
                   });
                   toast.success('Timed out 10 minutes');
                 })}>
-                <Clock size={12} className="text-yellow-300 flex-shrink-0" aria-hidden="true" /> Timeout 10m
+                <Clock size={12} className="text-amber-600 dark:text-yellow-300 flex-shrink-0" aria-hidden="true" /> Timeout 10m
               </button>
-              <div className="h-px bg-white/[0.06] my-1" aria-hidden="true" />
-              <button role="menuitem" className="w-full flex items-center gap-2 px-2 py-2 min-h-[40px] rounded-lg text-xs text-red-300 hover:bg-red-500/10"
+              <div className="h-px bg-slate-200 dark:bg-white/[0.06] my-1" aria-hidden="true" />
+              <button role="menuitem" className="w-full flex items-center gap-2 px-2 py-2 min-h-[40px] rounded-lg text-xs text-red-600 dark:text-red-300 hover:bg-red-500/10"
                 disabled={pending === 'delete'}
                 onClick={() => run('delete', async () => {
                   await api.delete(`/api/guild/${guildId}/members/${userId}/warnings/${id}`);
@@ -519,7 +547,7 @@ function WarningActions({ guildId, userId, warning, member, onDeleted, onEdited,
                 })}>
                 <Trash2 size={12} /> Delete warning
               </button>
-              <button className="w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs text-red-400 hover:bg-red-500/10"
+              <button className="w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs text-red-600 dark:text-red-400 hover:bg-red-500/10"
                 disabled={pending === 'clear'}
                 onClick={() => run('clear', async () => {
                   await api.delete(`/api/guild/${guildId}/members/${userId}/warnings`);
@@ -608,17 +636,17 @@ function WarningsDesk({ guild, warnings, members, onDeleted, onEdited, onCleared
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-3">
         <div className="cyber-card p-3 text-center">
-          <p className="text-xl font-bold text-yellow-400">{total}</p>
-          <p className="text-xs text-zinc-600">Total Warnings</p>
+          <p className="text-xl font-bold text-amber-600 dark:text-yellow-400">{total}</p>
+          <p className="text-xs text-slate-500 dark:text-zinc-600">Total Warnings</p>
         </div>
         <div className="cyber-card p-3 text-center">
-          <p className="text-xl font-bold text-orange-400">{users}</p>
-          <p className="text-xs text-zinc-600">Members Warned</p>
+          <p className="text-xl font-bold text-orange-600 dark:text-orange-400">{users}</p>
+          <p className="text-xs text-slate-500 dark:text-zinc-600">Members Warned</p>
         </div>
       </div>
       {total > 0 && (
         <div className="flex items-center justify-between gap-3 cyber-card px-4 py-3">
-          <p className="text-xs text-zinc-500">Delete a single warning, clear one member, or wipe the whole list.</p>
+          <p className="text-xs text-slate-600 dark:text-zinc-500">Delete a single warning, clear one member, or wipe the whole list.</p>
           <button
             type="button"
             disabled={clearingAll || !canAdmin}
@@ -637,7 +665,7 @@ function WarningsDesk({ guild, warnings, members, onDeleted, onEdited, onCleared
       )}
       <div className="cyber-card p-3">
         <div className="relative">
-          <Search size={14} className="absolute start-3 top-1/2 -translate-y-1/2 text-zinc-500" aria-hidden="true" />
+          <Search size={14} className="absolute start-3 top-1/2 -translate-y-1/2 text-slate-500 dark:text-zinc-400 pointer-events-none" aria-hidden="true" />
           <input type="text" placeholder="Filter by username or user ID..." aria-label="Filter by username or user ID" value={filter}
             onChange={(e) => setFilter(e.target.value)} className="cyber-input ps-9" />
         </div>
@@ -647,14 +675,14 @@ function WarningsDesk({ guild, warnings, members, onDeleted, onEdited, onCleared
           <EmptyState icon={AlertTriangle} title={filter ? 'Nothing matches that filter.' : 'No warnings recorded yet.'} subtitle="Use Staff → Warn on a member, then manage each warning here." />
         </div>
       ) : (
-        <div className="cyber-card overflow-hidden divide-y divide-white/[0.04]">
+        <div className="cyber-card overflow-hidden divide-y divide-slate-200/80 dark:divide-white/[0.04]">
           {grouped.map(([userId, rows]) => {
             const member = members.find((m) => m.id === userId) || { id: userId, username: userId };
             const name = member.displayName || member.username || userId;
             const isOpen = expanded.has(userId);
             return (
               <div key={userId}>
-                <div className="flex items-center gap-3 px-4 py-3 hover:bg-white/[0.02]">
+                <div className="flex items-center gap-3 px-4 py-3 hover:bg-slate-900/[0.03] dark:hover:bg-white/[0.02]">
                   <button
                     className="flex-1 flex items-center gap-3 text-start min-w-0"
                     onClick={() => setExpanded((prev) => {
@@ -666,12 +694,12 @@ function WarningsDesk({ guild, warnings, members, onDeleted, onEdited, onCleared
                     <MemberAvatar member={member} />
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">
-                        <p className="text-sm font-semibold text-white truncate">{name}</p>
+                        <p className="text-sm font-semibold text-slate-900 dark:text-white truncate">{name}</p>
                         <WarnCount count={rows.length} />
                       </div>
-                      <p className="text-[11px] text-zinc-600 mt-0.5">{member.username ? `@${member.username}` : userId}</p>
+                      <p className="text-[11px] text-slate-500 dark:text-zinc-600 mt-0.5">{member.username ? `@${member.username}` : userId}</p>
                     </div>
-                    <ChevronDown size={14} className={`text-zinc-600 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+                    <ChevronDown size={14} className={`text-slate-500 dark:text-zinc-600 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
                   </button>
                   <button onClick={() => onOpenNotes(member)} className="cyber-icon-button" title="Notes">
                     <StickyNote size={14} />
@@ -696,18 +724,18 @@ function WarningsDesk({ guild, warnings, members, onDeleted, onEdited, onCleared
                   </button>
                 </div>
                 {isOpen && (
-                  <div className="bg-white/[0.015] border-t border-white/[0.04]">
+                  <div className="bg-slate-900/[0.02] dark:bg-white/[0.015] border-t border-slate-200/80 dark:border-white/[0.04]">
                     {rows.map((row, i) => (
-                      <div key={warningId(row, i)} className="flex items-start gap-3 px-6 py-3 border-b border-white/[0.03] last:border-0">
-                        <div className="w-5 h-5 rounded-full bg-yellow-500/10 border border-yellow-500/20 flex items-center justify-center text-[10px] font-bold text-yellow-400 flex-shrink-0 mt-0.5">
+                      <div key={warningId(row, i)} className="flex items-start gap-3 px-6 py-3 border-b border-slate-200/70 dark:border-white/[0.03] last:border-0">
+                        <div className="w-5 h-5 rounded-full bg-yellow-500/10 border border-yellow-500/20 flex items-center justify-center text-[10px] font-bold text-amber-700 dark:text-yellow-400 flex-shrink-0 mt-0.5">
                           {i + 1}
                         </div>
                           <div className="flex-1 min-w-0">
-                            <p className="text-sm text-white">{row.reason || <span className="text-zinc-500 italic">No reason</span>}</p>
+                            <p className="text-sm text-slate-900 dark:text-white">{row.reason || <span className="text-slate-500 dark:text-zinc-500 italic">No reason</span>}</p>
                             <div className="flex items-center gap-3 mt-1 flex-wrap">
-                              <span className="flex items-center gap-1 text-[11px] text-zinc-500"><User size={9} aria-hidden="true" />{row.moderator || 'Unknown'}</span>
-                              <span className="flex items-center gap-1 text-[11px] text-zinc-500"><Clock size={9} aria-hidden="true" />{row.timestamp ? new Date(row.timestamp).toLocaleString() : '—'}</span>
-                              {row.id && <span className="text-[10px] text-zinc-500 font-mono">{row.id}</span>}
+                              <span className="flex items-center gap-1 text-[11px] text-slate-500 dark:text-zinc-500"><User size={9} aria-hidden="true" />{row.moderator || 'Unknown'}</span>
+                              <span className="flex items-center gap-1 text-[11px] text-slate-500 dark:text-zinc-500"><Clock size={9} aria-hidden="true" />{row.timestamp ? new Date(row.timestamp).toLocaleString() : '—'}</span>
+                              {row.id && <span className="text-[10px] text-slate-500 dark:text-zinc-500 font-mono">{row.id}</span>}
                             </div>
                           </div>
                         <div className="flex items-center gap-1.5 flex-shrink-0">
@@ -744,7 +772,7 @@ function WarningsDesk({ guild, warnings, members, onDeleted, onEdited, onCleared
 function MemberRow({ member, guildId, warnCount, noteCount, onAction, onOpenNotes, onOpenProfile, index, canMod = true }) {
   return (
     <div
-      className="flex items-center gap-3 px-4 py-3 hover:bg-white/[0.02] transition-colors group"
+      className="flex items-center gap-3 px-4 py-3 hover:bg-slate-900/[0.03] dark:hover:bg-white/[0.02] transition-colors group"
       style={{ animationDelay: `${Math.min(index, 20) * 25}ms` }}
     >
       <button type="button" onClick={() => onOpenProfile?.(member)} className="flex-shrink-0" title="Open profile">
@@ -752,11 +780,11 @@ function MemberRow({ member, guildId, warnCount, noteCount, onAction, onOpenNote
       </button>
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2 flex-wrap">
-          <button type="button" onClick={() => onOpenProfile?.(member)} className="text-sm font-semibold text-white truncate hover:text-cyan-200 text-start">
+          <button type="button" onClick={() => onOpenProfile?.(member)} className="text-sm font-semibold text-slate-900 dark:text-white truncate hover:text-cyan-700 dark:hover:text-cyan-200 text-start">
             {member.displayName || member.username}
           </button>
           {member.isStaff && (
-            <span className="flex-shrink-0 flex items-center gap-0.5 text-[10px] px-1.5 py-0.5 rounded bg-yellow-500/10 text-yellow-400 border border-yellow-500/20">
+            <span className="flex-shrink-0 flex items-center gap-0.5 text-[10px] px-1.5 py-0.5 rounded bg-yellow-500/10 text-amber-700 dark:text-yellow-400 border border-yellow-500/20">
               <Crown size={8} /> Staff
             </span>
           )}
@@ -765,10 +793,10 @@ function MemberRow({ member, guildId, warnCount, noteCount, onAction, onOpenNote
           <NoteCount count={noteCount} />
         </div>
         <div className="flex items-center gap-3 mt-0.5 flex-wrap">
-          <span className="text-[11px] text-zinc-500">@{member.username}</span>
-          {member.highestRole && <span className="text-[11px] text-zinc-400">{member.highestRole}</span>}
-          <span className="text-[11px] text-zinc-500">{member.roles} role{member.roles !== 1 ? 's' : ''}</span>
-          {member.joinedAt && <span className="text-[11px] text-zinc-500">Joined {new Date(member.joinedAt).toLocaleDateString()}</span>}
+          <span className="text-[11px] text-slate-500 dark:text-zinc-500">@{member.username}</span>
+          {member.highestRole && <span className="text-[11px] text-slate-600 dark:text-zinc-400">{member.highestRole}</span>}
+          <span className="text-[11px] text-slate-500 dark:text-zinc-500">{member.roles} role{member.roles !== 1 ? 's' : ''}</span>
+          {member.joinedAt && <span className="text-[11px] text-slate-500 dark:text-zinc-500">Joined {new Date(member.joinedAt).toLocaleDateString()}</span>}
         </div>
       </div>
       <div className="flex-shrink-0 flex items-center gap-1.5 opacity-100 md:opacity-0 md:group-hover:opacity-100 md:focus-within:opacity-100 md:group-focus-visible:opacity-100 transition-opacity">
@@ -918,7 +946,7 @@ export default function Members({ guild, permLevel = 0 }) {
     } catch (e) { toast.error(e.message || 'Failed to delete note'); }
   };
 
-  if (!guild) return <div className="p-6 text-zinc-500 text-sm">Select a server first.</div>;
+  if (!guild) return <div className="p-6 text-slate-600 dark:text-zinc-400 text-sm">Select a server first.</div>;
 
   const tabs = [
     { id: 'members', label: 'Members', icon: Users },
@@ -939,7 +967,7 @@ export default function Members({ guild, permLevel = 0 }) {
       />
 
       {!canMod && (
-        <p className="text-[11px] text-amber-300/80 flex items-center gap-1.5" role="note">Read-only access — Mod level or higher is required for staff actions.</p>
+        <p className="text-[11px] text-amber-700 dark:text-amber-300/80 flex items-center gap-1.5" role="note">Read-only access — Mod level or higher is required for staff actions.</p>
       )}
 
       <div className="seg-tabs mb-1" role="group" aria-label="Member views">
@@ -992,23 +1020,23 @@ export default function Members({ guild, permLevel = 0 }) {
         <>
           <div className="grid grid-cols-3 gap-3 mb-4">
             <div className="cyber-card p-3 text-center">
-              <p className="text-xl font-bold text-white">{guild.memberCount?.toLocaleString() || members.length}</p>
-              <p className="text-xs text-zinc-600">Total Members</p>
+              <p className="text-xl font-bold text-slate-900 dark:text-white tabular-nums">{guild.memberCount?.toLocaleString() || members.length}</p>
+              <p className="text-xs text-slate-600 dark:text-zinc-400">Total Members</p>
             </div>
             <div className="cyber-card p-3 text-center">
-              <p className="text-xl font-bold text-yellow-400">{staff.length || members.filter((m) => m.isStaff).length}</p>
-              <p className="text-xs text-zinc-600">Staff</p>
+              <p className="text-xl font-bold text-amber-600 dark:text-yellow-400 tabular-nums">{staff.length || members.filter((m) => m.isStaff).length}</p>
+              <p className="text-xs text-slate-600 dark:text-zinc-400">Staff</p>
             </div>
             <div className="cyber-card p-3 text-center">
-              <p className="text-xl font-bold text-cyan-300">{Object.values(noteCounts).reduce((a, b) => a + b, 0)}</p>
-              <p className="text-xs text-zinc-600">Notes</p>
+              <p className="text-xl font-bold text-cyan-700 dark:text-cyan-300 tabular-nums">{Object.values(noteCounts).reduce((a, b) => a + b, 0)}</p>
+              <p className="text-xs text-slate-600 dark:text-zinc-400">Notes</p>
             </div>
           </div>
 
           {tab === 'members' && (
             <div className="cyber-card p-3 mb-4">
               <div className="relative">
-                <Search size={14} className="absolute start-3 top-1/2 -translate-y-1/2 text-zinc-500" aria-hidden="true" />
+                <Search size={14} className="absolute start-3 top-1/2 -translate-y-1/2 text-slate-500 dark:text-zinc-500" aria-hidden="true" />
                 <input
                   type="text"
                   placeholder="Search by username, display name, or user ID..."
@@ -1017,7 +1045,7 @@ export default function Members({ guild, permLevel = 0 }) {
                   onChange={(e) => setQuery(e.target.value)}
                   className="cyber-input ps-9"
                 />
-                {searching && <Loader2 size={14} className="absolute end-3 top-1/2 -translate-y-1/2 text-cyan-400 animate-spin" aria-hidden="true" />}
+                {searching && <Loader2 size={14} className="absolute end-3 top-1/2 -translate-y-1/2 text-cyan-600 dark:text-cyan-400 animate-spin" aria-hidden="true" />}
                 {searching && <span className="sr-only" role="status">Searching members…</span>}
               </div>
             </div>
@@ -1025,7 +1053,7 @@ export default function Members({ guild, permLevel = 0 }) {
 
           {membersError && tab === 'members' && (
             <div className="cyber-warning flex items-center justify-between gap-3" role="alert">
-              <p className="text-xs text-amber-100 leading-relaxed">{membersError}</p>
+              <p className="text-xs text-amber-900 dark:text-amber-100 leading-relaxed">{membersError}</p>
               <button
                 type="button"
                 onClick={() => loadMembers(query)}
@@ -1054,7 +1082,7 @@ export default function Members({ guild, permLevel = 0 }) {
             </div>
           ) : (
             <div className="cyber-card overflow-hidden">
-              <div className="divide-y divide-white/[0.04]">
+              <div className="divide-y divide-slate-200/80 dark:divide-white/[0.04]">
                 {list.map((member, i) => (
                   <MemberRow
                     key={member.id}
@@ -1070,8 +1098,8 @@ export default function Members({ guild, permLevel = 0 }) {
                   />
                 ))}
               </div>
-              <div className="px-4 py-2.5 border-t border-white/5 bg-white/[0.02]">
-                <p className="text-[11px] text-zinc-400" role={searching && tab === 'members' ? 'status' : undefined} aria-live={searching && tab === 'members' ? 'polite' : undefined}>
+              <div className="px-4 py-2.5 border-t border-slate-200 dark:border-white/5 bg-slate-900/[0.02] dark:bg-white/[0.02]">
+                <p className="text-[11px] text-slate-600 dark:text-zinc-400" role={searching && tab === 'members' ? 'status' : undefined} aria-live={searching && tab === 'members' ? 'polite' : undefined}>
                   {membersError && tab === 'members' && members.length > 0
                     ? (query.trim() ? 'Search failed — showing the previous results.' : 'Refresh failed — showing the previous member list.')
                     : searching && tab === 'members'
