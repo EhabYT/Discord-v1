@@ -119,8 +119,8 @@ const MUST_401 = [
     const hasSecurityHeaders = response => {
         const csp = response.headers['content-security-policy'] || '';
         return csp.includes("default-src 'self'")
+            && csp.includes("frame-ancestors 'self'")
             && response.headers['x-content-type-options'] === 'nosniff'
-            && response.headers['x-frame-options'] === 'SAMEORIGIN'
             && response.headers['referrer-policy'] === 'no-referrer'
             && /microphone=\(\)/.test(response.headers['permissions-policy'] || '');
     };

@@ -10,6 +10,7 @@ import { timeAgo } from '../lib/time.js';
 import PageHeader from '../components/PageHeader.jsx';
 import StatCard from '../components/StatCard.jsx';
 import CopyButton from '../components/CopyButton.jsx';
+import ArchitectureStack from '../components/ArchitectureStack.jsx';
 import { useI18n } from '../i18n.jsx';
 
 const CHECK_META = {
@@ -359,6 +360,14 @@ export default function SystemStatus({ pageHint, onNavigate, developerAccess = {
           <span className="cyber-badge-yellow">{snapshot?.capabilities?.storage || 'supabase-postgresql'}</span>
         </div>
       </section>
+
+      <div className="[&>section]:!px-0 [&>section]:!max-w-none [&>section]:!pb-0">
+        <ArchitectureStack
+          health={stats ? { ok: true, botOnline: !!snapshot?.checks?.botOnline } : null}
+          snapshot={snapshot}
+          onNavigate={onNavigate}
+        />
+      </div>
     </div>
   );
 }

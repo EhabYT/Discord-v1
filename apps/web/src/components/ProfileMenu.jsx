@@ -1,10 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ChevronDown, LogIn, LogOut, Settings, ShieldCheck, UserRound } from 'lucide-react';
+import { ChevronDown, LogIn, LogOut, Settings, ShieldCheck, Terminal, UserRound } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext.jsx';
 import { clearAuthToken } from '../services/api.js';
 import { useI18n } from '../i18n.jsx';
 
-export default function ProfileMenu({ onNavigate }) {
+export default function ProfileMenu({ onNavigate, developerAccess = {} }) {
   const { auth, account, discord, displayUser: me } = useAuth();
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
@@ -12,6 +12,9 @@ export default function ProfileMenu({ onNavigate }) {
   const [signingOut, setSigningOut] = useState(false);
   const wrapRef = useRef(null);
   const triggerRef = useRef(null);
+  const canSeeDeveloper = developerAccess?.baseRole !== 'NONE' && developerAccess?.baseRole !== undefined
+    || developerAccess?.role !== 'NONE' && developerAccess?.role !== undefined
+    || developerAccess?.canUnlock === true;
 
   const avatar = !imgFailed ? (account?.avatarUrl || discord?.avatar || me?.avatar || me?.avatar_url || '') : '';
   const name = account?.displayName || account?.username || me?.username || discord?.username || t('nav.profile', 'Profile');
@@ -171,6 +174,17 @@ export default function ProfileMenu({ onNavigate }) {
               <ShieldCheck size={14} className="text-slate-500 dark:text-zinc-400 flex-shrink-0" aria-hidden="true" />
               <span>{t('nav.accountSecurity', 'Account Security')}</span>
             </button>
+            {canSeeDeveloper && (
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => go('developer', '/developer')}
+                className="w-full flex items-center gap-2.5 px-2.5 py-2 min-h-[40px] rounded-xl text-xs font-medium text-fuchsia-700 dark:text-fuchsia-300 hover:bg-fuchsia-500/10 transition-colors text-start"
+              >
+                <Terminal size={14} className="flex-shrink-0" aria-hidden="true" />
+                <span>{t('nav.developer', 'Control Center')}</span>
+              </button>
+            )}
           </div>
 
           {auth?.loggedIn && (

@@ -10,6 +10,7 @@ import { ToastProvider } from './components/Toast.jsx';
 // eagerly pulled ~22 kB of marketing UI plus 25 lucide icons into the initial
 // bundle paid by every login. Lazy-load it like every other page.
 const Home = lazy(() => import('./pages/Home.jsx'));
+const ArchitecturePage = lazy(() => import('./pages/ArchitecturePage.jsx'));
 
 // Load dashboard tools only when they are opened. The previous eager imports
 // shipped every admin page in one 617 kB bundle, slowing down login and mobile
@@ -33,6 +34,8 @@ const LiveFeed = lazy(() => import('./pages/LiveFeed.jsx'));
 const EmbedBuilder = lazy(() => import('./pages/EmbedBuilder.jsx'));
 const AutoResponder = lazy(() => import('./pages/AutoResponder.jsx'));
 const Commands = lazy(() => import('./pages/Commands.jsx'));
+const CommandLogs = lazy(() => import('./pages/CommandLogs.jsx'));
+const AuditLogs = lazy(() => import('./pages/AuditLogs.jsx'));
 const Developer = lazy(() => import('./pages/Developer.jsx'));
 const Verification = lazy(() => import('./pages/Verification.jsx'));
 const ReactionRoles = lazy(() => import('./pages/ReactionRoles.jsx'));
@@ -51,7 +54,7 @@ const VerifyEmail = lazy(() => import('./pages/VerifyEmail.jsx'));
 const AccountSecurity = lazy(() => import('./pages/AccountSecurity.jsx'));
 const AccountSettings = lazy(() => import('./pages/AccountSettings.jsx'));
 import api from './api.js';
-import { PATH_ROUTES, sanitizeReturn, consumeReturn } from './lib/returnUrl.js';
+import { PATH_ROUTES, sanitizeReturn, consumeReturn, rememberReturn } from './lib/returnUrl.js';
 import { useAuth } from './auth/AuthContext.jsx';
 import { PAGE_TITLES, PAGE_HINTS, DOCK_PAGES, SEARCHABLE_PAGES } from './nav.js';
 import { rememberRecentPage } from './lib/clipboard.js';
@@ -80,8 +83,12 @@ const PAGES = {
   welcome: WelcomeAutoResponse,
   verification: Verification,
   logs: Logs,
+  auditlogs: AuditLogs,
+  commandlogs: CommandLogs,
   security: Security,
   commands: Commands,
+  commandsCatalog: Commands,
+  architecture: ArchitecturePage,
   settings: ServerSettings,
   botcontrols: BotControls,
   permissions: Permissions,
@@ -138,8 +145,9 @@ function isDeveloperAreaPage(page) {
 }
 
 // Pages that never require authentication. Everything else (including the
-// public landing `home`) is either public by design or behind the guard below.
-const AUTH_PUBLIC_PAGES = new Set(['login', 'register', 'forgotPassword', 'resetPassword', 'verifyEmail']);
+// public landing `home` and public `/commands` catalog) is either public by
+// design or behind the guard below.
+const AUTH_PUBLIC_PAGES = new Set(['commandsCatalog', 'architecture', 'login', 'register', 'forgotPassword', 'resetPassword', 'verifyEmail']);
 
 function getHashPage() {
   if (typeof window === 'undefined') return 'home';
@@ -407,6 +415,34 @@ function AppShell() {
   const [collapsed, setCollapsed] = useState(rememberedCollapsed);
 
   const navigate = useCallback((p) => {
+    if (p === 'commandsCatalog' || p === 'architecture') {
+      if (typeof window !== 'undefined') {
+        const expectedPath = p === 'commandsCatalog' ? '/commands' : '/architecture';
+        if (window.location.pathname !== expectedPath) {
+          try {
+            window.history.pushState({}, '', expectedPath);
+          } catch {
+            window.location.assign(expectedPath);
+            return;
+          }
+        }
+      }
+      setPage(p);
+      setMobileOpen(false);
+      return;
+    }
+    if (p === 'home') {
+      setPage('home');
+      if (typeof window !== 'undefined' && (window.location.pathname !== '/' || window.location.hash || window.location.search)) {
+        try {
+          window.history.pushState({}, '', '/');
+        } catch {
+          window.location.assign('/');
+        }
+      }
+      setMobileOpen(false);
+      return;
+    }
     setPage(p);
     if (typeof window !== 'undefined' && window.location.pathname !== '/') {
       try {
@@ -432,7 +468,11 @@ function AppShell() {
   useEffect(() => {
     const onHash = () => { setPage(getHashPage()); };
     window.addEventListener('hashchange', onHash);
-    return () => window.removeEventListener('hashchange', onHash);
+    window.addEventListener('popstate', onHash);
+    return () => {
+      window.removeEventListener('hashchange', onHash);
+      window.removeEventListener('popstate', onHash);
+    };
   }, []);
 
   // Reset the content scroll on navigation: the <main> element persists across
@@ -546,16 +586,34 @@ function AppShell() {
     }
   }, [authLoading, auth.loggedIn, auth.discordLinked]);
 
+  const refreshDeveloperAccess = useCallback((next) => {
+    if (next && typeof next === 'object') {
+      setDeveloperAccess(next);
+      return Promise.resolve(next);
+    }
+    return api.get('/api/developer/whoami')
+      .then((dev) => {
+        const safe = dev || { role: 'NONE', baseRole: 'NONE', unlocked: false };
+        setDeveloperAccess(safe);
+        return safe;
+      })
+      .catch(() => {
+        const fallback = { role: 'NONE', baseRole: 'NONE', unlocked: false };
+        setDeveloperAccess(fallback);
+        return fallback;
+      });
+  }, []);
+
   useEffect(() => {
     // Wait for the auth state first: logged-out visitors (homepage, login,
     // register) must not fire session-gated calls that can only 401.
-    // /api/health stays public and always loads.
+    // /api/health and /api/developer/whoami stay public and report local
+    // bootstrap / health readiness without 401 noise.
     if (authLoading) return;
-    const loggedIn = !!auth.loggedIn;
     loadGuilds();
     Promise.all([
       api.get('/api/health').catch(() => null),
-      loggedIn ? api.get('/api/developer/whoami').catch(() => ({ role: 'NONE', baseRole: 'NONE', unlocked: false })) : Promise.resolve({ role: 'NONE', baseRole: 'NONE', unlocked: false }),
+      api.get('/api/developer/whoami').catch(() => ({ role: 'NONE', baseRole: 'NONE', unlocked: false })),
     ]).then(([h, dev]) => {
       setDeveloperAccess(dev || { role: 'NONE', baseRole: 'NONE', unlocked: false });
       setHealth(h);
@@ -630,11 +688,12 @@ function AppShell() {
     if (auth.authRequired === false) return;
     if (page === 'home' || AUTH_PUBLIC_PAGES.has(page)) return;
     if (auth.loggedIn) return;
+    if (isDeveloperAreaPage(page) && developerAccess.canUnlock) return;
     const ret = PATH_ROUTES[window.location.pathname]
       ? `${window.location.pathname}${window.location.search}`
       : `#${page}`;
     window.location.replace(`/login?return=${window.encodeURIComponent(ret)}`);
-  }, [loading, authLoading, auth, page]);
+  }, [loading, authLoading, auth, page, developerAccess.canUnlock]);
 
   // A Discord OAuth round-trip always lands on /#overview, dropping any
   // ?return= the sign-in started with. Login/Register preserve it in
@@ -678,12 +737,14 @@ function AppShell() {
   const PageComponent = PAGES[page] || Overview;
   const isLive = page === 'livefeed';
   const isHome = page === 'home';
+  const isCommandsCatalog = page === 'commandsCatalog';
+  const isArchitecturePage = page === 'architecture';
   const isDeveloperPage = isDeveloperAreaPage(page);
   const initialTab = developerInitialTab(page);
   const canSeeSystem = developerAccess.baseRole !== 'NONE'
     || developerAccess.role !== 'NONE'
     || developerAccess.canUnlock === true;
-  const systemPageDenied = isDeveloperPage && !canSeeSystem;
+  const systemPageDenied = page === 'system' && !canSeeSystem;
   // The Music desk is developer-only (SUPPORT excluded), mirroring the
   // backend SYSTEM_ROLES.DEVELOPER gate on /api/music/*.
   const canSeeMusicDesk = ['DEVELOPER', 'SUPER_ADMIN'].includes(developerAccess.baseRole)
@@ -728,6 +789,14 @@ function AppShell() {
         {isHome ? (
           <Suspense fallback={<AuthLoading />}>
             <Home health={health} auth={auth} onEnter={(id) => navigate(id || 'overview')} />
+          </Suspense>
+        ) : isCommandsCatalog ? (
+          <Suspense fallback={<AuthLoading />}>
+            <Commands publicView health={health} auth={auth} onNavigate={navigate} />
+          </Suspense>
+        ) : isArchitecturePage ? (
+          <Suspense fallback={<AuthLoading />}>
+            <ArchitecturePage health={health} auth={auth} onNavigate={navigate} />
           </Suspense>
         ) : (
         <div className="app-dvh flex overflow-hidden">
@@ -833,7 +902,7 @@ function AppShell() {
                     : <WifiOff size={14} aria-hidden="true" />}
                 </span>
 
-                <ProfileMenu onNavigate={navigate} />
+                <ProfileMenu onNavigate={navigate} developerAccess={developerAccess} />
               </div>
             </header>
 
@@ -886,14 +955,42 @@ function AppShell() {
                       : settingsDenied
                         ? t('denied.settings', 'Server Settings are available only to configured DEVELOPER or SUPER_ADMIN identities.')
                       : t('denied.developer', 'This backend page is available only to configured SUPPORT, DEVELOPER, or SUPER_ADMIN identities.')}</p>
-                    <button onClick={() => navigate('overview')} className="cyber-button mt-5">{t('denied.back', 'Return to dashboard')}</button>
+                    <div className="mt-5 flex flex-wrap justify-center gap-2.5">
+                      {auth.oauthEnabled && !auth.discordLinked && (
+                        <a
+                          href="/api/auth/discord"
+                          onClick={() => rememberReturn(`#${page}`)}
+                          className="cyber-button-solid inline-flex items-center justify-center"
+                        >
+                          {t('common.loginDiscord', 'Login with Discord')}
+                        </a>
+                      )}
+                      {developerAccess.mfaRequired && (
+                        <button type="button" onClick={() => navigate('accountSecurity')} className="cyber-button-solid">
+                          {t('dev.openSecurity', 'Enable 2FA in Account Security')}
+                        </button>
+                      )}
+                      {developerAccess.canUnlock && !developerAccess.unlocked && (
+                        <button type="button" onClick={() => navigate('developer')} className="cyber-button-solid">
+                          {t('dev.unlockControlCenter', 'Developer unlock')}
+                        </button>
+                      )}
+                      <button onClick={() => navigate('overview')} className="cyber-button">{t('denied.back', 'Return to dashboard')}</button>
+                    </div>
                   </div>
                 </div>
               ) : isDeveloperPage ? (
                 <div className="h-full animate-fade-in">
                   <PageErrorBoundary key={page}>
                     <Suspense fallback={<PageLoading />}>
-                      <PageComponent pageHint={PAGE_HINTS[page]} onNavigate={navigate} developerAccess={developerAccess} {...(initialTab === undefined ? {} : { initialTab })} />
+                      <PageComponent
+                        pageHint={PAGE_HINTS[page]}
+                        onNavigate={navigate}
+                        developerAccess={developerAccess}
+                        auth={auth}
+                        onAccessChange={refreshDeveloperAccess}
+                        {...(initialTab === undefined ? {} : { initialTab })}
+                      />
                     </Suspense>
                   </PageErrorBoundary>
                 </div>
@@ -902,6 +999,14 @@ function AppShell() {
                   <PageErrorBoundary key={page}>
                     <Suspense fallback={<PageLoading />}>
                       <PageComponent account={account} discord={discord} auth={auth} onNavigate={navigate} />
+                    </Suspense>
+                  </PageErrorBoundary>
+                </div>
+              ) : page === 'commands' && !selectedGuild ? (
+                <div className="h-full animate-fade-in">
+                  <PageErrorBoundary key={page}>
+                    <Suspense fallback={<PageLoading />}>
+                      <Commands permLevel={permLevel} onNavigate={navigate} />
                     </Suspense>
                   </PageErrorBoundary>
                 </div>
@@ -979,7 +1084,7 @@ function AppShell() {
         </div>
         )}
 
-        {!isHome && !mobileOpen && !paletteOpen && !debugOpen && (
+        {!isHome && !isCommandsCatalog && !isArchitecturePage && !mobileOpen && !paletteOpen && !debugOpen && (
           <MobileDock page={page} onNavigate={navigate} onSearch={() => setPaletteOpen(true)} canSeeMusicDesk={canSeeMusicDesk} />
         )}
 

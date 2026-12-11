@@ -4,6 +4,8 @@ import LanguageMenu from '../components/LanguageMenu.jsx';
 import ThemeToggle from '../components/ThemeToggle.jsx';
 import ProfileMenu from '../components/ProfileMenu.jsx';
 import OAuthButtons from '../auth/OAuthButtons.jsx';
+import ArchitectureStack from '../components/ArchitectureStack.jsx';
+import api from '../api.js';
 import {
   AlertTriangle, ArrowRight, BarChart3, ChevronRight, Gift, LayoutDashboard, Music, Shield, Ticket,
   Trophy, Users, Zap, Command, Radio, MessageSquare, SlidersHorizontal, Play, Hash, Lock, Lightbulb,
@@ -64,6 +66,16 @@ function formatUptime(ms) {
 
 export default function Home({ health, auth, onEnter }) {
   const { t } = useI18n();
+  const [v2Status, setV2Status] = React.useState(null);
+
+  React.useEffect(() => {
+    let active = true;
+    api.get('/api/v2/status')
+      .then((data) => { if (active && data) setV2Status(data); })
+      .catch(() => {});
+    return () => { active = false; };
+  }, []);
+
   const authError = String(auth?.oauthError || '');
   const databaseUnavailable = authError.includes('Supabase PostgreSQL is unreachable');
   const authErrorTitle = databaseUnavailable
@@ -73,7 +85,39 @@ export default function Home({ health, auth, onEnter }) {
     ? t('home.loginDatabaseHelp', 'Check that the Supabase project is active and Render DATABASE_URL uses its Session Pooler URI.')
     : t('home.loginConfigHelp', 'Update the Render environment and redeploy.');
   const online = !!health?.botOnline;
+  const openCommands = (cmdName = '') => {
+    const clean = String(cmdName || '').replace(/^\//, '').trim().toLowerCase();
+    const targetUrl = clean ? `/commands?cmd=${window.encodeURIComponent(clean)}` : '/commands';
+    if (typeof window !== 'undefined' && typeof onEnter === 'function') {
+      try {
+        window.history.pushState({}, '', targetUrl);
+        onEnter('commandsCatalog');
+        return;
+      } catch {
+        /* fall back to full navigation */
+      }
+    }
+    window.location.assign(targetUrl);
+  };
+  const openArchitecture = (layerId = '') => {
+    const cleanLayer = String(layerId || '').trim().toLowerCase();
+    const targetUrl = cleanLayer ? `/architecture?layer=${window.encodeURIComponent(cleanLayer)}` : '/architecture';
+    if (typeof window !== 'undefined' && typeof onEnter === 'function') {
+      try {
+        window.history.pushState({}, '', targetUrl);
+        onEnter('architecture');
+        return;
+      } catch {
+        /* fall back to full navigation */
+      }
+    }
+    window.location.assign(targetUrl);
+  };
   const go = (id) => {
+    if (id === 'commands') {
+      openCommands('');
+      return;
+    }
     const target = id || 'overview';
     if (auth?.loggedIn || auth?.authRequired === false) {
       onEnter(target);
@@ -95,6 +139,26 @@ export default function Home({ health, auth, onEnter }) {
           </a>
 
           <div className="flex items-center gap-2 flex-shrink-0">
+            <a
+              href="/architecture"
+              onClick={(e) => {
+                e.preventDefault();
+                openArchitecture();
+              }}
+              className="hidden md:inline-flex items-center min-h-[40px] px-3 text-xs font-medium text-slate-600 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white transition-colors whitespace-nowrap"
+            >
+              {t('nav.architecture', 'Architecture')}
+            </a>
+            <a
+              href="/commands"
+              onClick={(e) => {
+                e.preventDefault();
+                openCommands('');
+              }}
+              className="hidden sm:inline-flex items-center min-h-[40px] px-3 text-xs font-medium text-slate-600 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white transition-colors whitespace-nowrap"
+            >
+              {t('nav.commands', 'Commands')}
+            </a>
             <ThemeToggle />
             <LanguageMenu />
             {auth?.loggedIn ? (
@@ -202,14 +266,27 @@ export default function Home({ health, auth, onEnter }) {
               {[
                 { label: t('home.statStatus', 'Status'), value: online ? t('common.online', 'Online') : t('common.offline', 'Offline'), sub: health?.uptime ? formatUptime(health.uptime * 1000) : (online ? t('home.statOnlineNow', 'online now') : '—') },
                 { label: t('home.statServers', 'Servers'), value: health?.guilds ?? '—', sub: health?.guilds != null ? t('home.statServersSub', 'connected') : t('home.statServersLogin', 'log in for live count') },
-                { label: t('home.statCommands', 'Commands'), value: '100', sub: t('home.statCommandsSub', 'slash ready') },
+                { label: t('home.statCommands', 'Commands'), value: '100', sub: t('home.statCommandsSub', 'slash ready'), onClick: () => openCommands('') },
                 { label: t('home.statDashboard', 'Dashboard'), value: 'V2', sub: health?.maintenance ? t('home.statMaintenance', 'maintenance') : t('home.statLive', 'live control') },
               ].map((s, i) => (
-                <div key={`stat-${i}`} className="rounded-xl border border-slate-200/80 dark:border-white/[0.07] bg-slate-50/90 dark:bg-white/[0.02] px-3.5 py-3">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-slate-500 dark:text-zinc-400">{s.label}</p>
-                  <p className="text-xl font-bold text-slate-900 dark:text-white mt-0.5 tabular-nums tracking-tight">{s.value}</p>
-                  <p className="text-[11px] text-slate-600 dark:text-zinc-400 mt-0.5 truncate">{s.sub}</p>
-                </div>
+                s.onClick ? (
+                  <button
+                    key={`stat-${i}`}
+                    type="button"
+                    onClick={s.onClick}
+                    className="rounded-xl border border-slate-200/80 dark:border-white/[0.07] bg-slate-50/90 dark:bg-white/[0.02] hover:border-cyan-500/40 dark:hover:border-cyan-300/35 px-3.5 py-3 text-start transition-colors"
+                  >
+                    <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-slate-500 dark:text-zinc-400">{s.label}</p>
+                    <p className="text-xl font-bold text-cyan-700 dark:text-cyan-300 mt-0.5 tabular-nums tracking-tight">{s.value}</p>
+                    <p className="text-[11px] text-slate-600 dark:text-zinc-400 mt-0.5 truncate">{s.sub}</p>
+                  </button>
+                ) : (
+                  <div key={`stat-${i}`} className="rounded-xl border border-slate-200/80 dark:border-white/[0.07] bg-slate-50/90 dark:bg-white/[0.02] px-3.5 py-3">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-slate-500 dark:text-zinc-400">{s.label}</p>
+                    <p className="text-xl font-bold text-slate-900 dark:text-white mt-0.5 tabular-nums tracking-tight">{s.value}</p>
+                    <p className="text-[11px] text-slate-600 dark:text-zinc-400 mt-0.5 truncate">{s.sub}</p>
+                  </div>
+                )
               ))}
             </div>
 
@@ -254,6 +331,8 @@ export default function Home({ health, auth, onEnter }) {
         </div>
       </section>
 
+      <ArchitectureStack health={health} snapshot={v2Status} onNavigate={go} onExplore={openArchitecture} />
+
       <section className="max-w-6xl mx-auto px-4 sm:px-6 pb-12">
         <div className="mb-5 flex items-end justify-between gap-4 flex-wrap">
           <div>
@@ -281,28 +360,81 @@ export default function Home({ health, auth, onEnter }) {
 
       <section className="max-w-6xl mx-auto px-4 sm:px-6 pb-12">
         <div className="cyber-card-accent p-6 sm:p-8">
-          <div className="flex items-center gap-2 mb-2.5">
-            <Hash size={14} className="text-cyan-700 dark:text-cyan-300" aria-hidden="true" />
-            <p className="cyber-label !text-cyan-700 dark:!text-cyan-200">In Discord</p>
+          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-5">
+            <div>
+              <div className="flex items-center gap-2 mb-2.5">
+                <Hash size={14} className="text-cyan-700 dark:text-cyan-300" aria-hidden="true" />
+                <p className="cyber-label !text-cyan-700 dark:!text-cyan-200">{t('cmd.eyebrow', 'In Discord')}</p>
+              </div>
+              <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-1.5">{t('home.commandsTitle', '100 slash commands. One bot.')}</h2>
+              <p className="text-xs text-slate-600 dark:text-zinc-400">{t('home.commandsSub', 'Full commands with extra features in subcommands.')}</p>
+            </div>
+            <a
+              href="/commands"
+              onClick={(e) => {
+                e.preventDefault();
+                openCommands('');
+              }}
+              className="cyber-button text-xs px-3.5 py-2 inline-flex items-center gap-1.5 self-start whitespace-nowrap shrink-0"
+            >
+              {t('nav.commands', 'Commands')} <ArrowRight size={13} className="rtl:rotate-180" aria-hidden="true" />
+            </a>
           </div>
-          <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-1.5">{t('home.commandsTitle', '100 slash commands. One bot.')}</h2>
-          <p className="text-xs text-slate-600 dark:text-zinc-400 mb-5">{t('home.commandsSub', 'Full commands with extra features in subcommands.')}</p>
           <div className="flex flex-wrap gap-2 mb-5">
-            {COMMANDS.map((c) => (
-              <span key={c} className="font-mono text-xs px-3 py-1.5 rounded-lg bg-slate-900/[0.04] dark:bg-[#080C12] border border-slate-200 dark:border-white/10 text-cyan-800 dark:text-cyan-100">{c}</span>
-            ))}
+            {COMMANDS.map((c) => {
+              const clean = c.replace(/^\//, '');
+              return (
+                <a
+                  key={c}
+                  href={`/commands?cmd=${encodeURIComponent(clean)}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    openCommands(clean);
+                  }}
+                  className="font-mono text-xs px-3 py-1.5 rounded-lg bg-slate-900/[0.04] dark:bg-[#080C12] border border-slate-200 dark:border-white/10 text-cyan-800 dark:text-cyan-100 hover:border-cyan-500/45 dark:hover:border-cyan-300/45 hover:bg-cyan-500/[0.08] transition-colors"
+                >
+                  {c}
+                </a>
+              );
+            })}
           </div>
           <div className="grid sm:grid-cols-2 gap-2.5">
-            {PACKS.map((p) => (
-              <div key={p.name} className="rounded-xl bg-white/80 dark:bg-[#080C12]/80 border border-slate-200 dark:border-white/[0.08] px-3.5 py-3">
-                <p className="font-mono text-xs font-semibold text-cyan-700 dark:text-cyan-200">{p.name}</p>
-                <p className="text-xs text-slate-600 dark:text-zinc-400 mt-0.5">{p.items}</p>
-              </div>
-            ))}
+            {PACKS.map((p) => {
+              const clean = p.name.replace(/^\//, '');
+              return (
+                <a
+                  key={p.name}
+                  href={`/commands?cmd=${encodeURIComponent(clean)}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    openCommands(clean);
+                  }}
+                  className="block rounded-xl bg-white/80 dark:bg-[#080C12]/80 border border-slate-200 dark:border-white/[0.08] hover:border-cyan-500/45 dark:hover:border-cyan-300/40 px-3.5 py-3 transition-colors group"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="font-mono text-xs font-semibold text-cyan-700 dark:text-cyan-200 group-hover:underline">{p.name}</p>
+                    <ChevronRight size={13} className="text-slate-400 dark:text-zinc-500 group-hover:text-cyan-600 dark:group-hover:text-cyan-200 rtl:rotate-180" aria-hidden="true" />
+                  </div>
+                  <p className="text-xs text-slate-600 dark:text-zinc-400 mt-0.5">{p.items}</p>
+                </a>
+              );
+            })}
           </div>
-          <p className="text-xs text-slate-600 dark:text-zinc-400 mt-5 inline-flex items-center gap-1.5">
-            <Radio size={12} className="text-cyan-600 dark:text-cyan-300 flex-shrink-0" aria-hidden="true" /> {t('home.liveNote', 'Live feed and logs stay in the dashboard.')}
-          </p>
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+            <p className="text-xs text-slate-600 dark:text-zinc-400 inline-flex items-center gap-1.5">
+              <Radio size={12} className="text-cyan-600 dark:text-cyan-300 flex-shrink-0" aria-hidden="true" /> {t('home.liveNote', 'Live feed and logs stay in the dashboard.')}
+            </p>
+            <a
+              href="/commands"
+              onClick={(e) => {
+                e.preventDefault();
+                openCommands('');
+              }}
+              className="text-xs font-medium text-cyan-700 dark:text-cyan-300 hover:underline inline-flex items-center gap-1 whitespace-nowrap"
+            >
+              100 · {t('nav.commands', 'Commands')} <ArrowRight size={12} className="rtl:rotate-180" aria-hidden="true" />
+            </a>
+          </div>
         </div>
       </section>
 
@@ -335,6 +467,36 @@ export default function Home({ health, auth, onEnter }) {
           <span>EB BOT · Dashboard V2</span>
           <div className="flex items-center gap-4">
             <a href="#home-top" className="min-h-[36px] inline-flex items-center px-2 text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200">{t('nav.home', 'Home')}</a>
+            <a
+              href="/architecture"
+              onClick={(e) => {
+                e.preventDefault();
+                openArchitecture();
+              }}
+              className="min-h-[36px] inline-flex items-center px-2 text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200"
+            >
+              {t('nav.architecture', 'Architecture')}
+            </a>
+            <a
+              href="/commands"
+              onClick={(e) => {
+                e.preventDefault();
+                openCommands('');
+              }}
+              className="min-h-[36px] inline-flex items-center px-2 text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200"
+            >
+              {t('nav.commands', 'Commands')}
+            </a>
+            <a
+              href="/developer"
+              onClick={(e) => {
+                e.preventDefault();
+                go('developer');
+              }}
+              className="min-h-[36px] inline-flex items-center px-2 text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200"
+            >
+              {t('dev.title', 'Developer')}
+            </a>
             <button onClick={() => go('overview')} className="min-h-[36px] inline-flex items-center gap-1 px-2 text-cyan-700 dark:text-cyan-300 hover:text-cyan-800 dark:hover:text-cyan-200 font-medium">
               {t('home.openDashboard', 'Open dashboard')} <ArrowRight size={12} className="rtl:rotate-180" aria-hidden="true" />
             </button>

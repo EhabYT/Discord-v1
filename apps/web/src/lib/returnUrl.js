@@ -13,6 +13,10 @@
  */
 
 export const PATH_ROUTES = {
+  '/architecture': 'architecture',
+  '/commands': 'commandsCatalog',
+  '/developer': 'developer',
+  '/dev-login': 'developer',
   '/profile': 'profile',
   '/login': 'login',
   '/register': 'register',

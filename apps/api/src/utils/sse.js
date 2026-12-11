@@ -28,7 +28,7 @@ function broadcast(event, data) {
     if (guildId) {
         const now = Date.now();
         const last = guildThrottle.get(guildId) || 0;
-        if (now - last < THROTTLE_MS && event !== 'stats_update') return;
+        if (now - last < THROTTLE_MS && event !== 'stats_update' && event !== 'moderation') return;
         guildThrottle.set(guildId, now);
     }
 

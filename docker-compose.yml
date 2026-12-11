@@ -1,0 +1,45 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "${PORT:-3000}:3000"
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_URL: ${DATABASE_URL:-postgres://eb:eb_local_dev@postgres:5432/eb_bot}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - eb_backups:/app/backups
+      - eb_logs:/app/logs
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: eb_bot
+      POSTGRES_USER: eb
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-eb_local_dev}
+    volumes:
+      - eb_pgdata:/var/lib/postgresql/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U eb -d eb_bot"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  eb_pgdata:
+  eb_backups:
+  eb_logs:

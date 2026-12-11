@@ -2,7 +2,7 @@ import { getQuickSwitchShortcut } from './lib/shortcuts.js';
 import {
   Activity, LayoutDashboard, Music, MessageSquare, Ticket, TrendingUp,
   ScrollText, Shield, Gift, Users, BarChart3, Settings,
-  SlidersHorizontal, ShieldCheck, Trophy, Radio, Send, Zap, Terminal, BadgeCheck, Tags, Cake, Lightbulb, Vote, Hash, Ghost, Megaphone,
+  SlidersHorizontal, ShieldCheck, ShieldAlert, Trophy, Radio, Send, Zap, Terminal, BadgeCheck, Tags, Cake, Lightbulb, Vote, Hash, Ghost, Megaphone,
   FileText, Code2, Database, Cpu, Lock, Flag,
 } from 'lucide-react';
 
@@ -59,6 +59,8 @@ export const NAV = [
   { id: 'autoresponder', icon: Zap,               label: 'Auto-Responder', hint: 'Keyword replies', minLevel: 3, keywords: 'trigger reply exact keyword', area: 'public', group: 'Roles' },
   // Logging
   { id: 'logs',          icon: ScrollText,        label: 'Logs',           hint: 'Mod and event log channels', keywords: 'logs logging modlog message delete', area: 'public', group: 'Logging' },
+  { id: 'auditlogs',     icon: ShieldAlert,       label: 'Audit Logs',     hint: 'Real-time bot moderation actions and filters', keywords: 'audit logs moderation ban kick timeout warn moderator action', area: 'public', group: 'Logging' },
+  { id: 'commandlogs',   icon: Terminal,          label: 'Command Logs',   hint: 'Recent bot slash commands and execution history', keywords: 'command logs recent slash execution history latency status', area: 'public', group: 'Logging' },
   { section: 'Developer Area', area: 'developer', systemOnly: true, always: true },
   // Bot Control — guild presence controls plus the global overview/flags/deploy center.
   // Developer-only like the Music desk: presence and nickname drive the bot's
@@ -82,6 +84,8 @@ export const NAV = [
 
 export const PAGE_TITLES = {
   ...Object.fromEntries(NAV.filter((item) => item.id).map((item) => [item.id, item.label])),
+  commandsCatalog: 'Commands',
+  architecture: 'Architecture',
   profile: 'Profile',
   accountSecurity: 'Account Security',
   accountSettings: 'Account Settings',

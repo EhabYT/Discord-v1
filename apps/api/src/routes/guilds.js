@@ -862,6 +862,55 @@ module.exports = (botClient) => {
         } catch (err) { next(err); }
     });
 
+    // ── Recent Bot Command Logs ──
+    router.get('/command-logs', async (req, res, next) => {
+        try {
+            const { guildId } = req.params;
+            const analytics = require('eb-bot-shared/services/analytics');
+            const persisted = await db.get(`command_logs_${guildId}`).catch(() => []);
+            const result = analytics.getCommandLogs(guildId, {
+                limit: req.query.limit,
+                status: req.query.status,
+                q: req.query.q,
+                persisted: Array.isArray(persisted) ? persisted : [],
+            });
+            res.json(result);
+        } catch (err) { next(err); }
+    });
+
+    // ── Real-Time Bot Moderation Audit Logs ──
+    router.get('/moderation-logs', async (req, res, next) => {
+        try {
+            const { guildId } = req.params;
+            const action = typeof req.query.action === 'string' ? req.query.action.slice(0, 32) : '';
+            const moderator = typeof req.query.moderator === 'string' ? req.query.moderator.slice(0, 64) : '';
+            const q = typeof req.query.q === 'string' ? req.query.q.slice(0, 100) : '';
+            const limit = Math.max(1, Math.min(200, Number.parseInt(req.query.limit, 10) || 100));
+
+            const modAudit = require('eb-bot-shared/services/moderation-audit');
+            const [persisted, audit] = await Promise.all([
+                db.get(`mod_audit_${guildId}`).catch(() => []),
+                typeof req.guild?.fetchAuditLogs === 'function'
+                    ? req.guild.fetchAuditLogs({ limit: 35 }).catch(() => null)
+                    : Promise.resolve(null),
+            ]);
+
+            const discordAudit = audit?.entries ? [...audit.entries.values()] : [];
+            const result = modAudit.getModerationLogs(guildId, {
+                action,
+                moderator,
+                q,
+                limit,
+                persisted: Array.isArray(persisted) ? persisted : [],
+                discordAudit,
+                botUserId: botClient?.user?.id || null,
+                botUsername: botClient?.user?.username || 'Bot',
+                usersCache: botClient?.users?.cache || null,
+            });
+            res.json(result);
+        } catch (err) { next(err); }
+    });
+
     // Domain modules register on this already-protected router so the global
     // guild access stack and route ordering remain authoritative.
     registerAnalyticsRoutes(router);

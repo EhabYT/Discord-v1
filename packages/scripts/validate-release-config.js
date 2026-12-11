@@ -10,7 +10,7 @@ const workflow = read('.github/workflows/verify.yml');
 const liveSmoke = read('packages/scripts/live-smoke.js');
 const vercelConfig = JSON.parse(read('apps/web/vercel.json'));
 const webPackage = JSON.parse(read('apps/web/package.json'));
-const canonicalDashboardUrl = 'https://discord-v1-1-zk9g.onrender.com';
+const canonicalDashboardUrl = 'https://discord-v1-skwp.onrender.com';
 
 const failures = [];
 function requireCondition(condition, message) {

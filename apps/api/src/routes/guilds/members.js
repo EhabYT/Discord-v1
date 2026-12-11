@@ -1,6 +1,7 @@
 const { db } = require('eb-bot-database');
 const { PermissionsBitField } = require('discord.js');
 const { mapInBatches } = require('eb-bot-shared/utils/async');
+const modAudit = require('eb-bot-shared/services/moderation-audit');
 
 const SNOWFLAKE = /^\d{17,20}$/;
 const MAX_REASON_LENGTH = 500;
@@ -124,6 +125,37 @@ function registerMembersRoutes(router, { requirePerm, rl, hierarchyError, sessio
             } else {
                 return res.status(400).json({ error: 'Unknown action' });
             }
+
+            try {
+                const modUser = req.session?.user;
+                const modAvatar = modUser?.avatar && modUser?.id
+                    ? `https://cdn.discordapp.com/avatars/${modUser.id}/${modUser.avatar}.png?size=64`
+                    : null;
+                const entry = modAudit.recordModerationAction({
+                    guildId: req.params.guildId,
+                    action,
+                    moderatorId: modUser?.id || sessionUserId(req) || null,
+                    moderatorName: modUser?.username || modUser?.tag || 'Dashboard',
+                    moderatorAvatar: modAvatar,
+                    targetId: member.id,
+                    targetName: member.user?.tag || member.user?.username || member.displayName || member.id,
+                    targetAvatar: typeof member.user?.displayAvatarURL === 'function'
+                        ? member.user.displayAvatarURL({ size: 64 })
+                        : null,
+                    targetType: 'user',
+                    reason: action === 'nickname'
+                        ? `Nickname set to "${(typeof req.body?.nickname === 'string' && req.body.nickname.trim()) || 'Default'}"`
+                        : safeReason,
+                    duration: action === 'timeout' ? modAudit.formatDurationMs(duration) : null,
+                    source: 'dashboard',
+                    timestamp: Date.now(),
+                });
+                if (entry) {
+                    const snapshot = modAudit.getGuildModerationSnapshot(req.params.guildId, 100);
+                    Promise.resolve(db.set(`mod_audit_${req.params.guildId}`, snapshot)).catch(() => {});
+                }
+            } catch { /* moderation audit logging must never break action response */ }
+
             res.json({ success: true });
         } catch (err) { next(err); }
     });
@@ -224,11 +256,33 @@ function registerMembersRoutes(router, { requirePerm, rl, hierarchyError, sessio
                 return res.status(400).json({ error: 'Invalid userId or warningId' });
             }
             const key = `warnings_${req.params.guildId}_${req.params.userId}`;
-            const list = (await db.get(key) || []).filter((w, i) => {
+            const existing = await db.get(key) || [];
+            const removed = existing.find((w, i) => (w.id || String(w.timestamp || i)) === req.params.warningId);
+            const list = existing.filter((w, i) => {
                 const id = w.id || String(w.timestamp || i);
                 return id !== req.params.warningId;
             }).slice(-200);
             await db.set(key, list);
+            try {
+                const modUser = req.session?.user;
+                const target = req.guild?.members?.cache?.get(req.params.userId);
+                const entry = modAudit.recordModerationAction({
+                    guildId: req.params.guildId,
+                    action: 'removewarn',
+                    moderatorId: modUser?.id || sessionUserId(req) || null,
+                    moderatorName: modUser?.username || 'Dashboard',
+                    targetId: req.params.userId,
+                    targetName: target?.user?.username || req.params.userId,
+                    targetType: 'user',
+                    reason: removed?.reason || 'Warning deleted',
+                    details: `Warning #${req.params.warningId}`,
+                    source: 'dashboard',
+                    timestamp: Date.now(),
+                });
+                if (entry) {
+                    Promise.resolve(db.set(`mod_audit_${req.params.guildId}`, modAudit.getGuildModerationSnapshot(req.params.guildId, 100))).catch(() => {});
+                }
+            } catch { /* ignore */ }
             res.json(list);
         } catch (err) { next(err); }
     });
@@ -237,6 +291,26 @@ function registerMembersRoutes(router, { requirePerm, rl, hierarchyError, sessio
         try {
             if (!SNOWFLAKE.test(req.params.userId)) return res.status(400).json({ error: 'Invalid userId' });
             await db.set(`warnings_${req.params.guildId}_${req.params.userId}`, []);
+            try {
+                const modUser = req.session?.user;
+                const target = req.guild?.members?.cache?.get(req.params.userId);
+                const entry = modAudit.recordModerationAction({
+                    guildId: req.params.guildId,
+                    action: 'removewarn',
+                    moderatorId: modUser?.id || sessionUserId(req) || null,
+                    moderatorName: modUser?.username || 'Dashboard',
+                    targetId: req.params.userId,
+                    targetName: target?.user?.username || req.params.userId,
+                    targetType: 'user',
+                    reason: 'Cleared all warnings for member',
+                    details: 'All warnings',
+                    source: 'dashboard',
+                    timestamp: Date.now(),
+                });
+                if (entry) {
+                    Promise.resolve(db.set(`mod_audit_${req.params.guildId}`, modAudit.getGuildModerationSnapshot(req.params.guildId, 100))).catch(() => {});
+                }
+            } catch { /* ignore */ }
             res.json([]);
         } catch (err) { next(err); }
     });

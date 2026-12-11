@@ -208,8 +208,7 @@ const check = (label, ok, detail = '') => {
     // Verified 2026-09-15: monorepo move is surface-identical (199 routes in
     // both backend/* and apps/api/* trees) and every route rejects anonymous
     // callers, so the pin is refreshed from the stale 197 to the real 199.
-    // 2026-09-19: POST /api/guild/:guildId/xp/enabled added (guild-level XP
-    // toggle; POST /config is DEVELOPER-gated) -> 200 routes.
+    // 2026-12-07: GET /api/guild/:guildId/moderation-logs included -> 200 routes.
     check('route discovery found the full API surface', routes.length === 200, `${routes.length} routes`);
 
     const leaks = [];

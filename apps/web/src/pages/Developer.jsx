@@ -1,11 +1,15 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   Activity, Terminal, Lock, RefreshCw, FileText, Database, Cpu, Radio,
-  Shield, Power, KeyRound, Server,
+  Shield, Power, KeyRound, Server, LogIn, ShieldAlert, ArrowRight,
 } from 'lucide-react';
 import PageHeader from '../components/PageHeader.jsx';
 import ConfirmModal from '../components/ConfirmModal.jsx';
+import ArchitectureStack from '../components/ArchitectureStack.jsx';
 import { useToast } from '../components/Toast.jsx';
+import { useI18n } from '../i18n.jsx';
+import { rememberReturn } from '../lib/returnUrl.js';
+import { clearAuthToken } from '../services/api.js';
 import api from '../api.js';
 
 const ROLE_LEVEL = { NONE: 0, SUPPORT: 1, DEVELOPER: 2, SUPER_ADMIN: 3 };
@@ -37,8 +41,9 @@ function Pill({ ok, label }) {
   );
 }
 
-export default function Developer({ initialTab = 'overview' }) {
+export default function Developer({ initialTab = 'overview', auth = {}, onNavigate, onAccessChange }) {
   const toast = useToast();
+  const { t } = useI18n();
   const [who, setWho] = useState(null);
   const [token, setToken] = useState('');
   const [tab, setTab] = useState(initialTab);
@@ -64,9 +69,14 @@ export default function Developer({ initialTab = 'overview' }) {
   const [confirmAction, setConfirmAction] = useState(null);
   const systemLevel = ROLE_LEVEL[who?.role] || 0;
 
-  const loadWho = () => api.get('/api/developer/whoami').then(setWho).catch(() => setWho({ unlocked: false }));
+  const loadWho = useCallback(async () => {
+    const next = await api.get('/api/developer/whoami').catch(() => ({ unlocked: false }));
+    setWho(next);
+    if (onAccessChange) onAccessChange(next);
+    return next;
+  }, [onAccessChange]);
 
-  useEffect(() => { loadWho(); }, []);
+  useEffect(() => { loadWho(); }, [loadWho]);
 
   // Deep links from the Developer Area sidebar (Logs / API / Database /
   // Monitoring / Security) reuse this component with a different initialTab.
@@ -79,9 +89,9 @@ export default function Developer({ initialTab = 'overview' }) {
       await api.post('/api/developer/unlock', { token: token.trim() });
       setToken('');
       await loadWho();
-      toast.success('Developer backend unlocked.');
+      toast.success(t('dev.unlockedToast', 'Developer backend unlocked.'));
     } catch (err) {
-      toast.error(err.message || 'Unlock failed.');
+      toast.error(err.message || t('dev.unlockFailed', 'Unlock failed.'));
     }
     setBusy('');
   };
@@ -91,7 +101,16 @@ export default function Developer({ initialTab = 'overview' }) {
     setOv(null);
     setSysStatus(null);
     setFlags(null);
-    loadWho();
+    await loadWho();
+  };
+
+  const switchAccount = async () => {
+    setBusy('switch');
+    try {
+      await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
+    } catch { /* ignore */ }
+    clearAuthToken();
+    window.location.assign('/login?return=%2Fdeveloper');
   };
 
   const refresh = useCallback(async () => {
@@ -126,7 +145,7 @@ export default function Developer({ initialTab = 'overview' }) {
       else toast.error(err.message || 'Load failed');
     }
     setBusy('');
-  }, [who?.unlocked, tab, logFile, toast]);
+  }, [who?.unlocked, tab, logFile, toast, loadWho]);
 
   useEffect(() => { refresh(); }, [refresh]);
 
@@ -189,36 +208,120 @@ export default function Developer({ initialTab = 'overview' }) {
   };
 
   if (!who) {
-    return <div className="page-shell-sm text-slate-600 dark:text-zinc-400 text-sm">Checking developer access…</div>;
+    return <div className="page-shell-sm text-slate-600 dark:text-zinc-400 text-sm">{t('dev.checking', 'Checking developer access…')}</div>;
   }
 
   if (!who.unlocked) {
-    if (!who.canUnlock) {
+    const hasDiscord = Boolean(who.loggedIn || auth?.discordLinked);
+    const hasAccount = Boolean(who.accountAuthenticated || auth?.accountAuthenticated || auth?.loggedIn);
+    const oauthAvailable = Boolean(auth?.oauthEnabled);
+
+    if (who.mfaRequired) {
       return (
         <div className="page-shell-sm animate-fade-in">
-          <PageHeader icon={Lock} accentColor="red" title="Developer access denied" subtitle="This account has no system role." badge="forbidden" badgeColor="red" />
-          <div className="cyber-card p-6 text-sm text-slate-600 dark:text-zinc-400">
-            Developer tools require OWNER_ID, DEVELOPER_IDS or SUPPORT_IDS authorization on the backend.
+          <PageHeader
+            icon={ShieldAlert}
+            accentColor="purple"
+            title={t('dev.loginTitle', 'Developer sign in')}
+            subtitle={t('dev.mfaRequiredSub', 'Two-factor authentication is required before unlocking system access.')}
+            badge={who.baseRole || 'MFA'}
+            badgeColor="amber"
+          />
+          <div className="glass-panel gradient-border max-w-md p-6 space-y-4">
+            <p className="text-sm text-slate-700 dark:text-zinc-300 leading-relaxed">
+              {t('dev.mfaRequiredBody', 'Your Discord identity holds a system role, but SUPPORT and DEVELOPER sessions require authenticator 2FA on your EB account.')}
+            </p>
+            <div className="flex flex-wrap gap-2.5">
+              <a
+                href="/settings/security"
+                onClick={(e) => {
+                  if (onNavigate) {
+                    e.preventDefault();
+                    onNavigate('accountSecurity');
+                  }
+                }}
+                className="cyber-button-solid text-xs inline-flex items-center gap-1.5"
+              >
+                <Shield size={13} aria-hidden="true" /> {t('dev.openSecurity', 'Enable 2FA in Account Security')}
+              </a>
+              <button type="button" onClick={loadWho} className="cyber-button text-xs inline-flex items-center gap-1.5">
+                <RefreshCw size={13} aria-hidden="true" /> {t('common.refresh', 'Refresh')}
+              </button>
+            </div>
           </div>
         </div>
       );
     }
+
+    if (!who.canUnlock) {
+      return (
+        <div className="page-shell-sm animate-fade-in">
+          <PageHeader
+            icon={Lock}
+            accentColor="purple"
+            title={t('dev.loginTitle', 'Developer sign in')}
+            subtitle={t('dev.loginSub', 'Sign in with an authorized system account to open the Developer Control Center.')}
+            badge={hasDiscord ? t('dev.unauthorizedBadge', 'no system role') : t('dev.signInRequiredBadge', 'sign in required')}
+            badgeColor="red"
+          />
+          <div className="glass-panel gradient-border max-w-md p-6 space-y-4 relative overflow-hidden">
+            <span className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-cyan-400/50 to-transparent pointer-events-none" aria-hidden="true" />
+            <p className="text-sm text-slate-700 dark:text-zinc-300 leading-relaxed">
+              {!hasAccount
+                ? t('dev.signInPrompt', 'Sign in with Discord (for OWNER_ID, DEVELOPER_IDS, or SUPPORT_IDS) or your EB account to continue.')
+                : !hasDiscord
+                  ? t('dev.linkDiscordPrompt', 'Your EB account is signed in, but system roles are verified through your linked Discord identity.')
+                  : t('dev.noRolePrompt', 'The currently signed-in account does not match OWNER_ID, DEVELOPER_IDS, or SUPPORT_IDS on the backend.')}
+            </p>
+            <div className="flex flex-wrap gap-2.5">
+              {oauthAvailable && !hasDiscord && (
+                <a
+                  href="/api/auth/discord"
+                  onClick={() => rememberReturn('/developer')}
+                  className="cyber-button-solid text-xs inline-flex items-center gap-1.5"
+                >
+                  <LogIn size={13} aria-hidden="true" /> {hasAccount ? t('profile.linkDiscord', 'Link Discord') : t('common.loginDiscord', 'Login with Discord')}
+                </a>
+              )}
+              <button
+                type="button"
+                onClick={switchAccount}
+                disabled={busy === 'switch'}
+                className={`${oauthAvailable && !hasDiscord ? 'cyber-button' : 'cyber-button-solid'} text-xs inline-flex items-center gap-1.5`}
+              >
+                <ArrowRight size={13} aria-hidden="true" /> {hasAccount ? t('dev.switchAccount', 'Switch account') : t('auth.signIn', 'Sign in')}
+              </button>
+              {onNavigate && (
+                <button type="button" onClick={() => onNavigate('overview')} className="cyber-button text-xs">
+                  {t('denied.back', 'Return to dashboard')}
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
     return (
       <div className="page-shell-sm animate-fade-in">
         <PageHeader
           icon={Lock}
           accentColor="purple"
-          title="Developer"
-          subtitle="Developer-only backend. Authorized developers use the independent DEV_TOKEN as a second factor."
-          badge="locked"
+          title={t('dev.title', 'Developer')}
+          subtitle={t('dev.unlockSub', 'Developer-only backend. Authorized developers use the independent DEV_TOKEN as a second factor.')}
+          badge={t('dev.lockedBadge', 'locked')}
           badgeColor="red"
         />
         <form onSubmit={unlock} className="glass-panel gradient-border max-w-md p-6 space-y-4 relative overflow-hidden">
           <span className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-fuchsia-400/50 dark:via-fuchsia-300/50 to-transparent pointer-events-none" aria-hidden="true" />
           <p className="text-xs text-slate-600 dark:text-zinc-400 leading-relaxed">
-            This internal panel provides system logs, processes, database diagnostics and command metadata.
-            Secret values are never returned by the backend.
+            {t('dev.unlockDesc', 'This internal panel provides system logs, processes, database diagnostics and command metadata. Secret values are never returned by the backend.')}
           </p>
+          {!who.tokenConfigured && (
+            <div className="cyber-warning text-xs text-amber-800 dark:text-amber-200" role="alert">
+              {t('dev.tokenMissing', 'DEV_TOKEN is not configured on the backend (minimum 32 characters required to unlock).')}
+            </div>
+          )}
           <div>
             <label className="cyber-label mb-1.5 flex items-center gap-1"><KeyRound size={11} /> DEV_TOKEN</label>
             <input
@@ -226,15 +329,28 @@ export default function Developer({ initialTab = 'overview' }) {
               autoComplete="off"
               value={token}
               onChange={(e) => setToken(e.target.value)}
-              placeholder="Independent DEV_TOKEN from local environment"
+              placeholder={t('dev.tokenPlaceholder', 'Independent DEV_TOKEN from local environment')}
               className="cyber-input font-mono text-xs"
             />
           </div>
-          <button type="submit" disabled={!token.trim() || busy === 'unlock'} className="cyber-button-solid text-xs">
-            {busy === 'unlock' ? '…' : 'Unlock'}
-          </button>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button type="submit" disabled={!token.trim() || busy === 'unlock'} className="cyber-button-solid text-xs">
+              {busy === 'unlock' ? '…' : t('dev.unlockBtn', 'Unlock')}
+            </button>
+            {oauthAvailable && !hasDiscord && (
+              <a
+                href="/api/auth/discord"
+                onClick={() => rememberReturn('/developer')}
+                className="cyber-button text-xs inline-flex items-center gap-1.5"
+              >
+                <LogIn size={13} aria-hidden="true" /> {t('common.loginDiscord', 'Login with Discord')}
+              </a>
+            )}
+          </div>
           {who.loggedIn && (
-            <p className="text-[11px] text-slate-500 dark:text-zinc-500">Signed-in owners are authorized automatically; listed developers require the second factor.</p>
+            <p className="text-[11px] text-slate-500 dark:text-zinc-500">
+              {t('dev.unlockNote', 'Signed-in owners are authorized automatically; listed developers require the second factor.')}
+            </p>
           )}
         </form>
       </div>
@@ -416,6 +532,40 @@ export default function Developer({ initialTab = 'overview' }) {
                 {sysStatus.capabilities?.rtl && <span className="cyber-badge-purple">RTL</span>}
                 {(sysStatus.capabilities?.realtime || []).map((item) => <span key={item} className="cyber-badge-green">{item}</span>)}
                 {sysStatus.ephemeralDatabase && <span className="cyber-badge-yellow">ephemeral database</span>}
+              </div>
+              {sysStatus.stack && (
+                <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-2">
+                  {[
+                    ['containersConfigured', 'Containers (Docker)'],
+                    ['ciConfigured', 'CI / CD Pipeline'],
+                    ['cloudConfigured', 'Cloud Blueprint'],
+                    ['cdnCachingConfigured', 'CDN / Edge Cache'],
+                    ['databaseConfigured', 'Database Driver'],
+                    ['securityConfigured', 'Security Guards'],
+                    ['monitoringConfigured', 'Monitoring & Logs'],
+                    ['backupConfigured', 'Backup Service'],
+                  ].map(([key, label]) => (
+                    <div key={key} className="px-3 py-2 rounded-lg bg-slate-900/[0.03] dark:bg-white/[0.03] border border-slate-200 dark:border-white/[0.06] flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-medium text-slate-700 dark:text-zinc-300 truncate">{label}</span>
+                      <Pill ok={!!sysStatus.stack[key]} label={sysStatus.stack[key] ? 'ready' : 'missing'} />
+                    </div>
+                  ))}
+                </div>
+              )}
+              <div className="[&>section]:!px-0 [&>section]:!max-w-none [&>section]:!pb-0">
+                <ArchitectureStack
+                  health={{ ok: true, botOnline: !!sysStatus.checks?.botOnline }}
+                  snapshot={sysStatus}
+                  onNavigate={(target) => {
+                    if (target === 'developer') setTab('overview');
+                    else if (target === 'dev-database') setTab('db');
+                    else if (target === 'dev-monitoring') setTab('performance');
+                    else if (target === 'dev-security') setTab('audit');
+                    else if (target === 'dev-api') setTab('commands');
+                    else if (target === 'dev-logs') setTab('logs');
+                    else if (onNavigate) onNavigate(target);
+                  }}
+                />
               </div>
             </>
           )}

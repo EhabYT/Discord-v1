@@ -36,6 +36,7 @@ const httpServer = http.createServer(app);
 // leave the platform proxy pointing at a different service and returning a
 // plain "Not Found" after OAuth redirects.
 let PORT = process.env.PORT || process.env.DASHBOARD_PORT || 3000;
+let unsubscribeModAudit = null;
 
 const rateLimits = new Map();
 const RATE_LIMIT_WINDOW = 60 * 1000;
@@ -171,8 +172,8 @@ app.use(helmet({
             connectSrc: ["'self'", "ws:", "wss:"],
         },
     },
-    // HSTS in production only
-    hsts: IS_PROD ? { maxAge: 31536000, includeSubDomains: true } : false,
+    // HSTS in production or when DASHBOARD_SECURE=true
+    hsts: (IS_PROD || process.env.DASHBOARD_SECURE === 'true') ? { maxAge: 31536000, includeSubDomains: true } : false,
     // Prevent MIME sniffing
     noSniff: true,
     // Allow framing inside AI Studio preview iframe
@@ -461,12 +462,29 @@ function startDashboard(botClient) {
         botClient.on('interactionCreate', (interaction) => {
             if (!interaction.isChatInputCommand() || !interaction.guild) return;
             const total = a ? a.getGlobalTotal() : 0;
+            let subcommand = null;
+            try {
+                const group = typeof interaction.options?.getSubcommandGroup === 'function'
+                    ? interaction.options.getSubcommandGroup(false)
+                    : null;
+                const sub = typeof interaction.options?.getSubcommand === 'function'
+                    ? interaction.options.getSubcommand(false)
+                    : null;
+                subcommand = [group, sub].filter(Boolean).join(' ') || null;
+            } catch { /* options optional */ }
             broadcast('command', {
+                id: interaction.id,
                 guildId: interaction.guild.id,
                 guildName: interaction.guild.name,
+                userId: interaction.user.id,
                 user: interaction.user.username,
                 avatar: interaction.user.displayAvatarURL({ size: 32 }),
-                description: `/${interaction.commandName}`,
+                command: interaction.commandName,
+                subcommand,
+                channelId: interaction.channelId || null,
+                channel: interaction.channel?.name || null,
+                status: 'pending',
+                description: subcommand ? `/${interaction.commandName} ${subcommand}` : `/${interaction.commandName}`,
             });
             broadcast('stats_update', { guildId: interaction.guild.id, totalCommands: total });
         });
@@ -526,6 +544,14 @@ function startDashboard(botClient) {
             }
         });
     }
+
+    try {
+        const modAudit = require('eb-bot-shared/services/moderation-audit');
+        if (unsubscribeModAudit) unsubscribeModAudit();
+        unsubscribeModAudit = modAudit.subscribeModerationActions((entry) => {
+            if (entry?.guildId) broadcast('moderation', entry);
+        });
+    } catch { /* moderation audit bus optional */ }
 
     app.get('/api/analytics/global', requireAuth, (req, res, next) => {
         try {
@@ -630,6 +656,10 @@ function startDashboard(botClient) {
 }
 
 async function stopDashboard() {
+    if (unsubscribeModAudit) {
+        try { unsubscribeModAudit(); } catch { /* ignore */ }
+        unsubscribeModAudit = null;
+    }
     closeMetrics();
     closeSseClients();
     await closeSocket();

@@ -70,7 +70,13 @@ function check(label, ok, detail = '') {
 
     check('health is reachable', res.status === 200, `${res.status}`);
     check('X-Content-Type-Options: nosniff', h['x-content-type-options'] === 'nosniff', `${h['x-content-type-options']}`);
-    check('X-Frame-Options: SAMEORIGIN', h['x-frame-options'] === 'SAMEORIGIN', `${h['x-frame-options']}`);
+    check(
+        'CSP frame-ancestors restricts framing',
+        typeof h['content-security-policy'] === 'string'
+            && h['content-security-policy'].includes("frame-ancestors 'self'")
+            && !/frame-ancestors[^;]*\*/.test(h['content-security-policy'].replace(/https:\/\/\*\./g, '')),
+        h['content-security-policy']?.match(/frame-ancestors[^;]*/)?.[0] || 'missing'
+    );
     check('Referrer-Policy: no-referrer', h['referrer-policy'] === 'no-referrer', `${h['referrer-policy']}`);
     check('Permissions-Policy present', !!h['permissions-policy'], `${h['permissions-policy'] || 'missing'}`);
     check(

@@ -337,10 +337,48 @@ function guard(handler, options = {}) {
             }
         } catch { /* ignore */ }
 
+        const startedAt = Date.now();
+        let subcommand = null;
+        try {
+            const group = typeof interaction.options?.getSubcommandGroup === 'function'
+                ? interaction.options.getSubcommandGroup(false)
+                : null;
+            const sub = typeof interaction.options?.getSubcommand === 'function'
+                ? interaction.options.getSubcommand(false)
+                : null;
+            subcommand = [group, sub].filter(Boolean).join(' ') || null;
+        } catch { /* options optional */ }
+
+        const recordLog = (status, extra = {}) => {
+            try {
+                const analytics = require('eb-bot-shared/services/analytics');
+                const entry = analytics.recordCommandLog({
+                    id: interaction.id || `${startedAt}-${interaction.commandName}-${user.id}`,
+                    guildId: guild.id,
+                    command: interaction.commandName,
+                    subcommand,
+                    userId: user.id,
+                    username: user.username || user.tag || 'Unknown',
+                    avatar: typeof user.displayAvatarURL === 'function' ? user.displayAvatarURL({ size: 64 }) : null,
+                    channelId: interaction.channelId || null,
+                    channelName: interaction.channel?.name || null,
+                    status,
+                    durationMs: Math.max(0, Date.now() - startedAt),
+                    errorCode: extra.errorCode || null,
+                    timestamp: startedAt,
+                });
+                if (entry) {
+                    const snapshot = analytics.getCommandLogs(guild.id, { limit: 100 }).logs;
+                    Promise.resolve(db.set(`command_logs_${guild.id}`, snapshot)).catch(() => {});
+                }
+            } catch { /* logging must never fail command execution */ }
+        };
+
         // Check if command is disabled
         try {
             const enabledMap = await db.get(`commands_enabled_${guild.id}`) || {};
             if (enabledMap[interaction.commandName] === false) {
+                recordLog('disabled');
                 return interaction.reply({
                     content: '🚫 This command has been disabled by a server administrator.',
                     flags: [1 << 6],
@@ -372,14 +410,107 @@ function guard(handler, options = {}) {
             } catch { /* audit must never fail command execution */ }
         }
 
+        const MODERATION_COMMANDS = new Set([
+            'ban', 'softban', 'unban', 'kick', 'timeout', 'untimeout',
+            'warn', 'removewarn', 'clear', 'slowmode', 'lockdown', 'unlock',
+            'vmute', 'unvmute', 'note',
+        ]);
+
+        const recordModerationAudit = () => {
+            if (!MODERATION_COMMANDS.has(interaction.commandName)) return;
+            if (interaction.commandName === 'note' && subcommand === 'list') return;
+            try {
+                const modAudit = require('eb-bot-shared/services/moderation-audit');
+                const opts = interaction.options;
+                const getOpt = (fn, name) => {
+                    try { return typeof opts?.[fn] === 'function' ? opts[fn](name) : null; }
+                    catch { return null; }
+                };
+
+                let action = interaction.commandName;
+                if (action === 'lockdown' && getOpt('getString', 'action') === 'unlock') {
+                    action = 'unlock';
+                }
+
+                const targetUser = getOpt('getUser', 'user');
+                const rawId = getOpt('getString', 'id');
+                const rawTarget = getOpt('getString', 'target');
+                const reason = getOpt('getString', 'reason') || getOpt('getString', 'text');
+                const timeStr = getOpt('getString', 'time');
+                const seconds = getOpt('getInteger', 'seconds');
+                const amount = getOpt('getInteger', 'amount');
+
+                let targetId = targetUser?.id || (action === 'unban' ? rawId : null);
+                let targetName = targetUser
+                    ? (targetUser.tag || targetUser.username || targetUser.id)
+                    : (action === 'unban' ? rawId : rawTarget || null);
+                const targetAvatar = targetUser && typeof targetUser.displayAvatarURL === 'function'
+                    ? targetUser.displayAvatarURL({ size: 64 })
+                    : null;
+                let targetType = 'user';
+
+                if (action === 'clear' || action === 'slowmode' || action === 'unlock') {
+                    targetType = 'channel';
+                    if (!targetName) {
+                        targetName = interaction.channel?.name ? `#${interaction.channel.name}` : 'Channel';
+                    }
+                    if (!targetId) targetId = interaction.channelId || null;
+                } else if (action === 'lockdown') {
+                    targetType = 'server';
+                    targetName = guild.name || 'Server';
+                    targetId = guild.id;
+                }
+
+                let duration = timeStr || null;
+                let details = null;
+                if (action === 'slowmode' && typeof seconds === 'number') {
+                    duration = seconds === 0 ? 'Off' : `${seconds}s`;
+                } else if (action === 'clear' && typeof amount === 'number') {
+                    details = `Up to ${amount} messages`;
+                } else if (action === 'removewarn') {
+                    details = rawId ? `Warning #${rawId}` : 'All warnings';
+                } else if (action === 'note' && subcommand) {
+                    details = `Note ${subcommand}`;
+                }
+
+                const entry = modAudit.recordModerationAction({
+                    id: interaction.id ? `cmd-${interaction.id}` : undefined,
+                    guildId: guild.id,
+                    action,
+                    moderatorId: user.id,
+                    moderatorName: user.username || user.tag || 'Unknown',
+                    moderatorAvatar: typeof user.displayAvatarURL === 'function' ? user.displayAvatarURL({ size: 64 }) : null,
+                    targetId,
+                    targetName,
+                    targetAvatar,
+                    targetType,
+                    reason,
+                    duration,
+                    details,
+                    channelId: interaction.channelId || null,
+                    channelName: interaction.channel?.name || null,
+                    source: 'command',
+                    timestamp: Date.now(),
+                });
+                if (entry) {
+                    const snapshot = modAudit.getGuildModerationSnapshot(guild.id, 100);
+                    Promise.resolve(db.set(`mod_audit_${guild.id}`, snapshot)).catch(() => {});
+                }
+            } catch { /* moderation audit logging must never fail command execution */ }
+        };
+
         // Execute the command
         try {
-            return await handler(interaction, client, db);
+            const result = await handler(interaction, client, db);
+            recordLog('success');
+            recordModerationAudit();
+            return result;
         } catch (err) {
             const errorId = require('crypto').randomBytes(5).toString('hex');
             const errorCode = typeof err?.code === 'number' && Number.isInteger(err.code)
                 ? `DISCORD_${err.code}`
                 : 'COMMAND_FAILED';
+            recordLog('error', { errorCode });
             logger.error(`Command error: /${interaction.commandName}`, {
                 errorId,
                 errorCode,

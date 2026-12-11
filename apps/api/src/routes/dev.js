@@ -126,12 +126,20 @@ module.exports = (botClient) => {
         res.json({
             unlocked: effective >= SYSTEM_ROLES.SUPPORT,
             loggedIn: !!req.session?.user?.id,
+            accountAuthenticated: !!req.session?.account?.id,
+            discordLinked: !!req.session?.user?.id,
+            mfaEnabled: req.session?.account?.mfaEnabled === true,
+            mfaRequired: base >= SYSTEM_ROLES.SUPPORT
+                && base < SYSTEM_ROLES.SUPER_ADMIN
+                && req.session?.account?.mfaEnabled !== true,
             role: ROLE_NAMES[effective],
             baseRole: ROLE_NAMES[base],
             canUnlock: base >= SYSTEM_ROLES.DEVELOPER
                 || (process.env.NODE_ENV !== 'production' && isLoopback(req)),
+            localBootstrap: process.env.NODE_ENV !== 'production' && isLoopback(req),
+            devUnlocked: req.session?.devUnlocked === true,
             tokenConfigured: !!(process.env.DEV_TOKEN && process.env.DEV_TOKEN.length >= 32),
-            ownerConfigured: !!process.env.OWNER_ID,
+            ownerConfigured: ownerIds(botClient).size > 0,
         });
     });
 
@@ -156,6 +164,13 @@ module.exports = (botClient) => {
             unlockFailed(ip);
             if (req.session?.user?.id) recordDeveloperAction(req, 'developer.unlock', 'session', 'denied');
             return res.status(403).json({ error: 'Invalid developer token' });
+        }
+        if (base >= SYSTEM_ROLES.SUPPORT && base < SYSTEM_ROLES.SUPER_ADMIN && req.session?.account?.mfaEnabled !== true) {
+            if (req.session?.user?.id) recordDeveloperAction(req, 'developer.unlock', 'session', 'denied');
+            return res.status(403).json({
+                error: 'Enable two-factor authentication (2FA) in Account Security before unlocking developer access.',
+                code: 'MFA_REQUIRED',
+            });
         }
         unlockSucceeded(ip);
         req.session.devUnlocked = true;
